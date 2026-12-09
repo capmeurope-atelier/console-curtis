@@ -544,6 +544,8 @@ body.navmode #bTrc,body.navmode #bCan{display:none}.btn:disabled{opacity:.45;cur
 .objbadge{display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:5px;background:#eef0fb;color:#2b3fd0;margin-left:6px;vertical-align:1px}
 .objto{font-size:12.5px;color:#8a5a00;background:#fff6e5;border:1px solid #f0c475;border-radius:10px;padding:9px 12px;margin:10px 0}
 .objsv{font-size:12px;color:#128a3a;background:#eaf7ee;border:1px solid #bfe3cb;border-radius:10px;padding:8px 12px;margin:8px 0}
+.objlog{font-size:12.5px;line-height:1.6;background:#f6f7f9;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0;font-variant-numeric:tabular-nums}
+.objbtns button.p.warn,.objbtns button.warn{background:#c2410c;border-color:#c2410c;color:#fff}
 .objwarn{font-size:12px;color:#8a1f1f;background:#fdecec;border:1px solid #f0b4b4;border-radius:10px;padding:8px 12px;margin:8px 0}
 .objproc{font-size:12.5px;background:#0f1733;color:#dfe4ff;border-radius:10px;padding:12px 14px;line-height:1.7;max-height:28vh;overflow:auto}.objproc b{color:#9fb0ff}
 .objbtns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}.objbtns button{flex:1;min-width:140px;padding:12px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:15px;cursor:pointer}.objbtns .p{background:#2b3fd0;color:#fff;border-color:#2b3fd0;font-weight:600}.objbtns button:disabled{opacity:.5;cursor:not-allowed}
@@ -3145,30 +3147,42 @@ $('bleSave').onclick=()=>{if(!BLE.log.length)return;const blob=new Blob(['﻿tem
 $('compatCopy').onclick=()=>{if(compatLast&&navigator.clipboard){navigator.clipboard.writeText(compatLast);toast('Rapport copié')}};
 function navSetVal(path,name,t){if(NX.rec)nxRecVal(path,name,t);const upd=o=>{if(!o||!o[path])return;o[path].items=o[path].items.split('\n').map(l=>{const mm=l.match(/^(\*?\s*)(.+?) = (.+)$/);return mm&&mm[2].trim()===name?mm[1]+name+' = '+t:l}).join('\n')};
  upd(P.menus);if(P.dev&&P.devs&&P.devs[P.dev])upd(P.devs[P.dev].menus);save();navDraw()}
-// Mode Console : la valeur validée est écrite en direct sur le variateur (SDO), relue pour confirmer, puis affichée.
-async function navConsoleWrite(path,name,t){const hx=P.dev,d=hx&&P.devs&&P.devs[hx];
- if(!window.pcan||!window.pcan.download){navSetVal(path,name,t);return toast('Écriture directe : seulement dans la version Windows branchée au bus')}
- const m=d&&d.cdfMap&&d.cdfMap[path+'\n'+name];
- if(!m){navSetVal(path,name,t);return toast('Paramètre sans index CANopen connu : non envoyé')}
+// Écriture d'une valeur affichée sur le variateur (session console → nœud de session, persistante), relue pour vérifier.
+// Commune à la saisie en direct et au réglage par objectif. Rend {ok, err, prev (octets avant), bytes, disp (valeur relue)}.
+async function devWrite(hx,path,name,t){const d=P.devs&&P.devs[hx];
+ if(!window.pcan||!window.pcan.progWrite)return{ok:false,err:'variateur non branché'};
+ const m=d&&d.cdfMap&&d.cdfMap[path+'\n'+name];if(!m)return{ok:false,err:'paramètre sans index CANopen connu'};
  const node=parseInt(hx),p={lo:m[2],hi:m[3],lo2:m[4],hi2:m[5],dec:m[6],unit:m[7],ty:m[8],ch:m[9]};
- if(p.ty===7)return toast('Paramètre à virgule : écriture non gérée pour l\'instant');
- // pas de confirmation : comme la vraie console, la valeur validée est écrite tout de suite (choix utilisateur 09/12)
- navLiveStop();setTimeout(()=>{if(MODE==='console'&&!navLiveTimer)navLiveStart()},4000);toast('Envoi au variateur…');
- const up=async()=>{try{return await window.pcan.upload(node,m[0],m[1])}catch(e){return{ok:false,err:e.message}}};
- const cur=await up();                                           // canal fermé : le processus principal le rouvre seul au débit mémorisé
- if(!cur||!cur.ok)return toast('Lecture impossible ('+((cur&&(cur.err||abortTxt(cur.abort)))||'pas de réponse')+') — branche-toi via 📡 Bus CAN et récupère l\'interface');
+ if(p.ty===7)return{ok:false,err:'paramètre à virgule : écriture non gérée'};
+ let cur;try{cur=await window.pcan.upload(node,m[0],m[1])}catch(e){cur={ok:false,err:e.message}}   // canal fermé : le processus principal le rouvre seul
+ if(!cur||!cur.ok)return{ok:false,err:'lecture impossible ('+((cur&&(cur.err||abortTxt(cur.abort)))||'pas de réponse')+')'};
  const len=cur.data.length;let y;
  const bit=m[10]!=null?m[10]:null,choices=bit!=null?['Arrêt','Marche']:p.ch?p.ch.split('|').map(boolLabel):(p.unit===0x26?['Arrêt','Marche']:null);
- if(bit!=null){const i=choices.indexOf(String(t).trim());if(i<0)return toast('Choix inconnu : non envoyé');const c0=canU(cur.data)>>>0;y=i?(c0|(1<<bit))>>>0:(c0&~(1<<bit))>>>0}   // lecture-modification du seul bit : les autres indicateurs de l'octet restent intacts
- else if(choices){const i=choices.indexOf(String(t).trim());if(i<0)return toast('Choix inconnu : non envoyé');y=i}
- else{const xin=parseFloat(String(t).replace(',','.'));if(!isFinite(xin))return toast('Valeur invalide');
+ if(bit!=null){const i=choices.indexOf(String(t).trim());if(i<0)return{ok:false,err:'choix inconnu'};const c0=canU(cur.data)>>>0;y=i?(c0|(1<<bit))>>>0:(c0&~(1<<bit))>>>0}   // lecture-modification du seul bit
+ else if(choices){const i=choices.indexOf(String(t).trim());if(i<0)return{ok:false,err:'choix inconnu'};y=i}
+ else{const xin=parseFloat(String(t).replace(',','.'));if(!isFinite(xin))return{ok:false,err:'valeur invalide'};
   y=p.hi>p.lo?p.lo+Math.round((xin*10**p.dec-p.lo2)*(p.hi-p.lo)/(p.hi2-p.lo2)):Math.round(xin*10**p.dec);
-  const rmin=Math.min(p.lo,p.hi),rmax=Math.max(p.lo,p.hi);if(p.hi>p.lo&&(y<rmin||y>rmax))return toast('Hors bornes : non envoyé')}
- const signed=p.lo<0,bytes=wrBytes(y,len,signed);
- const r=await window.pcan.progWrite(node,m[0],m[1],bytes);   // session de programmation : réémission fidèle de la séquence console → écriture sur le nœud de session (persistante)
- if(!r.ok)return toast('✗ Non écrit : '+(r.err||abortTxt(r.abort)));
- const disp=r.read&&r.read.length?trcFmt(m,wrFixSign(canU(r.read),r.read.length,p)):t;   // valeur relue après écriture
- navSetVal(path,name,disp);toast('✓ Écrit : '+name+' = '+disp);if(MODE==='console')navLiveStart();navRefreshLive()}  // relit l'écran (effets d'une action, ex. Clear History)
+  const rmin=Math.min(p.lo,p.hi),rmax=Math.max(p.lo,p.hi);if(p.hi>p.lo&&(y<rmin||y>rmax))return{ok:false,err:'hors bornes'}}
+ const bytes=wrBytes(y,len,p.lo<0);
+ const r=await window.pcan.progWrite(node,m[0],m[1],bytes);
+ if(!r.ok)return{ok:false,err:r.err||abortTxt(r.abort),prev:cur.data};
+ const disp=r.read&&r.read.length?trcFmt(m,wrFixSign(canU(r.read),r.read.length,p)):String(t);
+ return{ok:true,prev:cur.data,bytes,disp}}
+// Remise d'octets bruts (restauration d'une sauvegarde) ; rend la valeur relue affichable.
+async function devWriteRaw(hx,path,name,bytes){const d=P.devs[hx],m=d&&d.cdfMap&&d.cdfMap[path+'\n'+name];if(!m)return{ok:false,err:'paramètre inconnu'};
+ const p={lo:m[2],hi:m[3],lo2:m[4],hi2:m[5],dec:m[6],unit:m[7],ty:m[8],ch:m[9]};
+ const r=await window.pcan.progWrite(parseInt(hx),m[0],m[1],bytes);if(!r.ok)return{ok:false,err:r.err||abortTxt(r.abort)};
+ return{ok:true,disp:r.read&&r.read.length?trcFmt(m,wrFixSign(canU(r.read),r.read.length,p)):null}}
+function devSetVal(hx,path,name,t){if(hx===P.dev)return navSetVal(path,name,t);const o=P.devs[hx]&&P.devs[hx].menus;if(!o||!o[path])return;
+ o[path].items=o[path].items.split('\n').map(l=>{const mm=l.match(/^(\*?\s*)(.+?) = (.+)$/);return mm&&mm[2].trim()===name?mm[1]+name+' = '+t:l}).join('\n');save()}
+// Mode Console : la valeur validée part tout de suite (comme la vraie console, choix utilisateur 09/12), puis la valeur relue s'affiche.
+async function navConsoleWrite(path,name,t){const hx=P.dev;
+ if(!window.pcan||!window.pcan.download){navSetVal(path,name,t);return toast('Écriture directe : seulement avec le variateur branché')}
+ if(!(P.devs[hx]&&P.devs[hx].cdfMap&&P.devs[hx].cdfMap[path+'\n'+name])){navSetVal(path,name,t);return toast('Paramètre sans index CANopen connu : non envoyé')}
+ navLiveStop();setTimeout(()=>{if(MODE==='console'&&!navLiveTimer)navLiveStart()},4000);toast('Envoi au variateur…');
+ const r=await devWrite(hx,path,name,t);
+ if(!r.ok)return toast('✗ Non écrit : '+r.err);
+ navSetVal(path,name,r.disp);toast('✓ Écrit : '+name+' = '+r.disp);if(MODE==='console')navLiveStart();navRefreshLive()}  // relit l'écran (effets d'une action, ex. Clear History)
 // Touches + / − (comme la vraie console) : modifie directement la valeur de la ligne sélectionnée d'un pas (10^-déc), bornée au min/max ;
 // liste de choix : choix précédent / suivant. En direct, chaque appui est écrit sur le variateur (même chemin que la saisie).
 function navBump(dir){if(!isNav())return;const sc=navScr();if(sc.view==='home')return;const row=document.querySelector('#lcd .row[data-i="'+(NAV[LP]||0)+'"]');const el=row&&row.querySelector('.v');if(!el)return;
@@ -3240,9 +3254,11 @@ function objRows(hx,recipe,s){const d=P.devs&&P.devs[hx];if(!d)return[];const pi
   for(const nm of lev.names){for(const key in pick){if(key.split('\n').pop()===nm&&pick[key].k==='num'){const path=key.split('\n')[0],c=objCur(d,path,nm);if(c){found={key,nm,meta:pick[key],path};cur=c;break}}}if(found)break}
   if(!found)continue;
   const meta=found.meta,dec=meta.dec||0;let p=lev.calc(cur.num,s);
-  if(meta.min!=null&&p<meta.min)p=meta.min;if(meta.max!=null&&p>meta.max)p=meta.max;p=dec>0?+p.toFixed(dec):Math.round(p);
+  const cm=d.cdfMap&&d.cdfMap[found.key];let mn=meta.min,mx=meta.max;   // bornes réelles du variateur (échelle de l'objet) si le sélecteur n'en a pas
+  if(cm&&cm[3]>cm[2]){const a=Math.min(cm[4],cm[5])/10**(cm[6]||0),b=Math.max(cm[4],cm[5])/10**(cm[6]||0);mn=mn!=null?Math.max(mn,a):a;mx=mx!=null?Math.min(mx,b):b}
+  if(mn!=null&&p<mn)p=mn;if(mx!=null&&p>mx)p=mx;p=dec>0?+p.toFixed(dec):Math.round(p);
   const im=d.cdfMap&&d.cdfMap[found.key],fmt=x=>(dec>0?x.toFixed(dec):String(x))+(cur.suf||'');
-  rows.push({name:found.nm,path:found.path,desc:lev.desc,key:lev.key,dec,suf:cur.suf||'',min:meta.min,max:meta.max,idx:im?im[0]:null,sub:im?im[1]:null,curNum:cur.num,curTxt:fmt(cur.num),propNum:p,propTxt:fmt(p),changed:p!==cur.num})}
+  rows.push({name:found.nm,path:found.path,desc:lev.desc,key:lev.key,dec,suf:cur.suf||'',min:mn,max:mx,idx:im?im[0]:null,sub:im?im[1]:null,curNum:cur.num,curTxt:fmt(cur.num),propNum:p,propTxt:fmt(p),changed:p!==cur.num})}
  return rows}
 function objGenerate(hx,rows){const d=P.devs[hx],ch=rows.filter(r=>r.changed);if(!ch.length)return toast('Aucun changement à générer');
  snap();const steps=[{...homeDef(),note:'Se connecter à '+d.name+'\n   Nud: '+hx}];
@@ -3268,10 +3284,38 @@ function objRender(){const B=$('objBody'),rec=objState.recipe,hx=objState.hx,row
  const to=document.createElement('div');to.className='objto';to.textContent='⚖ '+rec.tradeoff;B.appendChild(to);
  const ch=rows.filter(r=>r.changed);
  const pr=document.createElement('div');pr.className='objproc';pr.innerHTML='<b>Procédure générée :</b><br>'+(ch.length?ch.map((r,i)=>(i+1)+'. Mettre « '+esc(r.name)+' » sur '+esc(r.propTxt)).join('<br>'):'<span style="color:#9fb0ff">Déplace le curseur pour proposer des changements.</span>');B.appendChild(pr);
- const sv=document.createElement('div');sv.className='objsv';sv.textContent='Génère une procédure à appliquer à la console. (Écriture CAN directe : à activer après validation au banc.)';B.appendChild(sv);
- const bt=document.createElement('div');bt.className='objbtns';const gen=document.createElement('button');gen.className='p';gen.type='button';gen.textContent='Générer la procédure';gen.disabled=!ch.length;gen.onclick=()=>objGenerate(hx,rows);bt.appendChild(gen);B.appendChild(bt)}
+ const live=objLive(hx);
+ const sv=document.createElement('div');sv.className='objsv';sv.textContent=live?'Variateur branché : le réglage peut être écrit d\'un coup (sauvegarde, écriture, relecture ; retour automatique à l\'état d\'avant si un paramètre échoue).':'Génère une procédure à appliquer à la console. Branche le variateur pour écrire le réglage directement.';B.appendChild(sv);
+ const bt=document.createElement('div');bt.className='objbtns';const gen=document.createElement('button');gen.className=live?'':'p';gen.type='button';gen.textContent='Générer la procédure';gen.disabled=!ch.length;gen.onclick=()=>objGenerate(hx,rows);bt.appendChild(gen);
+ if(live){const wr=document.createElement('button');wr.className='p';wr.type='button';wr.textContent='Écrire sur le variateur';wr.disabled=!ch.length||objBusy;
+  wr.onclick=()=>{if(wr.dataset.c){objWrite(hx,ch);return}wr.dataset.c=1;wr.textContent='Confirmer : écrire '+ch.length+' paramètre'+(ch.length>1?'s':'');wr.classList.add('warn');setTimeout(()=>{if(wr.isConnected&&!objBusy){delete wr.dataset.c;wr.textContent='Écrire sur le variateur';wr.classList.remove('warn')}},5000)};bt.appendChild(wr)}
+ const last=objState.last&&objState.last.hx===hx?objState.last:null;
+ if(live&&last&&last.done.length){const un=document.createElement('button');un.type='button';un.textContent='Annuler le dernier réglage';un.disabled=objBusy;un.onclick=()=>objUndo();bt.appendChild(un)}
+ B.appendChild(bt);
+ if(objState.log&&objState.log.hx===hx){const lg=document.createElement('div');lg.className='objlog';lg.innerHTML=objState.log.html;B.appendChild(lg)}}
+// Écriture du réglage d'un coup : chaque paramètre est sauvegardé (valeur lue juste avant), écrit dans la session console, relu.
+// Au premier échec, les paramètres déjà écrits sont remis à leur valeur d'avant, dans l'ordre inverse. Lecture d'écran suspendue pendant le lot.
+let objBusy=false;
+function objLive(hx){const cd=window.pcan&&window.pcan.progWrite&&CAN.dev&&CAN.dev[parseInt(hx)];return!!(cd&&!cd.blocked&&P.devs[hx]&&P.devs[hx].cdfMap)}
+function objLogSet(hx,lines,head){objState.log={hx,html:(head?'<b>'+esc(head)+'</b><br>':'')+lines.join('<br>')};if($('objDlg').open)objRender()}
+async function objWrite(hx,rows){if(objBusy)return;objBusy=true;navLiveStop();const done=[],L=[];
+ const name=objState.recipe.name;objLogSet(hx,['Écriture en cours…']);
+ try{for(const r of rows){L.push('… '+esc(r.name)+' → '+esc(r.propTxt));objLogSet(hx,L,name);
+   const w=await devWrite(hx,r.path,r.name,r.propTxt);
+   if(!w.ok){L[L.length-1]='✗ '+esc(r.name)+' : '+esc(w.err);
+    for(const x of done.slice().reverse()){const z=await devWriteRaw(hx,x.path,x.name,x.prev);
+     L.push((z.ok?'↺ ':'⚠ ')+esc(x.name)+(z.ok?' remis à '+esc(z.disp||x.prevTxt):' : NON restauré ('+esc(z.err)+') — à remettre à '+esc(x.prevTxt)));if(z.ok)devSetVal(hx,x.path,x.name,z.disp||x.prevTxt)}
+    objState.last=null;objLogSet(hx,L,'Réglage interrompu'+(done.length?' — état d\'avant rétabli':''));toast('✗ Réglage non appliqué');return}
+   done.push({path:r.path,name:r.name,prev:w.prev,prevTxt:r.curTxt});devSetVal(hx,r.path,r.name,w.disp);L[L.length-1]='✓ '+esc(r.name)+' = '+esc(w.disp)}
+  objState.last={hx,done};objLogSet(hx,L,'Réglage écrit ('+done.length+')');toast('✓ Réglage écrit sur le variateur')}
+ finally{objBusy=false;if(MODE==='console')navLiveStart();if($('objDlg').open)objRender()}}
+async function objUndo(){const last=objState.last;if(!last||objBusy)return;objBusy=true;navLiveStop();const L=[],hx=last.hx;let bad=0;
+ try{for(const x of last.done.slice().reverse()){const z=await devWriteRaw(hx,x.path,x.name,x.prev);if(!z.ok)bad++;
+   L.push((z.ok?'↺ ':'⚠ ')+esc(x.name)+(z.ok?' remis à '+esc(z.disp||x.prevTxt):' : NON restauré ('+esc(z.err)+')'));if(z.ok)devSetVal(hx,x.path,x.name,z.disp||x.prevTxt);objLogSet(hx,L,'Annulation')}
+  if(!bad)objState.last=null;toast(bad?'⚠ Annulation incomplète':'↺ Réglage annulé')}
+ finally{objBusy=false;if(MODE==='console')navLiveStart();if($('objDlg').open)objRender()}}
 function objOpen(){const devs=objDevs();if(!devs.length)return toast('Importe d\'abord un variateur (trace / tableur / CAN)');
- objState.hx=objState.hx&&P.devs[objState.hx]?objState.hx:devs[0];objState.recipe=objState.recipe||RECIPES[0];objState.s=0.5;objHeadRender();objRender();$('objDlg').showModal()}
+ objState.hx=objState.hx&&P.devs[objState.hx]?objState.hx:devs[0];objState.recipe=objState.recipe||RECIPES[0];objState.s=0.5;objState.log=null;objHeadRender();objRender();$('objDlg').showModal()}
 function startEdit(el){if(MODE==='proc'&&el.classList.contains('v')&&el.textContent.trim()){if(openPicker(el))return}
  if(MODE==='proc'&&(!el.classList.contains('v')||!el.textContent.trim()))return void lockP();
  const old=el.textContent,row=el.closest('.row,.tile');if(row)wk=+row.dataset.i;try{el.contentEditable='plaintext-only'}catch(_){el.contentEditable='true'}if(el.contentEditable!=='plaintext-only')el.contentEditable='true';
