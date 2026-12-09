@@ -805,7 +805,7 @@ async function sdoBlockUpload(tx,rxOne,idx,sub,prog,blksize=31,node=0){
 async function uploadBlock(node,idx,sub,prog){
  const tx=d=>{send(0x600+node,d);flushLog()};
  const rxOne=()=>waitResp(node,drv==='ble'?1500:800);
- return await sdoBlockUpload(tx,rxOne,idx,sub,prog,drv==='ble'?8:31,node);
+ return await sdoBlockUpload(tx,rxOne,idx,sub,prog,drv==='ble'?16:31,node);   // Bluetooth : rafales de 16 (PDO filtrés par le boîtier, intervalle d'envoi 3 ms)
 }
 // Écriture SDO expédiée (download) 1 à 4 octets — utilisée UNIQUEMENT par le banc d'essai écriture (demande explicite).
 // Respecte un refus du variateur (abort) sans jamais le contourner.
@@ -3029,7 +3029,7 @@ const BLE_FILT=[[0x12,0x24,11,0,1,1,0,0,0x05,0x00,0xFF,0xFF,0xFF,0x00],[0x12,0x2
 const bleBaudCmd=kb=>{const b=kb*1000;return[0x12,0x23,6,0,0,b>>>24&255,b>>16&255,b>>8&255,b&255]};
 async function bleAttach(){if(!window.appBt||!window.appBt.attach)return;
  window.appBt.onOut((t,p)=>{if(t==='tx')for(const [id,d] of p)bleQueue(bleFrame(id,d));
-  else if(t==='baud'){BLE.kb=p;bleQueue(bleBaudCmd(p));for(const f of BLE_FILT)bleQueue(f);bleQueue([0x12,0x27,1,1])}});
+  else if(t==='baud'){BLE.kb=p;bleQueue([0x14,0x05,0x01,3]);bleQueue(bleBaudCmd(p));for(const f of BLE_FILT)bleQueue(f);bleQueue([0x12,0x27,1,1])}});   // intervalle d'envoi du boîtier au minimum (3 ms, borne de HC Calibrator), puis débit, filtres, ouverture
  const r=await window.appBt.attach();BLE.attached=!!(r&&r.ok);
  if(BLE.attached){bleLog('','adaptateur Guide Curtis : boîtier actif (à la place du PCAN)');const t=$('canTitle');if(t)t.textContent='Bus CAN — Bluetooth « '+((BLE.dev&&BLE.dev.name)||'boîtier')+' »';$('bleOff').hidden=false;
   toast('Boîtier Bluetooth connecté : Guide Curtis l\'utilise comme adaptateur CAN')}}
