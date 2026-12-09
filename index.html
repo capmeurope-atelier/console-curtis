@@ -1424,18 +1424,27 @@ async function vdLoad(n){const cd=CAN.dev[n];if(!cd)return;for(const k of CAN.no
 // Relecture complète des valeurs seulement si nécessaire : interface neuve, reprise d'un modèle (valeurs d'un autre chariot), ou chariot
 // jamais lu. Même chariot déjà lu : pas de relecture — les écrans affichés sont de toute façon lus en direct (cycle console 1 s).
 async function vdOnline(hx,readVals=true){const n=parseInt(hx);const T0=performance.now(),lg=m=>{if(typeof BLE!=='undefined'&&BLE.dev)bleLog('',m+' — '+Math.round(performance.now()-T0)+' ms')};lg('connexion variateur : début');if(CAN.dev[n])CAN.dev[n].blocked=false;devUse(hx);save();if(typeof updateLiveAvail==='function')updateLiveAvail();
- if(readVals)await vdReadAll(hx);try{knownPut(hx)}catch(e){}lg('valeurs '+(readVals?'relues':'non relues'));
- setMode('console');LP='Accueil';NAV['Accueil']=1;navDraw();navAnim('slide');toast('Connecté à '+(P.devs[hx]&&P.devs[hx].name||hx));lg('accueil affiché')}
+ try{knownPut(hx)}catch(e){}
+ setMode('console');LP='Accueil';NAV['Accueil']=1;navDraw();navAnim('slide');toast('Connecté à '+(P.devs[hx]&&P.devs[hx].name||hx));lg('accueil affiché');
+ // la relecture complète (si nécessaire) se fait en tâche de fond, par petits lots intercalés avec le direct : la console répond tout de suite
+ if(readVals)vdReadAll(hx,true).then(ok=>{lg('valeurs relues en fond : '+ok);try{knownPut(hx)}catch(e){}})}
 // Relit toutes les valeurs des menus du variateur via le nœud de session (lots de 40, délai console 500 ms), progression sur l'écran de chargement
-async function vdReadAll(hx){const d=P.devs&&P.devs[hx];if(!d||!d.menus||!d.cdfMap||!window.pcan||!window.pcan.uploadMany)return;
+async function vdReadAll(hx,bg=false){const d=P.devs&&P.devs[hx];if(!d||!d.menus||!d.cdfMap||!window.pcan||!window.pcan.uploadMany)return 0;
  const J=[];for(const [path,m] of Object.entries(d.menus))for(const l of (m.items||'').split('\n')){const mm=l.match(/^\*?\s*(.+?) = (.+)$/);if(mm&&d.cdfMap[path+'\n'+mm[1].trim()])J.push([path,mm[1].trim()])}
- if(!J.length)return;VD.load={name:d.name,label:'Lecture des valeurs…',p:0};navDraw();await vhWait();navLiveBusy=true;CAN.busy=true;let ok=0;
+ if(!J.length)return 0;
+ if(bg){let ok=0;const sn0=await faultPick(d).catch(()=>null),node=sn0!=null?sn0:n0(hx);
+  for(let k=0;k<J.length;k+=8){while(navLiveBusy||CAN.busy)await new Promise(r=>setTimeout(r,40));if(P.dev!==hx||MODE!=='console')break;   // le direct (écran affiché) passe en priorité
+   const ch=J.slice(k,k+8);navLiveBusy=true;let r=null;try{r=await window.pcan.uploadMany(ch.map(([p,nm])=>{const m=d.cdfMap[p+'\n'+nm];return[node,m[0],m[1]]}),500)}catch(e){}finally{navLiveBusy=false}
+   if(!r||!r.ok)break;r.res.forEach((x,i)=>{if(!x.ok)return;const m=d.cdfMap[ch[i][0]+'\n'+ch[i][1]],raw=lvRaw(x.d,{meta:m});if(raw==null)return;liveStore(ch[i][0],ch[i][1],trcFmt(m,raw));ok++});
+   try{await navRefreshLive()}catch(e){}}   // un cycle du direct entre chaque lot : l'écran affiché reste à jour pendant la relecture
+  if(ok>=J.length*.9)d.valsAt=Date.now();save();return ok}
+ VD.load={name:d.name,label:'Lecture des valeurs…',p:0};navDraw();await vhWait();navLiveBusy=true;CAN.busy=true;let ok=0;
  try{const sn=await faultPick(d),node=sn!=null?sn:n0(hx);
   for(let k=0;k<J.length;k+=40){const ch=J.slice(k,k+40);vhDevProg('Lecture des valeurs… '+Math.min(J.length,k+40)+' / '+J.length,(k+ch.length)/J.length);
    const r=await window.pcan.uploadMany(ch.map(([p,nm])=>{const m=d.cdfMap[p+'\n'+nm];return[node,m[0],m[1]]}),500);if(!r||!r.ok)break;
    r.res.forEach((x,i)=>{if(!x.ok)return;const m=d.cdfMap[ch[i][0]+'\n'+ch[i][1]],raw=lvRaw(x.d,{meta:m});if(raw==null)return;liveStore(ch[i][0],ch[i][1],trcFmt(m,raw));ok++})}}
  catch(e){}finally{navLiveBusy=false;CAN.busy=false;VD.load=null}
- if(ok)d.valsAt=Date.now();save();if(ok<J.length)toast('Valeurs relues : '+ok+' / '+J.length)}
+ if(ok)d.valsAt=Date.now();save();if(ok<J.length)toast('Valeurs relues : '+ok+' / '+J.length);return ok}
 const n0=hx=>parseInt(hx);
 function vhDevProg(t,p){const L=VD.load;if(!L)return;L.label=t;L.p=Math.max(L.p||0,Math.min(1,p||0));const b=document.querySelector('#lcd .vload');if(!b)return;
  const i=b.querySelector('.vbar i'),l=b.querySelector('.vl3');if(i)i.style.width=(100*L.p).toFixed(1)+'%';if(l)l.textContent=t}
