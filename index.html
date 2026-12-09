@@ -1280,6 +1280,7 @@ function vhLook(key){if(!vhRoot(key))return null;const seg=key.split('/'),r=seg[
  if(r==='Gestionnaire de fichiers'){
   if(seg.length===1)return S(['#CPF','#Log'],[B,'',SEL]);
   const ty=seg[1]==='CPF'?'cpf':seg[1]==='Log'?'log':null;if(!ty)return null;const fs=vhFiles(ty);
+  if(ty==='cpf')return cpfLook(key,seg,fs,S,B,SEL);
   if(seg.length===2){const L=fs.map(f=>'[lien] '+f.name+' = '+vhShort(f.date));return ty==='cpf'?S(['[aucun] Enregistrer le fichier .cpf',...L],[B,'Supprimer',SEL]):S(L.length?L:['[aucun] Aucun fichier — Plot & Log › Log › Enregistrer'],[B,L.length?'Supprimer':'',SEL])}
   const f=fs.find(x=>x.name===seg[2]);if(!f)return null;
   if(ty==='cpf'&&seg.length===3)return S(['#Différences avec le variateur','Variateur = '+(f.dev||'—'),...f.vals.map(v=>v[1]+' = '+v[2])],[B,'Supprimer',SEL]);
@@ -1302,7 +1303,8 @@ function vhDir(d){const h=d&&d.dirSig;if(!h)return null;const b=h.match(/../g).m
 function vhCurVals(){const d=nxDev(),m=new Map();if(!d||!d.menus)return m;for(const [p,s] of Object.entries(d.menus))for(const l of s.items.split('\n')){const mm=l.match(/^\*?\s*(.+?) = (.+)$/);if(mm)m.set(p+'\n'+mm[1].trim(),mm[2].trim())}return m}
 // --- rendu des écrans graphiques ---
 const VH_COL=['#1b2cb0','#c02a2a','#178a3a','#b07800','#7a2aa8','#0e8484'];
-const vhHead=s=>{const k=guess(s.title.split('/')[0]);return `<div class="lh" data-k="${k}">${gsvg(k)}<div class="lt${s.title.includes('/')?' path':''}">${esc(s.title)}</div></div>`};
+const hdShort=t=>{const sg=t.split('/');return sg.length>2&&t.length>26?'…/'+sg.slice(-2).join('/'):t};   // applis de la console : chemin trop long → on garde la fin (la partie utile)
+const vhHead=s=>{const k=guess(s.title.split('/')[0]),t=hdShort(s.title);return `<div class="lh" data-k="${k}">${gsvg(k)}<div class="lt${s.title.includes('/')?' path':''}">${esc(t)}</div></div>`};   // chemin trop long : on garde la fin (la partie utile)
 const vhSkHTML=sk=>`<div class="sk">${vhSk3(sk).map(k=>`<div>${esc(k)}</div>`).join('')}</div>`;
 function vhViewHTML(s){return vhHead(s)+(s.view==='vplot'?`<div class="vplot">${vhPlotBody()}</div>`:`<div class="vcan">${vhCanBody()}</div>`)+vhSkHTML(s.sk)}
 function vhPlotBody(){const P_=VH.smp.plot||[],fm=v=>Math.abs(v)>=100?v.toFixed(0):+v.toFixed(2);
@@ -1376,16 +1378,76 @@ function vhAddTo(path,nm){const d=nxDev(),key=path+'\n'+nm,mon=d&&d.cdfMap&&d.cd
  const L=[{l:'Favoris',w:'fav'}].concat(mon?[{l:'Plot',w:'plot'},{l:'Log',w:'log'}]:[]);
  vhChoose('Ajouter « '+nm+' » à',L,x=>{if(x.w==='fav'){if(!nxFavs().some(f=>f.p===path&&f.n===nm))nxFavToggle(path,nm);else toast('Déjà dans les favoris');return}
   const o=vhPL(),max=x.w==='plot'?6:16;if(o[x.w].includes(key))return toast('Déjà dans la liste '+x.l);if(o[x.w].length>=max)return toast('Maximum '+max+' variables');o[x.w].push(key);vhPLsave(o);toast('Ajouté à la liste '+x.l)})}
+// ===== Sauvegardes (Gestionnaire de fichiers › CPF) : enregistrer un chariot, différences, comparer, restaurer (avec copie de sécurité
+// et retour arrière), démo hors chariot, partager / importer. Fichier : {ty:'cpf',name,date,dev,serial,dirSig,vals:[[chemin,nom,affichage,octets hex]]}.
+const cpfD=ms=>{const d=new Date(ms);return vhZ(d.getDate())+'/'+vhZ(d.getMonth()+1)+'/'+String(d.getFullYear()).slice(2)+' '+vhZ(d.getHours())+':'+vhZ(d.getMinutes())};
+const cpfLiveDev=()=>{const d=nxDev();return d&&MODE==='console'&&window.pcan&&CAN.dev&&CAN.dev[parseInt(P.dev)]&&!CAN.dev[parseInt(P.dev)].blocked?d:null};
+const cpfSame=(f,d)=>!!(f&&d&&f.dirSig&&d.dirSig&&f.dirSig===d.dirSig);
+const cpfMap=f=>{const m=new Map();for(const v of f.vals||[])m.set(v[0]+'\n'+v[1],v);return m};
+function cpfDiff(f,cur){const out=[];for(const v of f.vals||[]){const c=cur.get(v[0]+'\n'+v[1]);if(c==null||c==='—')continue;if(String(c)!==String(v[2]))out.push({p:v[0],n:v[1],a:c,b:v[2],v})}return out}   // a = actuel/ce fichier, b = autre
+const cpfSub=t=>'↳ '+t;
+function cpfLook(key,seg,fs,S,B,SEL){const d=nxDev(),live=cpfLiveDev();
+ if(seg.length===2){const L=fs.map(f=>'[lien] '+f.name+' | '+cpfSub(cpfD(f.date)+' · '+(f.vals||[]).length+' param.'));
+  return S(['[aucun] Enregistrer le chariot | '+cpfSub(live?'branché : '+(live.name||'variateur'):'aucun chariot branché'),...L,'[aucun] Importer un fichier | '+cpfSub('depuis l\'appareil')],[B,fs.length?'Supprimer':'',SEL])}
+ const f=fs.find(x=>x.name===seg[2]);if(!f)return null;const same=cpfSame(f,d);
+ if(seg.length===3)return S(['[livre] Variateur = '+(f.dev||'—'),'[livre] N° de série = '+(f.serial!=null?'0x'+Number(f.serial).toString(16).toUpperCase():'—'),
+   '[livre] Logiciel = '+(!d?'pas de chariot':!f.dirSig?'inconnu':same?'identique ✓':'différent ✗'),'[livre] Date = '+cpfD(f.date).slice(0,8),
+   '[lien] Différences','[lien] Comparer','[lien] Restaurer','[lien] Démo','[lien] Partager'],[B,'Supprimer',SEL]);
+ const sub=seg[3];
+ if(sub==='Différences'&&seg.length===4){if(!d||!same)return S(['[aucun] Pas de chariot identique | '+cpfSub(d?'logiciel différent':'branche ou ouvre le chariot')],[B,'','']);
+  const L=cpfDiff(f,vhCurVals()).map(x=>'[livre] '+x.n+' | '+cpfSub(x.a+' → '+x.b));return S(L.length?L:['[aucun] Aucune différence | '+cpfSub('le chariot est identique au fichier')],[B,'',L.length&&live?'Restaurer':''])}
+ if(sub==='Comparer'){const o=fs.filter(x=>x.name!==f.name);
+  if(seg.length===4)return S(o.length?o.map(x=>'[lien] '+x.name+' | '+cpfSub(cpfD(x.date)+(cpfSame(f,x)?'':' · autre logiciel'))):['[aucun] Aucun autre fichier'],[B,'',SEL]);
+  const g=o.find(x=>x.name===seg[4]);if(!g||seg.length!==5)return null;const gm=new Map([...cpfMap(g)].map(([k,v])=>[k,v[2]]));
+  const L=cpfDiff(f,gm).map(x=>'[livre] '+x.n+' | '+cpfSub(x.a+' → '+x.b));return S(L.length?L:['[aucun] Aucune différence'],[B,'',''])}
+ if(sub==='Restaurer'&&seg.length===4){const n=same?cpfDiff(f,vhCurVals()).length:0,tot=(f.vals||[]).length;
+  if(!live)return S(['[aucun] Chariot non branché | '+cpfSub('connecte-toi au variateur (Dispositifs)')],[B,'','']);
+  if(!same)return S(['[livre] Logiciel | '+cpfSub('différent du chariot ✗'),'[aucun] Restauration impossible | '+cpfSub('ce fichier vient d\'un autre logiciel')],[B,'','']);
+  return S(['[livre] Logiciel | '+cpfSub('identique au chariot ✓'),'[livre] Paramètres à changer | '+cpfSub(String(n)),'[livre] Sécurité | '+cpfSub('copie avant, retour si échec'),
+   '[crayon] Lancer la restauration | '+cpfSub('environ '+Math.max(3,Math.round((d.valsAt?n:tot)*.045+n*.15))+' s')],[B,'',SEL])}
+ return null}
+async function cpfRead(d,vals){const sn=await faultPick(d),node=sn!=null?sn:parseInt(P.dev);   // lecture brute de tous les paramètres (nœud de session, lots de 40)
+ for(let k=0;k<vals.length;k+=40){toast('Lecture des paramètres… '+Math.round(k*100/vals.length)+' %');const ch=vals.slice(k,k+40);
+  const r=await window.pcan.uploadMany(ch.map(v=>{const m=d.cdfMap[v[0]+'\n'+v[1]];return[node,m[0],m[1]]}),500);if(!r||!r.ok)throw new Error('lecture');
+  r.res.forEach((x,i)=>{if(!x.ok)return;const m=d.cdfMap[ch[i][0]+'\n'+ch[i][1]],raw=lvRaw(x.d,{meta:m});if(raw==null)return;ch[i][2]=trcFmt(m,raw);ch[i][3]=x.d.map(b=>b.toString(16).padStart(2,'0')).join('')})}}
+function cpfName(d){const nm=(d&&d.name||'Variateur').trim(),tk=nm.split(/\s+/),mdl=tk[0].includes('-')?tk[0].split('-')[0]:tk[0].length<=3&&tk[1]?tk[0]+' '+tk[1]:tk[0];   // « 1212E-2501 » → 1212E ; « AC F6-A 80-375-101 » → AC F6-A
+ const base=(mdl+' '+(d&&d.serial!=null?Number(d.serial).toString(16).toUpperCase().padStart(4,'0'):'')).trim(),fs=vhFiles('cpf');let n=base,i=2;while(fs.some(f=>f.name===n))n=base+' ('+(i++)+')';return n}
+async function cpfRestore(name){const f=vhFiles('cpf').find(x=>x.name===name),d=cpfLiveDev(),hx=P.dev;if(!f||!d||!cpfSame(f,d))return toast('Restauration impossible');
+ if(CAN.busy)return toast('Bus occupé, réessaie');await vhWait();navLiveStop();navLiveBusy=true;const done=[];let fail=null,cnt=0;
+ try{let want=(f.vals||[]).filter(v=>d.cdfMap[v[0]+'\n'+v[1]]);
+  if(d.valsAt){const cv=vhCurVals();want=want.filter(v=>{const c=cv.get(v[0]+'\n'+v[1]);return c==null||c==='—'||String(c)!==String(v[2])})}   // valeurs du chariot déjà lues dans la séance : on ne relit (copie de sécurité exacte) que les paramètres qui diffèrent
+  const cur=want.map(v=>[v[0],v[1],null,null]);if(cur.length)await cpfRead(d,cur);
+  const todo=want.map((v,i)=>({v,c:cur[i]})).filter(x=>x.c[3]!=null&&(x.v[3]?x.v[3]!==x.c[3]:String(x.v[2])!==String(x.c[2])));
+  navLiveBusy=false;
+  for(const x of todo){toast('Restauration… '+(++cnt)+'/'+todo.length);const [p,n]=x.v;
+   const w=x.v[3]?await devWriteRaw(hx,p,n,x.v[3].match(/../g).map(h=>parseInt(h,16))):await devWrite(hx,p,n,x.v[2]);
+   if(!w.ok){fail=n+' : '+(w.err||'refus');break}done.push({p,n,prev:x.c[3].match(/../g).map(h=>parseInt(h,16)),prevTxt:x.c[2]});devSetVal(hx,p,n,w.disp||x.v[2])}
+  if(fail){let bad=0;for(const x of done.slice().reverse()){const z=await devWriteRaw(hx,x.p,x.n,x.prev);if(z.ok)devSetVal(hx,x.p,x.n,z.disp||x.prevTxt);else bad++}
+   toast(bad?'⚠ Échec ('+fail+') — '+bad+' paramètre(s) non remis':'✗ Échec ('+fail+') — retour à l\'état d\'avant')}
+  else toast(todo.length?'✓ Restauré : '+todo.length+' paramètre'+(todo.length>1?'s':''):'✓ Rien à changer : chariot identique')}
+ catch(e){toast('Restauration interrompue (lecture) — rien n\'a été écrit')}
+ finally{navLiveBusy=false;if(MODE==='console')navLiveStart();navDraw()}}
+async function cpfDemo(name){const f=vhFiles('cpf').find(x=>x.name===name);if(!f)return;let src=null;
+ for(const d of Object.values(P.devs||{}))if(d&&d.menus&&cpfSame(f,d)){src=d;break}
+ if(!src){const K=await knownLib();src=Object.values(K).find(d=>d&&d.menus&&cpfSame(f,d))||null}
+ if(!src)return toast('Démo impossible : connecte une fois un chariot de ce modèle (interface inconnue)');
+ const hx='0xDE',nd=MCLONE(src);nd.name='Démo · '+(f.dev||src.name);nd.serial=f.serial;delete nd.valsAt;P.devs[hx]=nd;
+ const fm=cpfMap(f);for(const [path,m] of Object.entries(nd.menus))m.items=(m.items||'').split('\n').map(l=>{const mm=l.match(/^(\*?\s*)(.+?) = (.+)$/);const v=mm&&fm.get(path+'\n'+mm[2].trim());return v?mm[1]+mm[2].trim()+' = '+v[2]:l}).join('\n');
+ devUse(hx);setMode('nav');LP='Programmeur';NAV[LP]=0;save();navDraw();toast('Démo : chariot virtuel « '+(f.dev||'')+' » (hors ligne)')}
+async function cpfShare(name){const f=vhFiles('cpf').find(x=>x.name===name);if(!f)return;const fn=name.replace(/[^\w ()-]+/g,'_')+'.cpf.json',blob=new Blob([JSON.stringify(f)],{type:'application/json'});
+ try{const file=new File([blob],fn,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Fichier : '+fn)}
+function cpfImport(){const i=document.createElement('input');i.type='file';i.accept='.json,.cpf,application/json';i.onchange=async()=>{const fl=i.files&&i.files[0];if(!fl)return;
+ try{const f=JSON.parse(await fl.text());if(!f||f.ty!=='cpf'||!Array.isArray(f.vals))throw 0;const a=vhFiles();let n=f.name||fl.name.replace(/\.(cpf\.)?json$/i,''),k=2;const b=n;while(a.some(x=>x.ty==='cpf'&&x.name===n))n=b+' ('+(k++)+')';f.name=n;a.push(f);if(vhFilesSave(a)){toast('Importé : '+n);navDraw()}}
+ catch(e){toast('Fichier non reconnu (sauvegarde Guide Curtis attendue)')}};i.click()}
 async function vhCpfSave(){const d=nxDev();if(!d||!d.menus||!d.cdfMap)return toast('Aucun dispositif connecté');
  const vals=[];for(const [p,m] of Object.entries(d.menus)){if(/monitor|surveill|fault|d[ée]faut/i.test(p))continue;for(const l of m.items.split('\n')){const mm=l.match(/^\*?\s*(.+?) = (.+)$/);if(mm&&d.cdfMap[p+'\n'+mm[1].trim()])vals.push([p,mm[1].trim(),mm[2].trim()])}}
  if(!vals.length)return toast('Aucun paramètre à enregistrer');
  if(MODE==='console'&&window.pcan&&window.pcan.uploadMany){if(CAN.busy)return toast('Bus occupé, réessaie');await vhWait();navLiveBusy=true;
   try{const sn=await faultPick(d),node=sn!=null?sn:parseInt(P.dev);
-   for(let k=0;k<vals.length;k+=40){toast('Lecture des paramètres… '+Math.round(k*100/vals.length)+' %');const ch=vals.slice(k,k+40);
-    const r=await window.pcan.uploadMany(ch.map(v=>{const m=d.cdfMap[v[0]+'\n'+v[1]];return[node,m[0],m[1]]}),500);if(!r||!r.ok)throw new Error('lecture');
-    r.res.forEach((x,i)=>{if(!x.ok)return;const m=d.cdfMap[ch[i][0]+'\n'+ch[i][1]],raw=lvRaw(x.d,{meta:m});if(raw!=null)ch[i][2]=trcFmt(m,raw)})}}
+   void node;await cpfRead(d,vals)}
   catch(e){return toast('Lecture interrompue : fichier non créé')}finally{navLiveBusy=false}}
- const name=vhFname(),a=vhFiles();a.push({ty:'cpf',name,date:Date.now(),dev:d.name,vals});if(vhFilesSave(a)){toast('Enregistré : '+name);if(LP==='Gestionnaire de fichiers/CPF')navDraw()}}
+ const name=cpfName(d),a=vhFiles();a.push({ty:'cpf',name,date:Date.now(),dev:d.name,serial:d.serial,dirSig:d.dirSig,vals});if(vhFilesSave(a)){toast('Enregistré : '+name);if(LP==='Gestionnaire de fichiers/CPF')navDraw()}}
 function vhLogSave(){const L=VH.smp.log,d=nxDev();if(!L||!L.rows.length)return toast('Rien à enregistrer : touche « Commencer »');
  const name=vhFname(),a=vhFiles();a.push({ty:'log',name,date:Date.now(),dev:d?d.name:'',cols:L.cols.map(vhVarLbl),rows:L.rows.slice()});if(vhFilesSave(a))toast('Enregistré dans Gestionnaire de fichiers › Log : '+name)}
 function vhLogExport(name){const f=vhFiles('log').find(x=>x.name===name);if(!f)return;const dc=vhGet('Séparateur décimal'),fx=v=>dc===','?String(v).replace(/\./g,','):String(v),t0=f.rows.length?f.rows[0][0]:0;
@@ -1411,8 +1473,11 @@ function vhOpen(i){const k=LP||'',seg=k.split('/');if(VD.load)return true;
  if(k==='Plot & Log/Log'){vhLogSave();return true}
  if(/^Plot & Log\/Liste des variables (Plot|Log)$/.test(k)){vhVarAdd(k.endsWith('Plot')?'plot':'log');return true}
  if(k==='Gestionnaire de fichiers')return go(k+'/'+nm);
- if(k==='Gestionnaire de fichiers/CPF'){if(ix===0)vhCpfSave();else go(k+'/'+nm);return true}
- if(seg[1]==='CPF'&&seg.length===3){if(ix===0)return go(k+'/'+nm);return true}
+ if(k==='Gestionnaire de fichiers/CPF'){const n=vhFiles('cpf').length;if(ix===0){if(!cpfLiveDev())return toast('Branche-toi d\'abord à un chariot (Dispositifs)'),true;vhCpfSave()}else if(ix===n+1)cpfImport();else go(k+'/'+nm);return true}
+ if(seg[1]==='CPF'&&seg.length===3){if(nm==='Démo')return cpfDemo(seg[2]),true;if(nm==='Partager')return cpfShare(seg[2]),true;if(['Différences','Comparer','Restaurer'].includes(nm))return go(k+'/'+nm);return true}
+ if(seg[1]==='CPF'&&seg.length===4&&seg[3]==='Comparer'){if(vhFiles('cpf').length>1)return go(k+'/'+nm);return true}
+ if(seg[1]==='CPF'&&seg.length===4&&seg[3]==='Restaurer'){if(/^Lancer/.test(nm))cpfRestore(seg[2]);return true}
+ if(seg[1]==='CPF'&&seg.length===4&&seg[3]==='Différences'){if((sc.sk||[])[2]==='Restaurer')return go(seg.slice(0,3).join('/')+'/Restaurer');return true}
  if(k==='Gestionnaire de fichiers/Log'){if(vhFiles('log').length)return go(k+'/'+nm);return true}
  if(seg[1]==='Log'&&seg.length===3){vhLogExport(seg[2]);return true}
  if(k==='CAN Surveiller'){VH.can.on=!VH.can.on;navDraw();return true}
@@ -1426,7 +1491,7 @@ function vhSk(){const sc=navScr(),k=LP||'',seg=k.split('/'),ix=NAV[LP]||0,nm=ite
  if(k==='Plot & Log/Log')return vhSmpToggle('log');
  if(/^Plot & Log\/Liste des variables (Plot|Log)$/.test(k)){const w=k.endsWith('Plot')?'plot':'log',o=vhPL();if(o[w][ix]!=null){o[w].splice(ix,1);vhPLsave(o);navDraw()}return}
  if(seg[0]==='Gestionnaire de fichiers'&&seg.length>=2&&seg.length<=3){const ty=seg[1]==='CPF'?'cpf':'log',fs=vhFiles(ty);
-  const name=seg.length===3?seg[2]:(ty==='cpf'?(ix>0?nm:null):(fs.length?nm:null));if(!name)return;
+  const name=seg.length===3?seg[2]:(ty==='cpf'?(ix>0&&ix<=fs.length?nm:null):(fs.length?nm:null));if(!name)return;
   if(!confirm('Supprimer le fichier « '+name+' » ?'))return;vhFilesSave(vhFiles().filter(f=>!(f.ty===ty&&f.name===name)));if(seg.length===3)LP=seg.slice(0,2).join('/');navDraw();return toast('Fichier supprimé')}
  if(k==='CAN Surveiller'){VH.can.ids.clear();NAV[LP]=0;navDraw()}}
 // ===== Dispositifs vivant : la tuile écoute le bus et connecte comme la console (vérification du cache ou chargement) =====
@@ -1555,7 +1620,7 @@ function listHTML(s,w=-1){const {it,sel}=parse(devItems(s),s.title);const two=it
  const rows=it.slice(start,start+V).map((r,j)=>r.sub!=null?`<div class="row r2${(proc?start+j===curi:start+j===sel)?' sel':''}${!proc&&start+j===w?' wk':''}" data-i="${start+j}"><span class="icw">${IC[r.ic].h}</span><span class="n">${esc(r.n)}</span><span class="sub">${esc(r.sub)}</span></div>`:`<div class="row${(proc?start+j===curi:start+j===sel)?' sel':''}${!proc&&start+j===w?' wk':''}" data-i="${start+j}"><span class="icw">${IC[r.ic].h}</span><span class="n">${esc(r.n)}</span><span class="v"${r.v==='Arrêt'?' data-v="Arrêt"':''}>${r.v!=null?esc(vDisp(r.v)):''}</span></div>`).join('');
  const sb=it.length>V?`<div class="sbar"><i style="top:${start/it.length*100}%;height:${V/it.length*100}%"></i></div>`:'';
  let sk=s.sk;if(two&&typeof devNud==='function'&&!(s.title==='Dispositifs'&&vdLive()&&MODE!=='console')){const n=devNud(s,f);if(n&&n===connOf(s))sk=sk.map(k=>k==='Connecter'?'Déconnecter':k)}
- return `<div class="lh" data-k="${s.view==='dev'?'dev':guess(s.title.split('/')[0])}">${gsvg(s.view==='dev'?'dev':guess(s.title.split('/')[0]))}<div class="lt${s.title.includes('/')?' path':''}">${esc(s.title)}</div></div>${it.length?`<div class="pos">${Math.min(f,it.length-1)+1}/${it.length}</div>`:''}<div class="list${sb?' sb':''}${two?' two':''}">${rows}${sb}</div><div class="sk">${vhSk3(sk).map(k=>`<div>${esc(k)}</div>`).join('')}</div>`;}
+ return `<div class="lh" data-k="${s.view==='dev'?'dev':guess(s.title.split('/')[0])}">${gsvg(s.view==='dev'?'dev':guess(s.title.split('/')[0]))}<div class="lt${s.title.includes('/')?' path':''}">${esc(vhRoot(s.title)?hdShort(s.title):s.title)}</div></div>${it.length?`<div class="pos">${Math.min(f,it.length-1)+1}/${it.length}</div>`:''}<div class="list${sb?' sb':''}${two?' two':''}">${rows}${sb}</div><div class="sk">${vhSk3(sk).map(k=>`<div>${esc(k)}</div>`).join('')}</div>`;}
 // Consigne : « Se connecter à <nom> » (+ ligne indentée = détail du dispositif) rendue avec le nom en gras et le détail aligné dessous
 const noteHTML=t=>{const L=t.split('\n'),o=[];for(let k=0;k<L.length;k++){const m=L[k].match(/^Se connecter à\s+(.+?)\s*$/);
  if(!m){o.push(esc(L[k]));continue}const nm=m[1].replace(/^"(.*)"$/,'$1');let d='';if(k+1<L.length&&/^\s+\S/.test(L[k+1]))d=L[++k].trim();
@@ -3081,8 +3146,9 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
    if(r&&r.ok)r.res.forEach((x,i)=>{if(!x.ok)return;const m=d.cdfMap[L[i]],raw=lvRaw(x.d,{meta:m});if(raw==null)return;let v=trcFmt(m,raw).replace(/(\d)\.(\d)/,'$1,$2');
     if(L[i]===k.v)ST.volt=v.replace(/V$/,' V');else ST.hrs=v.replace(/\s*(h|hrs?|hours?)$/i,'')+' h'})}catch(e){}finally{navLiveBusy=false;if(navLivePend){navLivePend=false;setTimeout(navRefreshLive,0)}}},1000);
  // messages d'écriture : dans la ligne d'état (2 s) au lieu d'un toast, sur l'écran normal du téléphone
- {window.toastHook=m=>{const s=String(m);if(document.body.classList.contains('mobile')&&!document.body.classList.contains('retro')&&stLive()&&/^(✓ Écrit|✗ Non écrit|Envoi au variateur)/.test(s)){
-   ST.msg={t:s.replace(/^✓ Écrit : (.+?) = /,'✓ $1 : ').replace(/^✗ Non écrit : /,'✗ refusé : ').replace(/^Envoi au variateur…/,'Écriture…'),c:s[0]==='✗'?'st-r':s[0]==='✓'?'st-g':'st-m'};ST.mt=Date.now()+(s[0]==='E'?8000:2500);stPaint();return true}return false}}
+ {window.toastHook=m=>{const s=String(m);if(ST.msg&&/…/.test(ST.msg.t)&&!/…/.test(s))ST.msg=null;   // fin d'une opération en cours : le message de progression s'efface
+  if(document.body.classList.contains('mobile')&&!document.body.classList.contains('retro')&&stLive()&&/^(✓ Écrit|✗ Non écrit|Envoi au variateur|Lecture des paramètres|Restauration|✓ Restauré|✓ Rien à changer|✗ Échec|⚠ Échec|Enregistré : )/.test(s)){
+   ST.msg={t:s.replace(/^✓ Écrit : (.+?) = /,'✓ $1 : ').replace(/^✗ Non écrit : /,'✗ refusé : ').replace(/^Envoi au variateur…/,'Écriture…').replace(/^Enregistré : /,'✓ enregistré : '),c:s[0]==='✗'||s[0]==='⚠'?'st-r':s[0]==='✓'||s.startsWith('Enregistré')?'st-g':'st-m'};ST.mt=Date.now()+(/^(Envoi|Lecture|Restauration…)/.test(s)?8000:s[0]==='✗'||s[0]==='⚠'?6000:2500);stPaint();return true}return false}}
  const press=k=>{if(document.getElementById('vpk')){if(k==='Enter'){const o=document.querySelector('#vpk .ok,#vpk button.p');if(o)o.click()}else document.body.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true}));return}
   document.body.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}))};
  let rep=null;const D=K.querySelector('.mdisc');
