@@ -48,10 +48,10 @@ body.mobile #stage{min-height:0;height:calc(100dvh - env(safe-area-inset-top) - 
 body.mobile #lcdPix{display:none!important}
 
 /* témoin Bluetooth : coin haut droit de l'écran virtuel (écran normal) ; en rétro, à gauche des icônes d'état de la console */
-.dlframe .mbt{position:absolute;z-index:6;right:1.4%;top:1.6%;width:6.2%;aspect-ratio:1;padding:0;border:0;background:transparent;display:grid;place-items:center;color:#8d93a3;touch-action:manipulation}
+.dlframe .mbt{position:absolute;z-index:6;right:1.5%;top:2%;   /* cadre 4:3 : 2 % de la hauteur = 1,5 % de la largeur → même écart en haut et à droite */ width:3.4%;aspect-ratio:12.4/20.4;   /* dessin cadré au plus juste : l'écart se mesure sur le logo lui-même */padding:0;border:0;background:transparent;display:grid;place-items:center;color:#8d93a3;touch-action:manipulation}
 .dlframe .mbt svg{width:100%;height:100%}
 .dlframe .mbt::before{content:"";position:absolute;inset:-60%}   /* zone de toucher plus large que le dessin */
-body.retro .dlframe .mbt{right:auto;left:calc(100% * 262 / 320);top:calc(100% * 5 / 240);width:calc(100% * 11 / 320)}
+body.retro .dlframe .mbt{right:auto;left:calc(100% * 262 / 320);top:calc(100% * 5 / 240);width:calc(100% * 7 / 320)}
 .dlframe .mbt[data-s=on]{color:#1f6fd6}
 .dlframe .mbt[data-s=wait]{color:#1f6fd6;animation:mbtb 1s steps(2,jump-none) infinite}
 body:not(.mobile) .mbt,body:not(.mobile) .mmn{display:none}
@@ -125,7 +125,7 @@ h1{font-size:clamp(22px,3vw,32px);line-height:1.05;margin:0}
 .sk{display:grid;grid-template-columns:1fr 1fr 1fr;background:linear-gradient(#8e9ae6,#5d6bd0);margin:1.2cqw 1.6cqw 1.6cqw;color:#fff;font-weight:700;font-size:4.8cqw;text-shadow:0 .3cqw 0 #2b3590}
 .sk div{text-align:center;padding:1.4cqw 0;border-left:.4cqw solid #fff9;white-space:nowrap;overflow:hidden}.sk div:first-child{border:0}
 .scr{max-width:620px;margin-inline:auto;background:#141517;padding:6px;border-radius:10px;box-shadow:0 10px 28px #0004}
-.scr .lcd{border-radius:3px}.sk div{cursor:pointer}
+.scr .lcd{border-radius:4px}   /* arrondi concentrique au cadre noir : 10 px − 6 px de marge */.sk div{cursor:pointer}
 /* ===== Style écran physique (dalle LCD) — togglé par body.screenstyle ; par défaut gris foncé ===== */
 body.screenstyle .scr:not(.mini){background:linear-gradient(155deg,#7a7d82,#636569 60%,#4e5054);padding:16px;border-radius:16px;box-shadow:0 14px 30px #0008,inset 0 1px 0 #ffffff2e,inset 0 -2px 6px #00000059}
 body.screenstyle.scr-clair .scr:not(.mini){background:linear-gradient(155deg,#cfd1d3,#b4b7bb 60%,#a0a3a7)}
@@ -2979,7 +2979,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  // plus de barre du haut : témoin Bluetooth dans le coin haut droit de l'écran virtuel (comme les icônes d'état de la console), menu ⋯ en bas à droite
  const FR=document.querySelector('#stage .dlframe');let bt=null;
  if(navigator.bluetooth){bt=document.createElement('button');bt.type='button';bt.className='mbt';bt.dataset.s='off';bt.setAttribute('aria-label','Boîtier Bluetooth');
-  bt.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10-5 4V3l5 4L7 17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';FR.appendChild(bt)}
+  bt.innerHTML='<svg viewBox="5.8 1.8 12.4 20.4" aria-hidden="true"><path d="M7 7l10 10-5 4V3l5 4L7 17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';FR.appendChild(bt)}
  const mn=document.createElement('button');mn.type='button';mn.className='mmn';mn.setAttribute('aria-label','Menu');mn.textContent='⋯';document.body.appendChild(mn);
  // clavier de la console : 3 touches de fonction + pavé
  const K=document.createElement('div');K.className='mkeys';
@@ -2995,15 +2995,19 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  K.addEventListener('pointerdown',e=>{const b=e.target.closest('.mk');if(!b)return;e.preventDefault();b.classList.add('on');const k=b.dataset.k;press(k);
   if(k==='ArrowUp'||k==='ArrowDown'){rep=setTimeout(()=>{rep=setInterval(()=>press(k),110)},420)}});   // maintien = défilement
  ['pointerup','pointercancel','pointerleave'].forEach(t=>K.addEventListener(t,stop));
- // glisser le doigt sur l'écran = défilement qui suit le doigt, par crans d'une ligne entière (jamais de ligne coupée).
- // Capture du pointeur sur le cadre : l'écran est redessiné à chaque cran et l'élément touché au départ disparaît ; sans capture,
- // le navigateur continue d'envoyer le mouvement à cet élément disparu, et seul le premier cran passait.
- {const F=document.querySelector('#stage .dlframe');let y=null,acc=0,moved=false,step=20,pid=null;F.style.touchAction='none';
-  F.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||!isNav()||e.target.closest('.mbt'))return;y=e.clientY;acc=0;moved=false;pid=e.pointerId;try{F.setPointerCapture(pid)}catch(x){}
-   const r=document.querySelector('#lcd .row,#lcd .tile');step=Math.max(14,r?r.getBoundingClientRect().height*.9:20)},true);   // phase de capture : l'écran arrête la propagation du pointerdown en navigation
-  F.addEventListener('pointermove',e=>{if(y==null||e.pointerId!==pid)return;acc+=e.clientY-y;y=e.clientY;
-   while(acc<=-step){press('ArrowDown');acc+=step;moved=true}while(acc>=step){press('ArrowUp');acc-=step;moved=true}});
-  const end=e=>{if(e.pointerId!==pid)return;y=null;pid=null;if(moved)F.dataset.swiped=Date.now()};F.addEventListener('pointerup',end);F.addEventListener('pointercancel',end);
+ // glisser le doigt sur l'écran = le contenu suit le doigt, comme une liste de téléphone : la ligne sous le doigt reste sous le doigt,
+ // par crans d'une ligne entière (jamais de ligne coupée). La ligne sélectionnée ne bouge pas ; si elle sort de l'écran, elle reste
+ // collée au bord (la console garde toujours une ligne sélectionnée visible). Fenêtre de défilement : VTOP (même que les flèches).
+ // Capture du pointeur sur le cadre : l'écran est redessiné à chaque cran et l'élément touché au départ disparaît.
+ const scrollBy=d=>{const sc=navScr();if(!sc||sc.view==='home')return false;const {it}=parse(devItems(sc),sc.title),V=it.some(r=>r.sub!=null)?4:8,k=sc.title||'',mx=Math.max(0,it.length-V);
+  const t0=VTOP[k]??Math.max(0,Math.min((NAV[LP]||0)-V+1,mx)),t=Math.max(0,Math.min(t0+d,mx));if(t===t0)return false;
+  VTOP[k]=t;NAV[LP]=Math.max(t,Math.min(t+V-1,NAV[LP]||0));navDraw();return true};
+ {const F=document.querySelector('#stage .dlframe');let y0=null,done=0,moved=false,h=20,pid=null;F.style.touchAction='none';
+  F.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||!isNav()||e.target.closest('.mbt'))return;y0=e.clientY;done=0;moved=false;pid=e.pointerId;try{F.setPointerCapture(pid)}catch(x){}
+   const r=document.querySelector('#lcd .row');h=Math.max(12,r?r.getBoundingClientRect().height:20)},true);   // phase de capture : l'écran arrête la propagation du pointerdown en navigation
+  F.addEventListener('pointermove',e=>{if(y0==null||e.pointerId!==pid)return;const want=Math.round((y0-e.clientY)/h);   // doigt vers le haut = contenu vers le haut = lignes suivantes
+   if(Math.abs(y0-e.clientY)>8)moved=true;while(done<want&&scrollBy(1))done++;while(done>want&&scrollBy(-1))done--;if(done!==want)y0=e.clientY+done*h});   // butée (début / fin de liste) : le repère suit le doigt, un retour en arrière défile tout de suite
+  const end=e=>{if(e.pointerId!==pid)return;y0=null;pid=null;if(moved)F.dataset.swiped=Date.now()};F.addEventListener('pointerup',end);F.addEventListener('pointercancel',end);
   F.addEventListener('click',e=>{if(Date.now()-(+F.dataset.swiped||0)<400){e.stopPropagation();e.preventDefault()}},true)}   // un glissé n'est pas un appui
  // toucher l'écran : 1er appui sélectionne, 2e appui sur la ligne sélectionnée = Sélectionner (comme Entrée)
  document.querySelector('#stage .dlframe').addEventListener('click',e=>{if(!isNav())return;const r=e.target.closest('#lcd .row,#lcd .tile');if(!r)return;
