@@ -2996,6 +2996,8 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
   toast('Connexion au boîtier…');bleAuto(4000).then(ok=>ok?go():bleScan().then(go))};
  // diagnostic : tâches longues (interface figée) notées dans le Journal Bluetooth
  try{new PerformanceObserver(l=>{for(const e of l.getEntries())if(e.duration>300&&BLE.dev)bleLog('er','interface figée '+Math.round(e.duration)+' ms')}).observe({entryTypes:['longtask']})}catch(e){}
+ // stockage persistant : le navigateur ne doit pas effacer les dispositifs connus et modèles pour faire de la place
+ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
  // menu
  const M=document.createElement('div');M.className='mmenu';
  M.innerHTML='<div class="mp">'+(navigator.bluetooth?'<button data-a="ble">Boîtier Bluetooth <small id="mBle"></small></button><button data-a="mdl">Modèles <small>importer / gérer</small></button><button data-a="blelog">Journal Bluetooth <small>diagnostic</small></button><div class="sep"></div>':'')+'<button data-a="open">Ouvrir une interface <small>.json</small></button><button data-a="ex">Exemple</button><div class="sep"></div><button data-a="retro">Écran rétro <small id="mRetro"></small></button><button data-a="home">Retour à l\'accueil</button><div class="sep"></div><button data-a="about">À propos</button></div>';
