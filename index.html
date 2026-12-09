@@ -305,6 +305,38 @@ body.mobile .mpad{perspective:none!important}
 .mdisc[data-dir=d]::after{background:radial-gradient(85% 60% at 50% 100%,rgba(0,0,0,.22),transparent 70%)!important}
 .mdisc[data-dir=l]::after{background:radial-gradient(60% 85% at 0% 50%,rgba(0,0,0,.22),transparent 70%)!important}
 .mdisc[data-dir=r]::after{background:radial-gradient(60% 85% at 100% 50%,rgba(0,0,0,.22),transparent 70%)!important}
+/* Marquages « imprimés » sur les touches : encre légèrement translucide (la matière transparaît), petit creux (ombre sombre au-dessus, reflet clair au-dessous), plus de blanc pur ni d'ombre portée */
+body.mobile .msk .mk,body.mobile .mrock .mk,body.mobile .mpad>.mk.ok,.mdisc span{color:rgba(222,226,236,.78)!important;text-shadow:0 -1px 0 rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.07)!important;-webkit-font-smoothing:antialiased}
+body.mobile .msk .mk{font-weight:600!important;letter-spacing:.01em}
+body.mobile .mpad>.mk.ok{color:rgba(232,238,255,.86)!important;text-shadow:0 -1px 0 rgba(0,10,60,.45),0 1px 0 rgba(255,255,255,.12)!important;font-weight:600!important}
+body.mobile .mrock .mk{font-weight:400!important}
+.mdisc span{opacity:.9}
+.mdisc[data-dir=u] .a-u,.mdisc[data-dir=d] .a-d,.mdisc[data-dir=l] .a-l,.mdisc[data-dir=r] .a-r,.mrock[data-dir="+"] .mk.p,.mrock[data-dir="-"] .mk.m{color:rgba(205,215,255,.95)!important}
+/* ===== Style « baladeur » (validé 09/12) : noir mat lisse, commandes affleurantes, marquages imprimés ===== */
+/* Essai style « baladeur » : noir mat, commandes affleurantes, symboles imprimés */
+body.mobile #stage::before{background:linear-gradient(180deg,#26272b,#18191c)!important;background-image:linear-gradient(180deg,#26272b,#18191c)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -1px 0 rgba(0,0,0,.6),0 12px 30px rgba(0,0,0,.5)!important;border-radius:34px!important}
+body.mobile .mleds,body.mobile .mlan,body.mobile .mscrew,body.mobile .mvis{display:none!important}
+body.mobile #stage .scr{background:#050506!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)!important}
+body.mobile .mkeys{background:none!important;box-shadow:none!important}
+body.mobile .mcut{background:none!important;box-shadow:none!important}
+body.mobile .msk .mk,body.mobile .mrock .rb,body.mobile .mmnw .mmn{background:#1f2023!important;background-image:none!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 0 1px rgba(0,0,0,.55),0 1px 2px rgba(0,0,0,.5)!important;color:#9a9ca3!important;text-shadow:none!important;font-weight:500!important}
+body.mobile .mpad{background:none!important;box-shadow:none!important}
+.mdisc{background:radial-gradient(circle at 50% 35%,#232428,#1b1c1f)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 0 1px rgba(0,0,0,.6),0 0 0 2px rgba(255,255,255,.03),0 2px 4px rgba(0,0,0,.5)!important}
+.mdisc span{color:#8d8f96!important;text-shadow:none!important}
+body.mobile .mpad>.mk.ok{background:#1d1e21!important;background-image:none!important;box-shadow:0 0 0 2px #141517,0 0 0 3px rgba(255,255,255,.04),inset 0 1px 0 rgba(255,255,255,.06)!important;color:#b8bac0!important;text-shadow:none!important}
+body.mobile .mrock .rb::after{background:rgba(255,255,255,.06)!important}
+body.mobile .mrock .mk{color:#9a9ca3!important}
+
+body.mobile .msk .mk,body.mobile .mrock .mk,body.mobile .mpad>.mk.ok,.mdisc span{color:rgba(222,226,236,.78)!important;text-shadow:0 -1px 0 rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.07)!important;-webkit-font-smoothing:antialiased}
+body.mobile .msk .mk{font-weight:600!important;letter-spacing:.01em}
+body.mobile .mpad>.mk.ok{color:rgba(232,238,255,.86)!important;text-shadow:0 -1px 0 rgba(0,10,60,.45),0 1px 0 rgba(255,255,255,.12)!important;font-weight:600!important}
+body.mobile .mrock .mk{font-weight:400!important}
+.mdisc span{opacity:.9}
+.mdisc[data-dir=u] .a-u,.mdisc[data-dir=d] .a-d,.mdisc[data-dir=l] .a-l,.mdisc[data-dir=r] .a-r,.mrock[data-dir="+"] .mk.p,.mrock[data-dir="-"] .mk.m{color:rgba(205,215,255,.95)!important}
+/* appuis dans le style baladeur : léger enfoncement, pas de noir */
+body.mobile .msk .mk:active,body.mobile .msk .mk.on,body.mobile .mpad>.mk.ok:active,body.mobile .mpad>.mk.ok.on{transform:translateY(1px)!important;background:#1a1b1e!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.55)!important}
+.mrock[data-dir="+"] .rb,.mrock[data-dir="-"] .rb{transform:translateY(1px)!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.55)!important}
+.mdisc[data-dir=u],.mdisc[data-dir=d],.mdisc[data-dir=l],.mdisc[data-dir=r]{box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 0 0 1px rgba(0,0,0,.6),0 1px 2px rgba(0,0,0,.5)!important}
 </style><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImMiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNkY2RmZTMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNhN2FiYjAiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0icyIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2YwZjJmYyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2MzYzhlYyIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgo8cGF0aCBkPSJNNzIgMTBIMTg0UTIyOCAxMCAyMjggNTRWMTUwUTIyOCAxNzIgMjEyIDE5MFYyMjZRMjEyIDI0OCAxOTAgMjQ4SDY2UTQ0IDI0OCA0NCAyMjZWMTkwUTI4IDE3MiAyOCAxNTBWNTRRMjggMTAgNzIgMTBaIiBmaWxsPSJ1cmwoI2MpIiBzdHJva2U9IiMyZjUyYzQiIHN0cm9rZS13aWR0aD0iMTAiLz4KPHJlY3QgeD0iNTIiIHk9IjM0IiB3aWR0aD0iMTUyIiBoZWlnaHQ9IjExOCIgcng9IjgiIGZpbGw9IiMxNjE3MWEiLz48cmVjdCB4PSI2MCIgeT0iNDIiIHdpZHRoPSIxMzYiIGhlaWdodD0iMTAyIiByeD0iMyIgZmlsbD0idXJsKCNzKSIvPgo8ZyBmaWxsPSIjMjIzM2M4Ij48cmVjdCB4PSI3MiIgeT0iNTYiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgcng9IjIiLz48cmVjdCB4PSI3MiIgeT0iODYiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgcng9IjIiLz48cmVjdCB4PSI3MiIgeT0iMTE2IiB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHJ4PSIyIi8+PC9nPgo8ZyBmaWxsPSIjMmEyZjQ4Ij48cmVjdCB4PSI5OCIgeT0iNTYiIHdpZHRoPSI4NCIgaGVpZ2h0PSIxNiIgcng9IjMiLz48cmVjdCB4PSI5OCIgeT0iODYiIHdpZHRoPSI2NCIgaGVpZ2h0PSIxNiIgcng9IjMiLz48cmVjdCB4PSI5OCIgeT0iMTE2IiB3aWR0aD0iNzYiIGhlaWdodD0iMTYiIHJ4PSIzIi8+PC9nPgo8ZyBmaWxsPSIjMjYyODJjIj48cmVjdCB4PSI1NiIgeT0iMTc2IiB3aWR0aD0iNDAiIGhlaWdodD0iMjYiIHJ4PSI3Ii8+PHJlY3QgeD0iMTA4IiB5PSIxNzYiIHdpZHRoPSI0MCIgaGVpZ2h0PSIyNiIgcng9IjciLz48cmVjdCB4PSIxNjAiIHk9IjE3NiIgd2lkdGg9IjQwIiBoZWlnaHQ9IjI2IiByeD0iNyIvPjwvZz4KPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjM2Y4ZWU2IiBzdHJva2Utd2lkdGg9IjQiPjxyZWN0IHg9IjYyIiB5PSIxODIiIHdpZHRoPSIyOCIgaGVpZ2h0PSIxNCIgcng9IjMiLz48cmVjdCB4PSIxMTQiIHk9IjE4MiIgd2lkdGg9IjI4IiBoZWlnaHQ9IjE0IiByeD0iMyIvPjxyZWN0IHg9IjE2NiIgeT0iMTgyIiB3aWR0aD0iMjgiIGhlaWdodD0iMTQiIHJ4PSIzIi8+PC9nPjwvc3ZnPgo="><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 
 <style>
