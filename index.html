@@ -3122,7 +3122,7 @@ function openPicker(el){const row=el.closest('.row');if(!row)return false;const 
  else{const mm=old.match(/^\s*(-?\d+(?:[.,]\d+)?)(.*)$/);let start=mm?mm[1].replace(',','.'):'',fresh=true;
   const suf=mm&&mm[2]?mm[2]:(meta&&meta.unit?(/^\s/.test(meta.unit)?meta.unit:' '+meta.unit):'');
   const dec=meta&&meta.k==='num'?(meta.dec||0):decGuess(old);const neg=meta&&meta.k==='num'&&meta.min!=null?meta.min<0:/^-/.test(start);
-  const dw=document.createElement('div');dw.className='dispw';const inp=document.createElement('input');inp.className='dispi';inp.type='text';inp.inputMode='decimal';inp.value=start;
+  const dw=document.createElement('div');dw.className='dispw';const inp=document.createElement('input');inp.className='dispi';inp.type='text';inp.inputMode=document.body.classList.contains('mobile')?'none':'decimal';inp.value=start;   // téléphone : seul le pavé de la console (pas le clavier du système)
   dw.appendChild(inp);if(suf.trim()){const u=document.createElement('span');u.className='disu';u.textContent=suf.trim();dw.appendChild(u)}box.appendChild(dw);
   const sani=()=>{let s=inp.value.replace(/[^0-9.\-]/g,'');if(dec<=0)s=s.replace(/\./g,'');s=neg?('-'+s.replace(/-/g,'')).replace(/^-(?=.*-)/,''):s.replace(/-/g,'');if(neg&&s==='-')s='-';const p=s.split('.');if(p.length>2)s=p[0]+'.'+p.slice(1).join('');inp.value=s};
   const doOk=()=>{let n=parseFloat(inp.value);if(!isFinite(n))return close();if(meta&&meta.k==='num'){if(meta.min!=null&&n<meta.min)n=meta.min;if(meta.max!=null&&n>meta.max)n=meta.max}commit((dec>0?n.toFixed(dec):String(Math.round(n)))+suf)};
@@ -3192,7 +3192,7 @@ function objOpen(){const devs=objDevs();if(!devs.length)return toast('Importe d\
 function startEdit(el){if(MODE==='proc'&&el.classList.contains('v')&&el.textContent.trim()){if(openPicker(el))return}
  if(MODE==='proc'&&(!el.classList.contains('v')||!el.textContent.trim()))return void lockP();
  const old=el.textContent,row=el.closest('.row,.tile');if(row)wk=+row.dataset.i;try{el.contentEditable='plaintext-only'}catch(_){el.contentEditable='true'}if(el.contentEditable!=='plaintext-only')el.contentEditable='true';
- el.classList.add('ed');el.focus();const r=document.createRange();r.selectNodeContents(el);const sl=getSelection();sl.removeAllRanges();sl.addRange(r);let done=false;
+ el.classList.add('ed');if(document.body.classList.contains('mobile'))el.inputMode='none';el.focus();const r=document.createRange();r.selectNodeContents(el);const sl=getSelection();sl.removeAllRanges();sl.addRange(r);let done=false;
  const end=ok=>{if(done)return;done=true;const t=el.textContent.replace(/\s+/g,' ').trim();el.contentEditable='false';
   if(ok&&t!==old&&(t||!el.classList.contains('n')&&!el.classList.contains('lt')&&!el.closest('.tile'))){snap();if(el.classList.contains('lt'))S().title=t;else{const pt=el.classList.contains('n')||el.closest('.tile')?'n':'v';if(pt==='v')beginMod();setPart(+row.dataset.i,pt,t);if(pt==='v')autoNote(+row.dataset.i,old,true)}fill();drawSteps();save()}
    // Procédure : une valeur saisie identique à l'actuelle est quand même une consigne
