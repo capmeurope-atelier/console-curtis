@@ -589,7 +589,7 @@ body.retro .lcd .vleg,body.retro .lcd .vax,body.retro .lcd .vt,body.retro .lcd .
 .vload{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.8cqw;padding:0 6cqw;text-align:center;color:#34384c;min-height:0}
 .vload .vl1{font-size:5cqw;font-weight:700}.vload .vl2{font-size:4.4cqw}
 .vload .vbar{width:82%;height:4.2cqw;border:.4cqw solid #6a79d6;background:#fff;box-sizing:border-box}.vload .vbar i{display:block;height:100%;background:linear-gradient(#8e9ae6,#3d4cc0);transition:width .2s linear}
-.vload .vl3{font-size:3.6cqw;color:#55586a;min-height:4.5cqw}.vload .vl4{font-size:3.6cqw;color:#55586a;margin-top:1cqw;line-height:1.25}
+.vload .vl3{font-size:3.6cqw;color:#55586a;min-height:4.5cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.vload .vl4{font-size:3.6cqw;color:#55586a;margin-top:1cqw;line-height:1.25}
 body.retro .lcd .vload .vl1{font-family:VS18B;font-size:5.625cqw;font-weight:400}body.retro .lcd .vload .vl2,body.retro .lcd .vload .vl3,body.retro .lcd .vload .vl4{font-family:VS13;font-size:4.0625cqw}
 /* liseré bleu du haut, qui passe sous les icônes d'état (dessiné par la console, mesuré sur photo) */
 body.retro .lcd::before{display:block;content:"";position:absolute;left:0;top:0;width:100%;aspect-ratio:16/1;background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAAAUCAYAAAD8+OT/AAAE50lEQVR42u3cQWgUVxzH8e/aDbwtK7wpFmZKCrtgwV0U3OBFpQdDvejNeqmSSwOWNrmUtJfiMV5UehGVUuqhJvGUeJH0tjmkuIW22RwkG2hgFhqcOSy8Bw7MgwTSw9hN1qylBbcU+/+clnlvh2UHfrz3f/MeCCHE/1RO/gIhxH/Nzs7OTs+FLVjbWCOOY4w1eEWP8uEy5XK57/fTrZTCUOHlwZfL5QDy3yxv7sjfLYR4Vd7YOdD97GvF+WPePxuVPQ+nbpilKY0fG/i+T+14Dc/zMMYQboSkSUr1WJUXw/L0yGlMYnDOoZQi8ANsYlF5hVKq2zX/ydy6PDEhxMAmlo8+rXVDMAXcFnhDf/9uzdUm/rBPtbIbdEopyqUyzSdNvMgjCILdwNxO0VozvzCP9jUqnwWe23bY2DL+8fhuAMrDEkIM0sUHTS7koekiWs4CUFKaU8WA6eEa5cLLR4hpmmKs4dTJUz3XnHNYZ9Fa01pv9QQgQGxjyu/1To8LFPAOesQ23hOAdz+QOqAQgldZvxv/fo17P8WgU9zZmDnrevq0naXtLAudkJkjo3zo9a/l2cTiFb394ZdYcKCKCtM2vV/Kg4kNE59N0A7bPU2lcgkTGxkBCiEG57uPqjStpXksBJWF38liiXM6wMsr6jZkwbZxOC6u1/n16AVGDu4fCSqlcM71DT8Al7iemt7e4Lxz9w7kwff9bFQYx7BNT/8D8qiEEK/cENTO0g2/G6UzPD52nqvvjjARVJmvnOfRkQuAAhyT7cd9b+M9D8UoivaFX0qKtZaR4yM9q7+t1RZaa5RS+NrHWYezDl/7KKXQWksACiEGayFpAXBOl/giqO5rP+8FTPkVABpJm2gr7XufytEK4UaI7eyGH4CNsxrg3vpfuB52V35n5mYISgGXxi5xaewSQSlgZm5GRoBCiMGKtlLstnsegOWX9rtwqNL9vJLYvn10URN1IurLdaJOhEkM4WZIq9XCdizR71EWfr+FtDZa2bQ5cSw+XMR0DEvLSywtL2E6hsWHi7jESQ1QCPHvUH+RMnurdw63P0ijiJVfVqgcqbD4cJHJW5PdUJz6agp/2GdldQVv08MljsAPiDrZdPny2GUazQZn3j8DwNLyEpfHLrPwcEECUAgxOMFQAYXC4ajbmPG3q3371ZNod6qrdE9bGIZEccTIiRGCQwHlz8sUigVmH8xz8+ubeIc8UpcSDAfZYkhRZbtEtIfDMX19GhMbGo0GkK0MT1+f7glamQILIQbi3KFs6jvXaVE30b72MDVc28zCqZTXVPe8D2ieGVZWs5Gf1hrjDK0nLWbvz+ISx+1bt7OdHonDbTtQ2YpwMBxQO1FD5RUTVyYIhgNGz44yenaUYDhg4spE98VokL3AQggGs483TFOqq3PdEdeUX+OcLqPyULcR1zab3Tb9c4m1sVECr0Aul8s9ffp0B8hWbLef7+Kwltn7s7BNN9hSl1JQBVKX4hU9Aj9bEBmfGKdyuEJro9Xz2/68du/bezkJQCHEQA8ymDchF9fr0Ke+19X04YmHrxUrX9Z45603c3IajBDitTjJZeWZYbL9mEbS7ulXymtsQ2PXXzy1ZUeOwxJCvCZHWe3x+JnB4Th5MKAARCZl5EaTuGernASgEOI1DMB+IpNy9YeQ3VdTZG1WCCGEEEIMyh/7GSx1MPXHdwAAAABJRU5ErkJggg==) 0 0/100% 100% no-repeat;image-rendering:pixelated;pointer-events:none;z-index:2;border:0;box-shadow:none;transform:none;opacity:1}
@@ -1372,7 +1372,8 @@ async function vdVerify(n,hx){const d=P.devs[hx];if(d.retrievedSig==null||archSi
   const s=await canUp(n,0x1018,4),sl=s.ok?canU(s.data):null;if(d.serial!=null&&sl!=null&&sl!==d.serial)return false;   // autre chariot
   CAN.dev[n]=Object.assign(CAN.dev[n]||{},{name:d.name,params:devParamsFromCdf(hx),st:'✓ prêt',sel:false,blocked:false});return true}
  catch(e){return false}finally{CAN.busy=false}}
-async function vdConnect(n){const hx=vdHx(n),cd=CAN.dev[n]||{};
+async function vdConnect(n){if(VD.load||VD.connecting)return;VD.connecting=true;try{return await vdConnect1(n)}finally{VD.connecting=false}}
+async function vdConnect1(n){const hx=vdHx(n),cd=CAN.dev[n]||{};
  if(P.dev===hx&&MODE==='console'){setMode('nav');LP='Dispositifs';navDraw();return toast('Hors connexion : '+(cd.name||hx))}
  const d=P.devs&&P.devs[hx];
  if(d&&cd.params&&cd.params.length)return vdOnline(hx);
@@ -2233,7 +2234,9 @@ function arShow(G,label){const el=(performance.now()-G.t0)/1000,raw=arRem(G);
  $('canTxt').textContent=G.plan.length>1?(G.cur+1)+'/'+G.plan.length+' dispositifs'+(G.lastRem>0.5?' — '+arFmt(G.lastRem)+' restantes au total':''):''}
 function arEnd(G){const c=ARS.load();c.bps=Math.round(G.bps);c.spv=+G.spv.toFixed(4);c.dev=c.dev||{};
  for(const d of G.plan)if(d.done)c.dev[d.name]={2:d.f[2],3:d.f[3],4:d.f[4],v:d.realV??d.v};ARS.save(c)}
-async function canGet(){const sel=CAN.nodes.filter(n=>CAN.dev[n].sel!==false);if(!sel.length)return;$('canGet').disabled=$('canScan').disabled=true;const D=new Map(),vals=[];
+let canGetting=false;
+async function canGet(){if(canGetting)return;canGetting=true;try{return await canGet1()}finally{canGetting=false}}
+async function canGet1(){const sel=CAN.nodes.filter(n=>CAN.dev[n].sel!==false);if(!sel.length)return;$('canGet').disabled=$('canScan').disabled=true;const D=new Map(),vals=[];
  const G=arPlan(sel.map(n=>CAN.dev[n]),$('canVal').checked),tick=setInterval(()=>arShow(G),120);
  for(const n of sel)CAN.dev[n].st='en attente';canDraw();
  try{for(const [di,n] of sel.entries()){const d=CAN.dev[n],pd=G.plan[di];G.cur=di;G.cur_n=n;pd.t0=performance.now();d.prog={p:0,t:'démarrage…'};canDraw();let f={};try{
