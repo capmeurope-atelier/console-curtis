@@ -3030,7 +3030,12 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
   document.body.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}))};
  let rep=null;const D=K.querySelector('.mdisc');
  const stop=()=>{clearTimeout(rep);clearInterval(rep);rep=null;K.querySelectorAll('.on').forEach(b=>b.classList.remove('on'));D.dataset.dir=''};
- const hold=k=>{clearTimeout(rep);clearInterval(rep);rep=null;press(k);if(k==='ArrowUp'||k==='ArrowDown')rep=setTimeout(()=>{rep=setInterval(()=>press(k),110)},420)};   // maintien = défilement
+ // retour haptique à chaque appui : Android = vibration courte ; iPhone (Safari / Bluefy, iOS 18+) = l'interrupteur natif <input switch>
+ // produit un « tic » quand on le bascule par son libellé ; sans effet ailleurs.
+ const tick=(()=>{if(navigator.vibrate)return()=>{try{navigator.vibrate(8)}catch(e){}};
+  const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');l.append(i);l.style.cssText='position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';l.setAttribute('aria-hidden','true');document.body.append(l);
+  return()=>{try{l.click()}catch(e){}}})();
+ const hold=k=>{tick();clearTimeout(rep);clearInterval(rep);rep=null;press(k);if(k==='ArrowUp'||k==='ArrowDown')rep=setTimeout(()=>{rep=setInterval(()=>press(k),110)},420)};   // maintien = défilement
  K.addEventListener('pointerdown',e=>{const b=e.target.closest('.mk');if(!b)return;e.preventDefault();b.classList.add('on');hold(b.dataset.k)});
  ['pointerup','pointercancel','pointerleave'].forEach(t=>K.addEventListener(t,e=>{if(!D.dataset.dir)stop()}));
  // flèches = une seule pièce en caoutchouc qui bascule : la direction est le quart du disque où se trouve le doigt → jamais deux à la fois ;
@@ -3213,16 +3218,20 @@ async function devWrite(hx,path,name,t){const d=P.devs&&P.devs[hx];
  if(!window.pcan||!window.pcan.progWrite)return{ok:false,err:'variateur non branché'};
  const m=d&&d.cdfMap&&d.cdfMap[path+'\n'+name];if(!m)return{ok:false,err:'paramètre sans index CANopen connu'};
  const node=parseInt(hx),p={lo:m[2],hi:m[3],lo2:m[4],hi2:m[5],dec:m[6],unit:m[7],ty:m[8],ch:m[9]};
- if(p.ty===7)return{ok:false,err:'paramètre à virgule : écriture non gérée'};
  let cur;try{cur=await window.pcan.upload(node,m[0],m[1])}catch(e){cur={ok:false,err:e.message}}   // canal fermé : le processus principal le rouvre seul
  if(!cur||!cur.ok)return{ok:false,err:'lecture impossible ('+((cur&&(cur.err||abortTxt(cur.abort)))||'pas de réponse')+')'};
  const len=cur.data.length;let y;
  const bit=m[10]!=null?m[10]:null,choices=bit!=null?['Arrêt','Marche']:p.ch?p.ch.split('|').map(boolLabel):(p.unit===0x26?['Arrêt','Marche']:null);
  if(bit!=null){const i=choices.indexOf(String(t).trim());if(i<0)return{ok:false,err:'choix inconnu'};const c0=canU(cur.data)>>>0;y=i?(c0|(1<<bit))>>>0:(c0&~(1<<bit))>>>0}   // lecture-modification du seul bit
  else if(choices){const i=choices.indexOf(String(t).trim());if(i<0)return{ok:false,err:'choix inconnu'};y=i}
+ else if(p.ty===7){const xin=parseFloat(String(t).replace(',','.'));if(!isFinite(xin))return{ok:false,err:'valeur invalide'};
+  const f=n=>new DataView(Int32Array.of(n).buffer).getFloat32(0,true),[a,b,c,dd]=[p.lo,p.hi,p.lo2,p.hi2].map(f);   // flottant IEEE : inverse de l'échelle de lecture (trcFmt)
+  const yf=dd!==c&&b!==a?a+(xin-c)*(b-a)/(dd-c):xin;if(b!==a&&(yf<Math.min(a,b)-1e-6*Math.abs(b-a)||yf>Math.max(a,b)+1e-6*Math.abs(b-a)))return{ok:false,err:'hors bornes'};
+  const dv=new DataView(new ArrayBuffer(4));dv.setFloat32(0,yf,true);y=dv.getUint32(0,true)}
  else{const xin=parseFloat(String(t).replace(',','.'));if(!isFinite(xin))return{ok:false,err:'valeur invalide'};
   y=p.hi>p.lo?p.lo+Math.round((xin*10**p.dec-p.lo2)*(p.hi-p.lo)/(p.hi2-p.lo2)):Math.round(xin*10**p.dec);
   const rmin=Math.min(p.lo,p.hi),rmax=Math.max(p.lo,p.hi);if(p.hi>p.lo&&(y<rmin||y>rmax))return{ok:false,err:'hors bornes'}}
+ if(p.ty===7&&len!==4)return{ok:false,err:"flottant de "+len+" octets : format inattendu"};
  const bytes=wrBytes(y,len,p.lo<0);
  const r=await window.pcan.progWrite(node,m[0],m[1],bytes);
  if(!r.ok)return{ok:false,err:r.err||abortTxt(r.abort),prev:cur.data};
