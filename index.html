@@ -52,6 +52,14 @@ body.mobile #lcdPix{display:none!important}
 .mtop .mbt[data-s=on]{color:#1f6fd6}
 .mtop .mbt[data-s=wait]{color:#1f6fd6;animation:mbtb 1s steps(2,jump-none) infinite}
 @keyframes mbtb{50%{opacity:.25}}
+
+/* pavé aéré (OK séparé des flèches) + touches + / − de part et d'autre, comme la vraie console ; tient dans 360 px */
+.mprow{display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
+.mprow .pm{width:52px;height:52px;border-radius:50%;font-size:26px;font-weight:500;padding:0;flex:none}
+body.mobile .mpad{width:230px;height:230px;flex:none}
+body.mobile .mpad .mk{width:62px;height:62px}
+body.mobile .mpad .u{left:84px;top:4px}body.mobile .mpad .d{left:84px;bottom:4px;top:auto}body.mobile .mpad .l{left:4px;top:84px}body.mobile .mpad .r{right:4px;top:84px;left:auto}body.mobile .mpad .ok{left:84px;top:84px}
+@media (max-width:350px){body.mobile .mpad{transform:scale(.88)}.mprow{gap:2px}}
 </style><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImMiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNkY2RmZTMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNhN2FiYjAiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0icyIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2YwZjJmYyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2MzYzhlYyIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgo8cGF0aCBkPSJNNzIgMTBIMTg0UTIyOCAxMCAyMjggNTRWMTUwUTIyOCAxNzIgMjEyIDE5MFYyMjZRMjEyIDI0OCAxOTAgMjQ4SDY2UTQ0IDI0OCA0NCAyMjZWMTkwUTI4IDE3MiAyOCAxNTBWNTRRMjggMTAgNzIgMTBaIiBmaWxsPSJ1cmwoI2MpIiBzdHJva2U9IiMyZjUyYzQiIHN0cm9rZS13aWR0aD0iMTAiLz4KPHJlY3QgeD0iNTIiIHk9IjM0IiB3aWR0aD0iMTUyIiBoZWlnaHQ9IjExOCIgcng9IjgiIGZpbGw9IiMxNjE3MWEiLz48cmVjdCB4PSI2MCIgeT0iNDIiIHdpZHRoPSIxMzYiIGhlaWdodD0iMTAyIiByeD0iMyIgZmlsbD0idXJsKCNzKSIvPgo8ZyBmaWxsPSIjMjIzM2M4Ij48cmVjdCB4PSI3MiIgeT0iNTYiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgcng9IjIiLz48cmVjdCB4PSI3MiIgeT0iODYiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgcng9IjIiLz48cmVjdCB4PSI3MiIgeT0iMTE2IiB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHJ4PSIyIi8+PC9nPgo8ZyBmaWxsPSIjMmEyZjQ4Ij48cmVjdCB4PSI5OCIgeT0iNTYiIHdpZHRoPSI4NCIgaGVpZ2h0PSIxNiIgcng9IjMiLz48cmVjdCB4PSI5OCIgeT0iODYiIHdpZHRoPSI2NCIgaGVpZ2h0PSIxNiIgcng9IjMiLz48cmVjdCB4PSI5OCIgeT0iMTE2IiB3aWR0aD0iNzYiIGhlaWdodD0iMTYiIHJ4PSIzIi8+PC9nPgo8ZyBmaWxsPSIjMjYyODJjIj48cmVjdCB4PSI1NiIgeT0iMTc2IiB3aWR0aD0iNDAiIGhlaWdodD0iMjYiIHJ4PSI3Ii8+PHJlY3QgeD0iMTA4IiB5PSIxNzYiIHdpZHRoPSI0MCIgaGVpZ2h0PSIyNiIgcng9IjciLz48cmVjdCB4PSIxNjAiIHk9IjE3NiIgd2lkdGg9IjQwIiBoZWlnaHQ9IjI2IiByeD0iNyIvPjwvZz4KPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjM2Y4ZWU2IiBzdHJva2Utd2lkdGg9IjQiPjxyZWN0IHg9IjYyIiB5PSIxODIiIHdpZHRoPSIyOCIgaGVpZ2h0PSIxNCIgcng9IjMiLz48cmVjdCB4PSIxMTQiIHk9IjE4MiIgd2lkdGg9IjI4IiBoZWlnaHQ9IjE0IiByeD0iMyIvPjxyZWN0IHg9IjE2NiIgeT0iMTgyIiB3aWR0aD0iMjgiIGhlaWdodD0iMTQiIHJ4PSIzIi8+PC9nPjwvc3ZnPgo="><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 
 <style>
@@ -1150,7 +1158,7 @@ let P,cur=0,hist=[],AS=null;
 P={name:'Nouveau Projet',steps:[{view:'home',title:'Accueil',items:"* Dispositifs\nProgrammeur\nPlot & Log\nCAN Surveiller\nFlash\nGestionnaire de fichiers\nFavoris\nParamètres de HHP",sk:['Mode hors connexion','','Sélectionner'],note:''}]};
 // conservé pour Ouvrir / Importer (rétablit « Favoris » en bleu sur un accueil importé)
 const fixHome=pr=>{(pr.steps||[]).forEach(st=>{if(st.view==='home')st.items=st.items.replace(/^(\s*\*?\s*)~\s*(Favoris\b)/m,'$1$2')});return pr};
-const save=()=>{devSync();try{localStorage.setItem('progsim',JSON.stringify(P))}catch(e){}};
+const save=()=>{const t0=performance.now();devSync();try{localStorage.setItem('progsim',JSON.stringify(P))}catch(e){}const dt=performance.now()-t0;if(dt>150&&typeof bleLog==='function'&&typeof BLE!=='undefined'&&BLE.dev)bleLog('er','enregistrement du projet : '+Math.round(dt)+' ms')};
 const snap=()=>{hist.push(JSON.stringify([P,cur,typeof LP==='undefined'?null:LP]));if(hist.length>60)hist.shift()};
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1600)};
 // prompt() n'existe pas dans Electron : boîte de saisie intégrée (renvoie null si annulé)
@@ -1403,9 +1411,9 @@ async function vdLoad(n){const cd=CAN.dev[n];if(!cd)return;for(const k of CAN.no
  LP='Dispositifs';navDraw();toast('Chargement impossible : '+String(cd.st||'').replace(/^✗\s*/,''))}
 // Relecture complète des valeurs seulement si nécessaire : interface neuve, reprise d'un modèle (valeurs d'un autre chariot), ou chariot
 // jamais lu. Même chariot déjà lu : pas de relecture — les écrans affichés sont de toute façon lus en direct (cycle console 1 s).
-async function vdOnline(hx,readVals=true){const n=parseInt(hx);if(CAN.dev[n])CAN.dev[n].blocked=false;devUse(hx);save();if(typeof updateLiveAvail==='function')updateLiveAvail();
- if(readVals)await vdReadAll(hx);
- setMode('console');LP='Accueil';NAV['Accueil']=1;navDraw();navAnim('slide');toast('Connecté à '+(P.devs[hx]&&P.devs[hx].name||hx))}
+async function vdOnline(hx,readVals=true){const n=parseInt(hx);const T0=performance.now(),lg=m=>{if(typeof BLE!=='undefined'&&BLE.dev)bleLog('',m+' — '+Math.round(performance.now()-T0)+' ms')};lg('connexion variateur : début');if(CAN.dev[n])CAN.dev[n].blocked=false;devUse(hx);save();if(typeof updateLiveAvail==='function')updateLiveAvail();
+ if(readVals)await vdReadAll(hx);lg('valeurs '+(readVals?'relues':'non relues'));
+ setMode('console');LP='Accueil';NAV['Accueil']=1;navDraw();navAnim('slide');toast('Connecté à '+(P.devs[hx]&&P.devs[hx].name||hx));lg('accueil affiché')}
 // Relit toutes les valeurs des menus du variateur via le nœud de session (lots de 40, délai console 500 ms), progression sur l'écran de chargement
 async function vdReadAll(hx){const d=P.devs&&P.devs[hx];if(!d||!d.menus||!d.cdfMap||!window.pcan||!window.pcan.uploadMany)return;
  const J=[];for(const [path,m] of Object.entries(d.menus))for(const l of (m.items||'').split('\n')){const mm=l.match(/^\*?\s*(.+?) = (.+)$/);if(mm&&d.cdfMap[path+'\n'+mm[1].trim()])J.push([path,mm[1].trim()])}
@@ -1626,7 +1634,7 @@ $('lcd').addEventListener('dblclick',e=>{if(!isNav())return;e.stopImmediatePropa
 $('lcd').addEventListener('pointerdown',e=>{if(isNav())e.stopImmediatePropagation()},true);
 $('lcd').addEventListener('wheel',e=>{if(!isNav())return;e.stopImmediatePropagation();e.preventDefault();if(Math.abs(e.deltaY)>=1)navMove(Math.sign(e.deltaY))},{capture:true,passive:false});
 document.querySelector('.ctl').addEventListener('click',e=>{if(!isNav())return;const b=e.target.closest('button');if(!b)return;e.stopImmediatePropagation();const h=navScr().view==='home'?3:1;({kUp:()=>navMove(-h),kDn:()=>navMove(h),k1:()=>vhLefty()?navOpen():vhK1(),k2:vhSk,k3:()=>vhLefty()?vhK1():navOpen()})[b.id]?.()},true);
-document.addEventListener('keydown',e=>{if(!isNav()||e.target.matches('input,textarea,select')||document.getElementById('vpk'))return;const h=navScr().view==='home';const f={ArrowUp:()=>navMove(h?-3:-1),ArrowDown:()=>navMove(h?3:1),ArrowLeft:()=>h?navMove(-1):vhGet('Quitter le menu avec la flèche gauche')==='Non'?0:navBack(),ArrowRight:()=>h?navMove(1):navOpen(),Enter:()=>navOpen(),F1:()=>vhLefty()?navOpen():vhK1(),F2:vhSk,F3:()=>vhLefty()?vhK1():navOpen(),Escape:navBack,Backspace:navBack,Delete:()=>0}[e.key];if(f){e.preventDefault();e.stopImmediatePropagation();f()}},true);
+document.addEventListener('keydown',e=>{if(!isNav()||e.target.matches('input,textarea,select')||document.getElementById('vpk'))return;const h=navScr().view==='home';const f={ArrowUp:()=>navMove(h?-3:-1),ArrowDown:()=>navMove(h?3:1),ArrowLeft:()=>h?navMove(-1):vhGet('Quitter le menu avec la flèche gauche')==='Non'?0:navBack(),ArrowRight:()=>h?navMove(1):navOpen(),Enter:()=>navOpen(),'+':()=>navBump(1),'-':()=>navBump(-1),Add:()=>navBump(1),Subtract:()=>navBump(-1),F1:()=>vhLefty()?navOpen():vhK1(),F2:vhSk,F3:()=>vhLefty()?vhK1():navOpen(),Escape:navBack,Backspace:navBack,Delete:()=>0}[e.key];if(f){e.preventDefault();e.stopImmediatePropagation();f()}},true);
 
 // ===== Navigation Console : fil d'Ariane, historique, favoris, tape-pour-aller, survol en direct, repères, parcours, plein écran =====
 const NX={prev:null,last:null,hb:[],hf:[],quiet:false,rec:null,ref:'',buf:'',bufT:0,hov:null,fs:false};
@@ -2852,7 +2860,7 @@ const faultName=c=>{const d=P.devs&&P.devs[P.dev],k=c&0xffff;return(d&&d.faults&
 let navFaultRows=null,histCodes=null,activeCodes=[],clrState=0,faultProbe='';   // histCodes=null tant que pas lu ; clrState 0=Arrêt 1=Marche ; faultProbe = diag nœuds si rien ne répond
 async function faultCount(nd,obj){try{const r=await window.pcan.upload(nd,obj,0);return r&&r.ok?{n:canU(r.data)&0xff}:null}catch(e){return null}}
 async function faultPick(d){                                     // comme la console : défauts lus sur le NŒUD DE SESSION (ouverte une fois, entretenue par le heartbeat console)
- if(window.pcan.session){const s=await window.pcan.session(parseInt(P.dev)).catch(()=>null);
+ if(window.pcan.session){const t0=performance.now();const s=await window.pcan.session(parseInt(P.dev)).catch(()=>null);const dt=performance.now()-t0;if(dt>400&&typeof BLE!=='undefined'&&BLE.dev)bleLog('er','session console : '+Math.round(dt)+' ms '+(s&&s.ok?'(ouverte'+(s.reused?', réutilisée':'')+')':'(échec : '+((s&&(s.err||s.abort))||'?')+')'));
   if(s&&s.ok){if(d.faultNode!==s.sess){d.faultNode=s.sess}faultProbe='';return s.sess}
   faultProbe='session : '+((s&&(s.err||(typeof s.abort==='number'?'0x'+s.abort.toString(16):s.abort)))||'?')}
  if(d.faultNode!=null)return d.faultNode;
@@ -2934,7 +2942,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  // clavier de la console : 3 touches de fonction + pavé
  const K=document.createElement('div');K.className='mkeys';
  K.innerHTML='<div class="msk"><button class="mk" data-k="F1" aria-label="Touche gauche">◼</button><button class="mk" data-k="F2" aria-label="Touche centrale">◼</button><button class="mk" data-k="F3" aria-label="Touche droite">◼</button></div>'+
-  '<div class="mpad"><button class="mk u" data-k="ArrowUp" aria-label="Haut">▲</button><button class="mk l" data-k="ArrowLeft" aria-label="Gauche">◀</button><button class="mk ok" data-k="Enter" aria-label="Entrer">OK</button><button class="mk r" data-k="ArrowRight" aria-label="Droite">▶</button><button class="mk d" data-k="ArrowDown" aria-label="Bas">▼</button></div>';
+  '<div class="mprow"><button class="mk pm" data-k="-" aria-label="Moins">−</button><div class="mpad"><button class="mk u" data-k="ArrowUp" aria-label="Haut">▲</button><button class="mk l" data-k="ArrowLeft" aria-label="Gauche">◀</button><button class="mk ok" data-k="Enter" aria-label="Entrer">OK</button><button class="mk r" data-k="ArrowRight" aria-label="Droite">▶</button><button class="mk d" data-k="ArrowDown" aria-label="Bas">▼</button></div><button class="mk pm" data-k="+" aria-label="Plus">+</button></div>';
  st.querySelector('.scr').after(K);
  // libellés des touches de fonction = ceux affichés à l'écran
  const sync=()=>{const d=[...document.querySelectorAll('#lcd .sk>div')].map(x=>x.textContent.trim());K.querySelectorAll('.msk .mk').forEach((b,i)=>{const t=d[i]||'';b.textContent=t||'—';b.style.opacity=t?1:.45})};
@@ -2964,6 +2972,8 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  // connexion du boîtier depuis l'interface (menu, témoin, touche « Boîtier » de Dispositifs) : dernier boîtier connu, sinon sélecteur
  window.bleConnectUI=()=>{if(!navigator.bluetooth)return;const go=()=>{if(BLE.attached){setMode('console');LP='Dispositifs';NAV['Dispositifs']=0;VD.t=0;navDraw()}};
   toast('Connexion au boîtier…');bleAuto(4000).then(ok=>ok?go():bleScan().then(go))};
+ // diagnostic : tâches longues (interface figée) notées dans le Journal Bluetooth
+ try{new PerformanceObserver(l=>{for(const e of l.getEntries())if(e.duration>300&&BLE.dev)bleLog('er','interface figée '+Math.round(e.duration)+' ms')}).observe({entryTypes:['longtask']})}catch(e){}
  // menu
  const M=document.createElement('div');M.className='mmenu';
  M.innerHTML='<div class="mp">'+(navigator.bluetooth?'<button data-a="ble">Boîtier Bluetooth <small id="mBle"></small></button><button data-a="mdl">Modèles <small>importer / gérer</small></button><button data-a="blelog">Journal Bluetooth <small>diagnostic</small></button><div class="sep"></div>':'')+'<button data-a="open">Ouvrir une interface <small>.json</small></button><button data-a="ex">Exemple</button><div class="sep"></div><button data-a="retro">Écran rétro <small id="mRetro"></small></button><button data-a="home">Retour à l\'accueil</button><div class="sep"></div><button data-a="about">À propos</button></div>';
@@ -3072,7 +3082,7 @@ async function bleAttach(){if(!window.appBt||!window.appBt.attach)return;
 // Reconnexion automatique au dernier boîtier connecté avec succès, sans sélecteur : le navigateur garde l'autorisation
 // (navigator.bluetooth.getDevices, Chrome Android). On attend son annonce radio (watchAdvertisements) puis on s'y connecte.
 async function bleAuto(maxWait=8000){try{if(BLE.attached)return true;if(!navigator.bluetooth||!navigator.bluetooth.getDevices)return false;
-  const last=localStorage.getItem('gcBleLast');if(!last)return false;const dev=(await navigator.bluetooth.getDevices()).find(d=>d.id===last);if(!dev)return false;
+  const last=localStorage.getItem('gcBleLast');if(!last)return false;const L=await navigator.bluetooth.getDevices();console.log('getDevices',L.length);BLE.diag='autorisations gardées : '+L.length;const dev=L.find(d=>d.id===last);if(!dev)return false;
   BLE.linking=true;
   if(dev.watchAdvertisements){const ac=new AbortController();try{await new Promise((ok,ko)=>{const t=setTimeout(()=>{ac.abort();ok()},maxWait);
      dev.addEventListener('advertisementreceived',()=>{clearTimeout(t);ac.abort();ok()},{once:true});dev.watchAdvertisements({signal:ac.signal}).catch(()=>{clearTimeout(t);ok()})})}catch(e){}}
@@ -3126,6 +3136,18 @@ async function navConsoleWrite(path,name,t){const hx=P.dev,d=hx&&P.devs&&P.devs[
  if(!r.ok)return toast('✗ Non écrit : '+(r.err||abortTxt(r.abort)));
  const disp=r.read&&r.read.length?trcFmt(m,wrFixSign(canU(r.read),r.read.length,p)):t;   // valeur relue après écriture
  navSetVal(path,name,disp);toast('✓ Écrit : '+name+' = '+disp);if(MODE==='console')navLiveStart();navRefreshLive()}  // relit l'écran (effets d'une action, ex. Clear History)
+// Touches + / − (comme la vraie console) : modifie directement la valeur de la ligne sélectionnée d'un pas (10^-déc), bornée au min/max ;
+// liste de choix : choix précédent / suivant. En direct, chaque appui est écrit sur le variateur (même chemin que la saisie).
+function navBump(dir){if(!isNav())return;const sc=navScr();if(sc.view==='home')return;const row=document.querySelector('#lcd .row[data-i="'+(NAV[LP]||0)+'"]');const el=row&&row.querySelector('.v');if(!el)return;
+ const old=(el.dataset.v||el.textContent).trim(),name=(row.querySelector('.n')||{}).textContent.trim(),path=LP,hx=P.dev;
+ let commitVal=MODE==='console'?(t=>navConsoleWrite(path,name,t)):(t=>navSetVal(path,name,t));
+ const dev=hx&&P.devs&&P.devs[hx];let meta=dev&&dev.pick&&dev.pick[path+'\n'+name];const vm=vhPick(path,name);if(vm){if(!vm.k)return;meta=vm;commitVal=t=>vhPut(name,t)}
+ if(!meta&&!/-?\d/.test(old)&&!/^(marche|arrêt|arret)$/i.test(old))return;if(row.querySelector('.pe-l'))return toast('Lecture seule');
+ const list=meta&&meta.k==='enum'?(meta.choices||[]):/^(marche|arrêt|arret)$/i.test(old)?['Arrêt','Marche']:null;
+ if(list){const i=list.indexOf(old),j=Math.max(0,Math.min(list.length-1,(i<0?0:i)+dir));if(list[j]!==old)commitVal(list[j]);return}
+ const mm=old.match(/^\s*(-?\d+(?:[.,]\d+)?)(.*)$/);if(!mm)return;const dec=meta&&meta.k==='num'?(meta.dec||0):decGuess(old),stp=Math.pow(10,-dec);
+ let v=+mm[1].replace(',','.')+dir*stp;if(meta&&meta.min!=null)v=Math.max(meta.min,v);if(meta&&meta.max!=null)v=Math.min(meta.max,v);
+ const t=v.toFixed(Math.max(0,dec))+mm[2];if(t!==old)commitVal(t)}
 function openPicker(el){const row=el.closest('.row');if(!row)return false;const i=+row.dataset.i,old=(el.dataset.v||el.textContent).trim();
  const name=(row.querySelector('.n')?row.querySelector('.n').textContent:'').trim();
  const nav=MODE==='nav'||MODE==='console';const hx=nav?P.dev:connOf(S()),path=nav?LP:S().title;
