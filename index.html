@@ -362,7 +362,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 input,textarea,select{width:100%;font-family:inherit;font-size:16px;line-height:1.4;padding:10px;border-radius:10px;border:1px solid var(--line);background:light-dark(#fafbfd,#14161b);color:var(--ink)}
 textarea{min-height:190px;font-family:ui-monospace,Menlo,monospace;font-size:15px}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.palw{max-width:620px;margin:14px auto 0}#stage .ctl{display:none!important}#lineTools{margin-top:12px}#lineTools>label{display:block;margin-bottom:6px}.mode{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:10px;overflow:hidden}.mode button{min-height:40px;border:0;background:var(--panel);color:var(--mute);font:inherit;font-size:14px;cursor:pointer}.mode button.on{background:var(--acc);color:#fff}.mode button:focus-visible{outline:3px solid #ff8a00;outline-offset:-3px}body.consolemode #lcd{box-shadow:0 0 0 3px #e67e22,0 0 0 7px #e67e2233}.lbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}.lbar .btn{padding:0 8px;white-space:nowrap}.btn.lvl{width:100%;margin:-2px 0 10px}@media(max-width:520px){.lbar .btn{white-space:normal;line-height:1.15;font-size:14px;padding:4px 6px}}.palw .help{margin:0}.pal{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pal button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:light-dark(#eef0fb,#20232c);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.palw{max-width:620px;margin:14px auto 0}#stage .ctl{display:none!important}#lineTools{margin-top:12px}#lineTools>label{display:block;margin-bottom:6px}.mode{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:10px;overflow:hidden}.mode button{min-height:40px;border:0;background:var(--panel);color:var(--mute);font:inherit;font-size:14px;cursor:pointer}.mode button.on{background:var(--acc);color:#fff}.mode button:focus-visible{outline:3px solid #ff8a00;outline-offset:-3px}.lbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}.lbar .btn{padding:0 8px;white-space:nowrap}.btn.lvl{width:100%;margin:-2px 0 10px}@media(max-width:520px){.lbar .btn{white-space:normal;line-height:1.15;font-size:14px;padding:4px 6px}}.palw .help{margin:0}.pal{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pal button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:light-dark(#eef0fb,#20232c);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
 .pal .pv{display:inline-flex;align-items:center;justify-content:center;font-size:22px;min-width:34px;height:30px;border-radius:6px;background:linear-gradient(#d9dcf3,#c4c9ec)}.pal .pv .ico{width:34px;border-radius:5px;box-shadow:none}
 /* Ombre portée des icônes : vrais calques (rendu identique à l'écran et dans l'export, y compris Safari) */
 .ico{position:relative}.ico::before,.ico::after{content:'';position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none}.ico::before{transform:translate(.3cqw,.5cqw);background:#00000024}.ico::after{transform:translate(.55cqw,.9cqw);background:#00000012}.tile,.lh{isolation:isolate}.pal .pv .ico::before,.pal .pv .ico::after{display:none}
@@ -2793,7 +2793,7 @@ function pkCommit(i,old,t){if(t==null)return;t=String(t).trim();snap();beginMod(
 // ===== Console vivante : peint en direct TOUTES les lignes lisibles de l'écran courant (comme un vrai moniteur) =====
 // Lecture en rafale, mise à jour directe de l'affichage (valeurs transitoires : ni sauvegarde, ni structure touchée).
 let navLiveTimer=null,navLiveBusy=false;
-let navLivePend=false;
+let navLivePend=false,navSlowT=0;
 async function navRefreshLive(){
  if(navLiveBusy){navLivePend=true;return}                         // lecture en cours : on relance juste après (changement d'écran, écriture)
  if(MODE!=='console'||CAN.busy||!window.pcan||!window.pcan.uploadMany)return;   // pas de lecture pendant une (re)connexion
@@ -2805,11 +2805,12 @@ async function navRefreshLive(){
  try{
   // Cycle identique à la console 1313 (traces + firmware) : toutes les ~1 s, sur le NŒUD DE SESSION, défauts actuels (0x20FF),
   // puis selon l'écran l'historique (0x20FE + 0x20F0:1) ou les valeurs affichées ; une transaction à la fois, 500 ms max chacune.
-  const sn=await faultPick(d);
-  if(isFaultHist(key)){await navRefreshHist(d,key);return}
+  const sn=await faultPick(d);const slow=Date.now()-navSlowT>=950;   // défauts, historique et menus conditionnels : 1 fois/s (cadence console)
+  if(isFaultHist(key)){if(slow){navSlowT=Date.now();await navRefreshHist(d,key)}return}
   navFaultRows=null;
-  await faultPollActive(d);                                       // défaut actuel : lu à chaque cycle, affiché sur le menu racine
-  if(await condRefresh(hx,sn!=null?sn:node)){if(LP!==key||MODE!=='console')return;navDraw()}   // un menu conditionnel a changé : écran redessiné, puis lecture de ses valeurs dans le même cycle
+  if(slow){navSlowT=Date.now();
+   await faultPollActive(d);                                      // défaut actuel, affiché sur le menu racine
+   if(await condRefresh(hx,sn!=null?sn:node)){if(LP!==key||MODE!=='console')return;navDraw()}}   // un menu conditionnel a changé : écran redessiné, puis lecture de ses valeurs dans le même cycle
   const rows=[...document.querySelectorAll('#lcd .row')].filter(r=>r.querySelector('.v'));
   if(!rows.length)return;
   const jobs=[];
@@ -2831,7 +2832,7 @@ async function condRefresh(hx,nd){const ob=condObjs(hx);if(!ob.length)return fal
  const d=P.devs[hx],got=new Map();r.res.forEach((x,i)=>{if(!x.ok||!x.d.length)return;let v=canU(x.d);const n=x.d.length;if(n<4&&ob[i][2]<0&&v>=2**(8*n-1))v=v-2**(8*n)+2**32;got.set(ob[i][0]+'.'+ob[i][1],v>>>0)});
  let mod=false;for(const C of Object.values(d.conds||{}))for(const c of Object.values(C.c)){const v=got.get(c.idx+'.'+c.sub);if(v!=null&&v!==c.v){c.v=v;mod=true}}
  if(!mod)return false;const ch=condApply(hx);save();return ch}
-function navLiveStart(){navLiveStop();if(MODE==='console')navLiveTimer=setInterval(navRefreshLive,1000)}   // cadence de la console
+function navLiveStart(){navLiveStop();if(MODE==='console')navLiveTimer=setInterval(()=>{if(!navLiveBusy)navRefreshLive()},250)}   // valeurs : 4 fois/s si le bus suit (Bluetooth : ~50 ms par valeur)
 function navLiveStop(){if(navLiveTimer){clearInterval(navLiveTimer);navLiveTimer=null}}
 // ===== Défauts en direct — console réelle (décodé des traces 1313) =====
 // 0x20FF = défauts ACTUELS (instantané, menu principal) · 0x20FE = HISTORIQUE (persiste) · 0x20F0:1 = bascule Clear History (0=Arrêt 1=Marche, repasse seule à Arrêt) · 0x<code>:1 = occurrences
@@ -2937,6 +2938,14 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  K.addEventListener('pointerdown',e=>{const b=e.target.closest('.mk');if(!b)return;e.preventDefault();b.classList.add('on');const k=b.dataset.k;press(k);
   if(k==='ArrowUp'||k==='ArrowDown'){rep=setTimeout(()=>{rep=setInterval(()=>press(k),110)},420)}});   // maintien = défilement
  ['pointerup','pointercancel','pointerleave'].forEach(t=>K.addEventListener(t,stop));
+ // glisser le doigt sur l'écran = défilement ligne par ligne (comme les flèches) : jamais de ligne coupée, la liste avance d'une ligne entière
+ {const F=document.querySelector('#stage .dlframe');let y=null,acc=0,moved=false,step=20;
+  F.addEventListener('touchstart',e=>{if(!isNav()||e.touches.length!==1){y=null;return}y=e.touches[0].clientY;acc=0;moved=false;
+   const r=document.querySelector('#lcd .row,#lcd .tile');step=Math.max(14,r?r.getBoundingClientRect().height*.9:20)},{passive:true});
+  F.addEventListener('touchmove',e=>{if(y==null)return;const ny=e.touches[0].clientY;acc+=ny-y;y=ny;e.preventDefault();
+   while(acc<=-step){press('ArrowDown');acc+=step;moved=true}while(acc>=step){press('ArrowUp');acc-=step;moved=true}},{passive:false});
+  F.addEventListener('touchend',()=>{y=null;if(moved)F.dataset.swiped=Date.now()},{passive:true});
+  F.addEventListener('click',e=>{if(Date.now()-(+F.dataset.swiped||0)<400){e.stopPropagation();e.preventDefault()}},true)}   // un glissé n'est pas un appui
  // toucher l'écran : 1er appui sélectionne, 2e appui sur la ligne sélectionnée = Sélectionner (comme Entrée)
  document.querySelector('#stage .dlframe').addEventListener('click',e=>{if(!isNav())return;const r=e.target.closest('#lcd .row,#lcd .tile');if(!r)return;
   if(NAV[LP]===+r.dataset.i){e.stopPropagation();r.dispatchEvent(new MouseEvent('dblclick',{bubbles:true,cancelable:true}))}},true);
