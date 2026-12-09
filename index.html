@@ -3161,7 +3161,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
   let e=lcd.querySelector(':scope>.mst');if(!e){e=document.createElement('div');e.className='mst';lcd.appendChild(e)}const h=stHTML();if(e.innerHTML!==h)e.innerHTML=h};
  new MutationObserver(()=>{const lcd=document.getElementById('lcd');if(lcd&&!lcd.querySelector(':scope>.mst'))stPaint()}).observe(document.getElementById('lcd'),{childList:true});
  setInterval(stPaint,250);stPaint();
- document.getElementById('lcd').addEventListener('click',e=>{if(e.target.closest('.mst')&&navigator.bluetooth&&stBle()==='off'&&window.bleConnectUI){e.stopPropagation();window.bleConnectUI()}},true);
+ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#lcd .mst')){e.stopPropagation();if(navigator.bluetooth&&stBle()==='off'&&window.bleConnectUI)window.bleConnectUI()}},true);   // phase de capture au niveau du document : passe avant la gestion des appuis de l'écran
  // tension et heures : 1 lecture par seconde (nœud de session, comme les valeurs de l'écran), seulement en direct
  setInterval(async()=>{if(!stLive()||navLiveBusy||CAN.busy||VD.load||!window.pcan||!window.pcan.uploadMany)return;const d=P.devs[P.dev],k=stKeys(d),L=[k.v,k.h].filter(Boolean);if(!L.length)return;
   navLiveBusy=true;try{const sn=await faultPick(d),node=sn!=null?sn:parseInt(P.dev);const r=await window.pcan.uploadMany(L.map(x=>[node,d.cdfMap[x][0],d.cdfMap[x][1]]),500);
@@ -3199,7 +3199,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
   const t0=VTOP[k]??Math.max(0,Math.min((NAV[LP]||0)-V+1,mx)),t=Math.max(0,Math.min(t0+d,mx));if(t===t0)return false;
   VTOP[k]=t;NAV[LP]=Math.max(t,Math.min(t+V-1,NAV[LP]||0));navDraw();return true};
  {const F=document.querySelector('#stage .dlframe');let y0=null,done=0,moved=false,h=20,pid=null;F.style.touchAction='none';
-  F.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||!isNav()||e.target.closest('.mbt'))return;y0=e.clientY;done=0;moved=false;pid=e.pointerId;try{F.setPointerCapture(pid)}catch(x){}
+  F.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||!isNav()||e.target.closest('.mbt,.mst'))return;y0=e.clientY;done=0;moved=false;pid=e.pointerId;try{F.setPointerCapture(pid)}catch(x){}
    const r=document.querySelector('#lcd .row');h=Math.max(12,r?r.getBoundingClientRect().height:20)},true);   // phase de capture : l'écran arrête la propagation du pointerdown en navigation
   F.addEventListener('pointermove',e=>{if(y0==null||e.pointerId!==pid)return;const want=Math.round((y0-e.clientY)/h);   // doigt vers le haut = contenu vers le haut = lignes suivantes
    if(Math.abs(y0-e.clientY)>8)moved=true;while(done<want&&scrollBy(1))done++;while(done>want&&scrollBy(-1))done--;if(done!==want)y0=e.clientY+done*h});   // butée (début / fin de liste) : le repère suit le doigt, un retour en arrière défile tout de suite
