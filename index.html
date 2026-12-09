@@ -1376,8 +1376,8 @@ async function vdConnect(n){if(VD.load||VD.connecting)return;VD.connecting=true;
 async function vdConnect1(n){const hx=vdHx(n),cd=CAN.dev[n]||{};
  if(P.dev===hx&&MODE==='console'){setMode('nav');LP='Dispositifs';navDraw();return toast('Hors connexion : '+(cd.name||hx))}
  const d=P.devs&&P.devs[hx];
- if(d&&cd.params&&cd.params.length)return vdOnline(hx);
- if(d){VD.load={name:cd.name||d.name,verify:true,label:'',p:.3};navDraw();const ok=await vdVerify(n,hx);VD.load=null;if(ok)return vdOnline(hx)}
+ if(d&&cd.params&&cd.params.length)return vdOnline(hx,false);   // déjà connecté dans cette séance : valeurs à jour
+ if(d){VD.load={name:cd.name||d.name,verify:true,label:'',p:.3};navDraw();const ok=await vdVerify(n,hx);VD.load=null;if(ok)return vdOnline(hx,!d.valsAt)}   // même chariot (série + logiciel vérifiés) déjà lu : pas de relecture complète
  else{VD.load={name:cd.name,verify:true,label:'Recherche d\'un modèle…',p:.3};navDraw();const m=await vdFromModel(n,hx);VD.load=null;if(m){toast('Interface reprise du modèle « '+m+' » (même logiciel)');return vdOnline(hx)}}
  await vdLoad(n)}
 // Modèle enregistré au même logiciel : le répertoire 2005:5 (CRC de chaque fichier d'architecture) identique garantit une architecture
@@ -1386,16 +1386,18 @@ async function vdFromModel(n,hx){const L=modelsLib().filter(m=>m.devs&&Object.va
  CAN.busy=true;let sig=null,ser=null;try{sig=await canDir(n);const s=await canUp(n,0x1018,4);ser=s.ok?canU(s.data):null}catch(e){}finally{CAN.busy=false}
  if(!sig)return null;let best=null;
  for(const m of L.slice().sort((a,b)=>(b.ts||0)-(a.ts||0)))for(const x of Object.values(m.devs)){if(!x||x.dirSig!==sig||!x.menus||!x.cdfMap)continue;const sc=(x.serial!=null&&x.serial===ser?2:0)+(m.devs[hx]===x?1:0);if(!best||sc>best.sc)best={m,x,sc}}
- if(!best)return null;P.devs=P.devs||{};const nd=MCLONE(best.x);if(ser!=null)nd.serial=ser;P.devs[hx]=nd;P.model=best.m.id;
+ if(!best)return null;P.devs=P.devs||{};const nd=MCLONE(best.x);delete nd.valsAt;if(ser!=null)nd.serial=ser;   // valeurs du modèle = celles d'un autre chariot : à relireP.devs[hx]=nd;P.model=best.m.id;
  CAN.dev[n]=Object.assign(CAN.dev[n]||{},{name:nd.name,params:devParamsFromCdf(hx),st:'✓ prêt',sel:false,blocked:false});return best.m.name}
 async function vdLoad(n){const cd=CAN.dev[n];if(!cd)return;for(const k of CAN.nodes)if(CAN.dev[k])CAN.dev[k].sel=(k===n);
  const cv=$('canVal'),ov=cv?cv.checked:false;if(cv)cv.checked=false;   // comme la console : seulement l'architecture, les valeurs sont lues à l'affichage
  VD.load={name:cd.name,label:'',p:0};navDraw();if(MODE==='console')navLiveStop();CAN.busy=true;
  try{await canGet()}catch(e){cd.st='✗ '+e.message}finally{CAN.busy=false;if(cv)cv.checked=ov;VD.load=null}
- const hx=vdHx(n);if(P.devs&&P.devs[hx]&&cd.params&&cd.params.length)return vdOnline(hx);
+ const hx=vdHx(n);if(P.devs&&P.devs[hx]&&cd.params&&cd.params.length)return vdOnline(hx,true);   // interface neuve : valeurs à lire
  LP='Dispositifs';navDraw();toast('Chargement impossible : '+String(cd.st||'').replace(/^✗\s*/,''))}
-async function vdOnline(hx){const n=parseInt(hx);if(CAN.dev[n])CAN.dev[n].blocked=false;devUse(hx);save();if(typeof updateLiveAvail==='function')updateLiveAvail();
- await vdReadAll(hx);                                                              // toujours : valeurs relues à chaque connexion
+// Relecture complète des valeurs seulement si nécessaire : interface neuve, reprise d'un modèle (valeurs d'un autre chariot), ou chariot
+// jamais lu. Même chariot déjà lu : pas de relecture — les écrans affichés sont de toute façon lus en direct (cycle console 1 s).
+async function vdOnline(hx,readVals=true){const n=parseInt(hx);if(CAN.dev[n])CAN.dev[n].blocked=false;devUse(hx);save();if(typeof updateLiveAvail==='function')updateLiveAvail();
+ if(readVals)await vdReadAll(hx);
  setMode('console');LP='Accueil';NAV['Accueil']=1;navDraw();navAnim('slide');toast('Connecté à '+(P.devs[hx]&&P.devs[hx].name||hx))}
 // Relit toutes les valeurs des menus du variateur via le nœud de session (lots de 40, délai console 500 ms), progression sur l'écran de chargement
 async function vdReadAll(hx){const d=P.devs&&P.devs[hx];if(!d||!d.menus||!d.cdfMap||!window.pcan||!window.pcan.uploadMany)return;
@@ -1406,7 +1408,7 @@ async function vdReadAll(hx){const d=P.devs&&P.devs[hx];if(!d||!d.menus||!d.cdfM
    const r=await window.pcan.uploadMany(ch.map(([p,nm])=>{const m=d.cdfMap[p+'\n'+nm];return[node,m[0],m[1]]}),500);if(!r||!r.ok)break;
    r.res.forEach((x,i)=>{if(!x.ok)return;const m=d.cdfMap[ch[i][0]+'\n'+ch[i][1]],raw=lvRaw(x.d,{meta:m});if(raw==null)return;liveStore(ch[i][0],ch[i][1],trcFmt(m,raw));ok++})}}
  catch(e){}finally{navLiveBusy=false;CAN.busy=false;VD.load=null}
- save();if(ok<J.length)toast('Valeurs relues : '+ok+' / '+J.length)}
+ if(ok)d.valsAt=Date.now();save();if(ok<J.length)toast('Valeurs relues : '+ok+' / '+J.length)}
 const n0=hx=>parseInt(hx);
 function vhDevProg(t,p){const L=VD.load;if(!L)return;L.label=t;L.p=Math.max(L.p||0,Math.min(1,p||0));const b=document.querySelector('#lcd .vload');if(!b)return;
  const i=b.querySelector('.vbar i'),l=b.querySelector('.vl3');if(i)i.style.width=(100*L.p).toFixed(1)+'%';if(l)l.textContent=t}
