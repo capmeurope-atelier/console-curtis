@@ -2942,13 +2942,18 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  {const F=document.querySelector('#stage .dlframe');let y=null,acc=0,moved=false,step=20;
   F.addEventListener('touchstart',e=>{if(!isNav()||e.touches.length!==1){y=null;return}y=e.touches[0].clientY;acc=0;moved=false;
    const r=document.querySelector('#lcd .row,#lcd .tile');step=Math.max(14,r?r.getBoundingClientRect().height*.9:20)},{passive:true});
-  F.addEventListener('touchmove',e=>{if(y==null)return;const ny=e.touches[0].clientY;acc+=ny-y;y=ny;e.preventDefault();
+  // suivi sur le document : l'écran est redessiné à chaque ligne, l'élément touché au départ disparaît (ses événements ne remonteraient plus)
+  document.addEventListener('touchmove',e=>{if(y==null)return;const ny=e.touches[0].clientY;acc+=ny-y;y=ny;e.preventDefault();
    while(acc<=-step){press('ArrowDown');acc+=step;moved=true}while(acc>=step){press('ArrowUp');acc-=step;moved=true}},{passive:false});
-  F.addEventListener('touchend',()=>{y=null;if(moved)F.dataset.swiped=Date.now()},{passive:true});
+  const end=()=>{if(y==null)return;y=null;if(moved)F.dataset.swiped=Date.now()};document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',end,{passive:true});
   F.addEventListener('click',e=>{if(Date.now()-(+F.dataset.swiped||0)<400){e.stopPropagation();e.preventDefault()}},true)}   // un glissé n'est pas un appui
  // toucher l'écran : 1er appui sélectionne, 2e appui sur la ligne sélectionnée = Sélectionner (comme Entrée)
  document.querySelector('#stage .dlframe').addEventListener('click',e=>{if(!isNav())return;const r=e.target.closest('#lcd .row,#lcd .tile');if(!r)return;
   if(NAV[LP]===+r.dataset.i){e.stopPropagation();r.dispatchEvent(new MouseEvent('dblclick',{bubbles:true,cancelable:true}))}},true);
+ // au lancement : dernier boîtier Bluetooth connu, sans rien toucher ; nouvel essai toutes les 10 s tant qu'il n'est pas trouvé (page visible)
+ if(navigator.bluetooth&&navigator.bluetooth.getDevices&&localStorage.getItem('gcBleLast')){let n=0;const tryAuto=async()=>{if(BLE.attached||n++>30)return;
+   if(document.visibilityState==='visible'&&await bleAuto(6000)){toast('Boîtier « '+(BLE.dev&&BLE.dev.name||'')+' » connecté');if(LP==='Accueil'||LP==='Dispositifs'){setMode('console');LP='Dispositifs';NAV['Dispositifs']=0;navDraw()}return}
+   setTimeout(tryAuto,10000)};setTimeout(tryAuto,800)}
  // menu
  const M=document.createElement('div');M.className='mmenu';
  M.innerHTML='<div class="mp">'+(navigator.bluetooth?'<button data-a="ble">Boîtier Bluetooth <small id="mBle"></small></button><button data-a="mdl">Modèles <small>importer / gérer</small></button><button data-a="blelog">Journal Bluetooth <small>diagnostic</small></button><div class="sep"></div>':'')+'<button data-a="open">Ouvrir une interface <small>.json</small></button><button data-a="ex">Exemple</button><div class="sep"></div><button data-a="retro">Écran rétro <small id="mRetro"></small></button><button data-a="home">Retour à l\'accueil</button><div class="sep"></div><button data-a="about">À propos</button></div>';
@@ -2957,7 +2962,8 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  M.addEventListener('click',e=>{if(e.target===M){M.classList.remove('open');return}const b=e.target.closest('button');if(!b)return;M.classList.remove('open');const a=b.dataset.a;
   if(a==='ble'){   // console simple : sélecteur Bluetooth du téléphone, puis directement l'écran Dispositifs (pas de fenêtre d'exploration)
    if(BLE.attached){document.getElementById('bleOff').click();toast('Boîtier Bluetooth déconnecté');return}
-   bleScan().then(()=>{if(BLE.attached){setMode('console');LP='Dispositifs';NAV['Dispositifs']=0;navDraw()}})}
+   const go=()=>{if(BLE.attached){setMode('console');LP='Dispositifs';NAV['Dispositifs']=0;navDraw()}};
+   toast('Connexion au boîtier…');bleAuto(4000).then(ok=>ok?go():bleScan().then(go))}   // dernier boîtier connu d'abord, sinon sélecteur
   else if(a==='blelog')bleOpen();
   else if(a==='mdl'){mdlRender();document.getElementById('mdlDlg').showModal()}
   else if(a==='open')document.getElementById('fOpen').click();
@@ -3047,8 +3053,16 @@ async function bleAttach(){if(!window.appBt||!window.appBt.attach)return;
  window.appBt.onOut((t,p)=>{if(t==='tx')for(const [id,d] of p)bleQueue(bleFrame(id,d));
   else if(t==='baud'){BLE.kb=p;bleQueue([0x14,0x05,0x01,3]);bleQueue(bleBaudCmd(p));for(const f of BLE_FILT)bleQueue(f);bleQueue([0x12,0x27,1,1])}});   // intervalle d'envoi du boîtier au minimum (3 ms, borne de HC Calibrator), puis débit, filtres, ouverture
  const r=await window.appBt.attach();BLE.attached=!!(r&&r.ok);
- if(BLE.attached){bleLog('','adaptateur Guide Curtis : boîtier actif (à la place du PCAN)');const t=$('canTitle');if(t)t.textContent='Bus CAN — Bluetooth « '+((BLE.dev&&BLE.dev.name)||'boîtier')+' »';$('bleOff').hidden=false;
+ if(BLE.attached){try{localStorage.setItem('gcBleLast',BLE.dev.id);localStorage.setItem('gcBleLastName',BLE.dev.name||'')}catch(e){}   // dernier boîtier connecté avec succès
+  bleLog('','adaptateur Guide Curtis : boîtier actif (à la place du PCAN)');const t=$('canTitle');if(t)t.textContent='Bus CAN — Bluetooth « '+((BLE.dev&&BLE.dev.name)||'boîtier')+' »';$('bleOff').hidden=false;
   toast('Boîtier Bluetooth connecté : Guide Curtis l\'utilise comme adaptateur CAN')}}
+// Reconnexion automatique au dernier boîtier connecté avec succès, sans sélecteur : le navigateur garde l'autorisation
+// (navigator.bluetooth.getDevices, Chrome Android). On attend son annonce radio (watchAdvertisements) puis on s'y connecte.
+async function bleAuto(maxWait=8000){try{if(BLE.attached)return true;if(!navigator.bluetooth||!navigator.bluetooth.getDevices)return false;
+  const last=localStorage.getItem('gcBleLast');if(!last)return false;const dev=(await navigator.bluetooth.getDevices()).find(d=>d.id===last);if(!dev)return false;
+  if(dev.watchAdvertisements){const ac=new AbortController();try{await new Promise((ok,ko)=>{const t=setTimeout(()=>{ac.abort();ok()},maxWait);
+     dev.addEventListener('advertisementreceived',()=>{clearTimeout(t);ac.abort();ok()},{once:true});dev.watchAdvertisements({signal:ac.signal}).catch(()=>{clearTimeout(t);ok()})})}catch(e){}}
+  await bleConnect(dev);return!!BLE.attached}catch(e){return false}}
 async function bleDetach(){BLE.attached=false;$('bleOff').hidden=true;const t=$('canTitle');if(t)t.textContent='Bus CAN — PCAN-USB';if(window.appBt&&window.appBt.detach)await window.appBt.detach();bleLog('','adaptateur : retour au PCAN')}
 function bleFeed(b){const P=BLE.rx||(BLE.rx={buf:[]});for(const x of b){const q=P.buf;
   if(!q.length&&x!==0x24&&x!==0x12&&x!==0x14){bleLog('er','octet hors trame '+bleHex([x]));continue}
