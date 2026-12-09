@@ -2953,14 +2953,15 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  K.addEventListener('pointerdown',e=>{const b=e.target.closest('.mk');if(!b)return;e.preventDefault();b.classList.add('on');const k=b.dataset.k;press(k);
   if(k==='ArrowUp'||k==='ArrowDown'){rep=setTimeout(()=>{rep=setInterval(()=>press(k),110)},420)}});   // maintien = défilement
  ['pointerup','pointercancel','pointerleave'].forEach(t=>K.addEventListener(t,stop));
- // glisser le doigt sur l'écran = défilement ligne par ligne (comme les flèches) : jamais de ligne coupée, la liste avance d'une ligne entière
- {const F=document.querySelector('#stage .dlframe');let y=null,acc=0,moved=false,step=20;
-  F.addEventListener('touchstart',e=>{if(!isNav()||e.touches.length!==1){y=null;return}y=e.touches[0].clientY;acc=0;moved=false;
-   const r=document.querySelector('#lcd .row,#lcd .tile');step=Math.max(14,r?r.getBoundingClientRect().height*.9:20)},{passive:true});
-  // suivi sur le document : l'écran est redessiné à chaque ligne, l'élément touché au départ disparaît (ses événements ne remonteraient plus)
-  document.addEventListener('touchmove',e=>{if(y==null)return;const ny=e.touches[0].clientY;acc+=ny-y;y=ny;e.preventDefault();
-   while(acc<=-step){press('ArrowDown');acc+=step;moved=true}while(acc>=step){press('ArrowUp');acc-=step;moved=true}},{passive:false});
-  const end=()=>{if(y==null)return;y=null;if(moved)F.dataset.swiped=Date.now()};document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',end,{passive:true});
+ // glisser le doigt sur l'écran = défilement qui suit le doigt, par crans d'une ligne entière (jamais de ligne coupée).
+ // Capture du pointeur sur le cadre : l'écran est redessiné à chaque cran et l'élément touché au départ disparaît ; sans capture,
+ // le navigateur continue d'envoyer le mouvement à cet élément disparu, et seul le premier cran passait.
+ {const F=document.querySelector('#stage .dlframe');let y=null,acc=0,moved=false,step=20,pid=null;F.style.touchAction='none';
+  F.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||!isNav())return;y=e.clientY;acc=0;moved=false;pid=e.pointerId;try{F.setPointerCapture(pid)}catch(x){}
+   const r=document.querySelector('#lcd .row,#lcd .tile');step=Math.max(14,r?r.getBoundingClientRect().height*.9:20)},true);   // phase de capture : l'écran arrête la propagation du pointerdown en navigation
+  F.addEventListener('pointermove',e=>{if(y==null||e.pointerId!==pid)return;acc+=e.clientY-y;y=e.clientY;
+   while(acc<=-step){press('ArrowDown');acc+=step;moved=true}while(acc>=step){press('ArrowUp');acc-=step;moved=true}});
+  const end=e=>{if(e.pointerId!==pid)return;y=null;pid=null;if(moved)F.dataset.swiped=Date.now()};F.addEventListener('pointerup',end);F.addEventListener('pointercancel',end);
   F.addEventListener('click',e=>{if(Date.now()-(+F.dataset.swiped||0)<400){e.stopPropagation();e.preventDefault()}},true)}   // un glissé n'est pas un appui
  // toucher l'écran : 1er appui sélectionne, 2e appui sur la ligne sélectionnée = Sélectionner (comme Entrée)
  document.querySelector('#stage .dlframe').addEventListener('click',e=>{if(!isNav())return;const r=e.target.closest('#lcd .row,#lcd .tile');if(!r)return;
