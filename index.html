@@ -1399,14 +1399,23 @@ async function vdConnect1(n){const hx=vdHx(n),cd=CAN.dev[n]||{};
 // identique à l'octet près, même sur un autre chariot → pas de téléchargement ; les valeurs sont relues en direct.
 // Dispositifs connus : chaque variateur connecté avec succès est gardé automatiquement (interface + valeurs), sur le téléphone comme
 // sur le PC (fichier Documents\Guide Curtis\dispositifs.json). Clé = n° de série + empreinte du logiciel (2005:5). 8 derniers gardés.
-function knownLib(){try{if(window.appStore){const f=window.appStore.get('dispositifs');return f?JSON.parse(f)||{}:{}}return JSON.parse(localStorage.getItem('gcKnown')||'{}')}catch(e){return{}}}
-function knownSave(o){const j=JSON.stringify(o);if(window.appStore)return!!window.appStore.set('dispositifs',j);try{localStorage.setItem('gcKnown',j);return true}catch(e){return false}}
-function knownPut(hx){const d=P.devs&&P.devs[hx];if(!d||!d.dirSig||!d.menus||!d.cdfMap)return;devSync();const o=knownLib(),k=(d.serial!=null?d.serial:'?')+'|'+d.dirSig;
- o[k]=Object.assign(MCLONE(d),{knownTs:Date.now()});const ks=Object.keys(o).sort((a,b)=>(o[b].knownTs||0)-(o[a].knownTs||0));for(const x of ks.slice(8))delete o[x];
- while(!knownSave(o)&&Object.keys(o).length>1){const old=Object.keys(o).sort((a,b)=>(o[a].knownTs||0)-(o[b].knownTs||0))[0];if(old===k)break;delete o[old]}}   // place insuffisante : les plus anciens partent
+// Téléphone / navigateur : base locale IndexedDB (sur l'appareil, grande capacité, rien à faire) ; un enregistrement par dispositif.
+// PC : fichier Documents\Guide Curtis\dispositifs.json. Anciennes données du stockage simple (gcKnown) reprises automatiquement.
+const KDB=(()=>{let p=null;const open=()=>p||(p=new Promise((ok,ko)=>{const r=indexedDB.open('guide-curtis',1);r.onupgradeneeded=()=>r.result.createObjectStore('connus');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}));
+ const tx=async(m,f)=>{const db=await open();return new Promise((ok,ko)=>{const t=db.transaction('connus',m),st=t.objectStore('connus');const r=f(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>ko(t.error)})};
+ return{all:async()=>{const db=await open();return new Promise((ok,ko)=>{const o={},c=db.transaction('connus').objectStore('connus').openCursor();c.onsuccess=()=>{const x=c.result;if(x){o[x.key]=x.value;x.continue()}else ok(o)};c.onerror=()=>ko(c.error)})},
+  put:(k,v)=>tx('readwrite',st=>st.put(v,k)),del:k=>tx('readwrite',st=>st.delete(k))}})();
+async function knownLib(){try{if(window.appStore){const f=window.appStore.get('dispositifs');return f?JSON.parse(f)||{}:{}}
+  if(!window.indexedDB)return JSON.parse(localStorage.getItem('gcKnown')||'{}');
+  const old=localStorage.getItem('gcKnown');if(old){const o=JSON.parse(old)||{};for(const [k,v] of Object.entries(o))await KDB.put(k,v);localStorage.removeItem('gcKnown')}   // reprise de l'ancien stockage
+  return await KDB.all()}catch(e){return{}}}
+async function knownPut(hx){const d=P.devs&&P.devs[hx];if(!d||!d.dirSig||!d.menus||!d.cdfMap)return;devSync();const k=(d.serial!=null?d.serial:'?')+'|'+d.dirSig,v=Object.assign(MCLONE(d),{knownTs:Date.now()});
+ if(window.appStore){const o=await knownLib();o[k]=v;const ks=Object.keys(o).sort((a,b)=>(o[b].knownTs||0)-(o[a].knownTs||0));for(const x of ks.slice(30))delete o[x];window.appStore.set('dispositifs',JSON.stringify(o));return}
+ if(window.indexedDB){try{await KDB.put(k,v);return}catch(e){}}
+ try{const o=JSON.parse(localStorage.getItem('gcKnown')||'{}');o[k]=v;localStorage.setItem('gcKnown',JSON.stringify(o))}catch(e){}}
 // Reprise sans téléchargement : d'abord un dispositif connu (même série + même logiciel = ce chariot : valeurs gardées), sinon un modèle
 // au même logiciel (valeurs d'un autre chariot : relues).
-async function vdFromModel(n,hx){const L=modelsLib().filter(m=>m.devs&&Object.values(m.devs).some(x=>x&&x.dirSig)),K=knownLib();if(!L.length&&!Object.keys(K).length)return null;
+async function vdFromModel(n,hx){const L=modelsLib().filter(m=>m.devs&&Object.values(m.devs).some(x=>x&&x.dirSig)),K=await knownLib();if(!L.length&&!Object.keys(K).length)return null;
  CAN.busy=true;let sig=null,ser=null;try{sig=await canDir(n);const s=await canUp(n,0x1018,4);ser=s.ok?canU(s.data):null}catch(e){}finally{CAN.busy=false}
  if(!sig)return null;let best=null;
  for(const x of Object.values(K)){if(!x||x.dirSig!==sig||!x.menus||!x.cdfMap)continue;const same=x.serial!=null&&x.serial===ser,sc=same?10:1;if(!best||sc>best.sc||(sc===best.sc&&(x.knownTs||0)>(best.x.knownTs||0)))best={m:null,x,sc,same}}
@@ -1424,10 +1433,10 @@ async function vdLoad(n){const cd=CAN.dev[n];if(!cd)return;for(const k of CAN.no
 // Relecture complète des valeurs seulement si nécessaire : interface neuve, reprise d'un modèle (valeurs d'un autre chariot), ou chariot
 // jamais lu. Même chariot déjà lu : pas de relecture — les écrans affichés sont de toute façon lus en direct (cycle console 1 s).
 async function vdOnline(hx,readVals=true){const n=parseInt(hx);const T0=performance.now(),lg=m=>{if(typeof BLE!=='undefined'&&BLE.dev)bleLog('',m+' — '+Math.round(performance.now()-T0)+' ms')};lg('connexion variateur : début');if(CAN.dev[n])CAN.dev[n].blocked=false;devUse(hx);save();if(typeof updateLiveAvail==='function')updateLiveAvail();
- try{knownPut(hx)}catch(e){}
+ knownPut(hx).catch(()=>{});
  setMode('console');LP='Accueil';NAV['Accueil']=1;navDraw();navAnim('slide');toast('Connecté à '+(P.devs[hx]&&P.devs[hx].name||hx));lg('accueil affiché');
  // la relecture complète (si nécessaire) se fait en tâche de fond, par petits lots intercalés avec le direct : la console répond tout de suite
- if(readVals)vdReadAll(hx,true).then(ok=>{lg('valeurs relues en fond : '+ok);try{knownPut(hx)}catch(e){}})}
+ if(readVals)vdReadAll(hx,true).then(ok=>{lg('valeurs relues en fond : '+ok);knownPut(hx).catch(()=>{})})}
 // Relit toutes les valeurs des menus du variateur via le nœud de session (lots de 40, délai console 500 ms), progression sur l'écran de chargement
 async function vdReadAll(hx,bg=false){const d=P.devs&&P.devs[hx];if(!d||!d.menus||!d.cdfMap||!window.pcan||!window.pcan.uploadMany)return 0;
  const J=[];for(const [path,m] of Object.entries(d.menus))for(const l of (m.items||'').split('\n')){const mm=l.match(/^\*?\s*(.+?) = (.+)$/);if(mm&&d.cdfMap[path+'\n'+mm[1].trim()])J.push([path,mm[1].trim()])}
