@@ -1317,17 +1317,37 @@ setInterval(async()=>{if(LP!=='CAN Surveiller'||!vhNavOn()||!VH.can.on||!window.
 function vhSmpToggle(w){const S=VH.smp;
  if(!S.on[w]){if(MODE!=='console'||!window.pcan||!window.pcan.uploadMany)return toast('Plot & Log : passe en mode Console (branché au variateur)');
   const o=vhPL();if(!o[w].length)return toast('Ajoute d\'abord des variables (Liste des variables '+(w==='plot'?'Plot':'Log')+')');
-  if(w==='plot')S.plot=o.plot.map(k=>({k,v:[]}));else S.log={cols:o.log.slice(),rows:[]};S.on[w]=true;vhSmpRun()}
- else{S.on[w]=false;vhSmpRun()}navDraw()}
+  if(w==='plot')S.plot=o.plot.map(k=>({k,v:[]}));else S.log={cols:o.log.slice(),rows:[]};S.on[w]=true;vhSmpRun();if(w==='plot')vhPdoStart()}
+ else{S.on[w]=false;vhSmpRun();if(w==='plot')vhPdoStop()}navDraw()}
+// --- Plot rapide par les PDO : le variateur diffuse déjà certaines valeurs en continu (trames 0x180/0x280/0x380/0x480 + nœud, ~40 ms).
+// On lit une fois sa table de diffusion (CANopen standard : 0x1800+i:1 = COB-ID, 0x1A00+i = objets transportés), puis chaque variable
+// du Plot présente dans une trame est relevée à chaque passage, sans aucune requête (beaucoup plus de points, bus non chargé).
+// Les autres variables restent lues par SDO au temps de cycle. Bluetooth : un filtre du boîtier laisse passer les trames de ce nœud.
+async function vhPdoMap(d,node){if(d.pdoMap&&d.pdoMap.sig===d.dirSig)return d.pdoMap.L;const L=[];
+ for(let i=0;i<4;i++){try{const c=await window.pcan.upload(node,0x1800+i,1,300);if(!c||!c.ok)continue;const cob=canU(c.data)>>>0;if(cob&0x80000000)continue;   // bit 31 : PDO inactif
+  const n0=await window.pcan.upload(node,0x1A00+i,0,300);if(!n0||!n0.ok)continue;const n=canU(n0.data);let bit=0;const ent=[];
+  for(let j=1;j<=n&&j<=8;j++){const e=await window.pcan.upload(node,0x1A00+i,j,300);if(!e||!e.ok)break;const v=canU(e.data)>>>0,len=v&0xFF;ent.push({idx:v>>>16,sub:(v>>>8)&0xFF,off:bit,len});bit+=len}
+  L.push({cob:cob&0x7FF,ent})}catch(e){}}
+ d.pdoMap={sig:d.dirSig,L};save();return L}
+async function vhPdoStart(){const S=VH.smp,d=nxDev();vhPdoStop();if(!d||!d.cdfMap||!window.pcan||!window.pcan.read||!window.pcan.upload||MODE!=='console')return;
+ const node=parseInt(P.dev);let L=[];try{L=await vhPdoMap(d,node)}catch(e){}if(!S.on.plot)return;
+ const M=new Map();for(const p of S.plot){const m=d.cdfMap[p.k];if(!m)continue;for(const pd of L)for(const e of pd.ent)if(e.idx===m[0]&&e.sub===m[1]&&e.len%8===0&&!(e.off%8)){if(!M.has(pd.cob))M.set(pd.cob,[]);M.get(pd.cob).push({k:p.k,m,o:e.off/8,n:e.len/8})}}
+ S.pdo={M,keys:new Set([...M.values()].flat().map(x=>x.k)),t0:null};if(!M.size)return;
+ if(window.blePdoFilter)window.blePdoFilter(node,true);
+ let last=0;S.pdoT=setInterval(async()=>{if(!S.on.plot||!S.pdo)return;let fr=[];try{fr=await window.pcan.read()}catch(e){}const now=Date.now();
+  for(const f of fr){const g=S.pdo.M.get(f[1]);if(!g)continue;if(S.pdo.t0==null)S.pdo.t0=now-f[0];const t=S.pdo.t0+f[0];   // horodatage de la trame (ms), recalé sur l'horloge
+   for(const x of g){const b=f[2].slice(x.o,x.o+x.n);if(b.length<x.n)continue;const raw=lvRaw(b,{meta:x.m});if(raw==null)continue;const p=S.plot.find(q=>q.k===x.k);if(!p)continue;p.v.push([t,vhNum(trcFmt(x.m,raw))]);if(p.v.length>3000)p.v.shift()}}
+  if(now-last>100&&LP==='Plot & Log/Plot'&&!document.getElementById('vpk')){last=now;const b=document.querySelector('#lcd .vplot');if(b)b.innerHTML=vhPlotBody()}},40)}   // affichage ≤ 10 images/s
+function vhPdoStop(){const S=VH.smp;clearInterval(S.pdoT);S.pdoT=null;if(S.pdo&&S.pdo.M.size&&window.blePdoFilter)window.blePdoFilter(parseInt(P.dev),false);S.pdo=null}
 function vhSmpRun(){const S=VH.smp;clearTimeout(S.t);S.t=null;if(!S.on.plot&&!S.on.log)return;const per=Math.max(100,parseInt(vhGet('Log & Plot temps de cycle'))||500);
  S.t=setTimeout(async()=>{try{await vhSmpOnce()}catch(e){}vhSmpRun()},per)}
 async function vhSmpOnce(){const S=VH.smp,d=nxDev();if(!d||!d.cdfMap||MODE!=='console'||CAN.busy||navLiveBusy||document.getElementById('vpk'))return;
- const keys=[...new Set([...(S.on.plot?S.plot.map(x=>x.k):[]),...(S.on.log?S.log.cols:[])])].filter(k=>d.cdfMap[k]);if(!keys.length)return;
+ const pk=S.pdo?S.pdo.keys:new Set();const keys=[...new Set([...(S.on.plot?S.plot.map(x=>x.k).filter(k=>!pk.has(k)):[]),...(S.on.log?S.log.cols:[])])].filter(k=>d.cdfMap[k]);if(!keys.length)return;
  navLiveBusy=true;let res=null;try{const sn=await faultPick(d),node=sn!=null?sn:parseInt(P.dev);res=await window.pcan.uploadMany(keys.map(k=>[node,d.cdfMap[k][0],d.cdfMap[k][1]]),500)}catch(e){}
  finally{navLiveBusy=false;if(navLivePend){navLivePend=false;setTimeout(navRefreshLive,0)}}
  if(!res||!res.ok)return;const t=Date.now(),val={};
  res.res.forEach((x,i)=>{if(!x.ok)return;const m=d.cdfMap[keys[i]],raw=lvRaw(x.d,{meta:m});if(raw==null)return;const disp=trcFmt(m,raw);val[keys[i]]={disp,num:vhNum(disp)}});
- if(S.on.plot)for(const p of S.plot){const v=val[p.k];p.v.push([t,v?v.num:null]);if(p.v.length>1200)p.v.shift()}
+ if(S.on.plot)for(const p of S.plot){if(pk.has(p.k))continue;const v=val[p.k];p.v.push([t,v?v.num:null]);if(p.v.length>3000)p.v.shift()}
  if(S.on.log){S.log.rows.push([t,...S.log.cols.map(k=>val[k]?val[k].disp:'')]);if(S.log.rows.length>5000)S.log.rows.shift()}
  if(document.getElementById('vpk'))return;
  if(LP==='Plot & Log/Plot'){const b=document.querySelector('#lcd .vplot');if(b)b.innerHTML=vhPlotBody()}else if(LP==='Plot & Log/Log')navDraw()}
@@ -3172,6 +3192,8 @@ async function bleWrite(){BLE.wbusy=true;try{while(BLE.wq.length){const ch=BLE.t
 // [0x12, SET_FILTER 0x24, 11, banc, actif, 1, ID (4 o gros-boutiste), masque (4 o) — bit à 1 = doit correspondre]
 const BLE_FILT=[[0x12,0x24,11,0,1,1,0,0,0x05,0x00,0xFF,0xFF,0xFF,0x00],[0x12,0x24,11,1,1,1,0,0,0x06,0x00,0xFF,0xFF,0xF6,0x00],[0x12,0x24,11,2,1,1,0x10,0xF8,0x00,0xAA,0x1F,0xFF,0x0F,0xFF]];
 const bleBaudCmd=kb=>{const b=kb*1000;return[0x12,0x23,6,0,0,b>>>24&255,b>>16&255,b>>8&255,b&255]};
+// filtre n° 3 du boîtier : trames dont l'octet bas de l'ID = 0x80 + nœud (PDO 0x180…0x480 + nœud, et urgence 0x80 + nœud) — ouvert le temps d'un Plot.
+window.blePdoFilter=(node,on)=>{if(!BLE.attached)return;const id=0x80+node;bleQueue([0x12,0x24,11,3,on?1:0,1,0,0,0,id,0xFF,0xFF,0xF8,0xFF])};
 async function bleAttach(){if(!window.appBt||!window.appBt.attach)return;
  window.appBt.onOut((t,p)=>{if(t==='tx')for(const [id,d] of p)bleQueue(bleFrame(id,d));
   else if(t==='baud'){BLE.kb=p;bleQueue([0x14,0x05,0x01,3]);bleQueue(bleBaudCmd(p));for(const f of BLE_FILT)bleQueue(f);bleQueue([0x12,0x27,1,1])}});   // intervalle d'envoi du boîtier au minimum (3 ms, borne de HC Calibrator), puis débit, filtres, ouverture
