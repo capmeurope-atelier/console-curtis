@@ -2237,20 +2237,22 @@ async function canGet(){const sel=CAN.nodes.filter(n=>CAN.dev[n].sel!==false);if
  const G=arPlan(sel.map(n=>CAN.dev[n]),$('canVal').checked),tick=setInterval(()=>arShow(G),120);
  for(const n of sel)CAN.dev[n].st='en attente';canDraw();
  try{for(const [di,n] of sel.entries()){const d=CAN.dev[n],pd=G.plan[di];G.cur=di;G.cur_n=n;pd.t0=performance.now();d.prog={p:0,t:'démarrage…'};canDraw();let f={};try{
-   G.label=d.name+' : répertoire logiciel';const dir=await canDir(n);   // empreinte du logiciel (comme la console, pour valider le cache)
+   G.label=d.name+' : répertoire logiciel';const tF=performance.now();const dir=await canDir(n);   // empreinte du logiciel (comme la console, pour valider le cache)
    for(let tries=0;;tries++){f={};
     for(const [k,s] of [[0,2],[1,3],[2,4]]){const tt=tries?` (essai ${tries+1})`:'',lab=`${d.name} : fichier ${k+1}/3${tt}`;pd.fd[s]=0;let ft=performance.now();
      window.pcan.onProg((a,b)=>{if(b)pd.f[s]=b;pd.fd[s]=a;const dt=(performance.now()-ft)/1000;if(a>2048&&dt>.3)G.bps=.7*G.bps+.3*(a/dt);G.label=lab});G.label=lab;
      const x=await canFile(n,s);f[s]=x.data;pd.f[s]=pd.fd[s]=x.data.length}
     if(canCheck(f))break;
     if(tries>=4)throw new Error('données incomplètes ('+[f[2],f[3],f[4]].map(x=>x.length).join('/')+' octets)');}
+   const dF=(performance.now()-tF)/1000;let dV=0;   // durées mesurées (comparaison PCAN / Bluetooth, avant / après réglage)
    const dv={node:n,phys:n,name:d.name,role:d.role,f2:f[2],f3:f[3],f4:f[4],up:k=>d.up[k],dir};let cdf=null;
    const {map:wmap}=trcMenus(dv,null);                                   // métadonnées des paramètres (pour le banc d'essai écriture)
    d.params=[...new Map(Object.entries(wmap).filter(([k,m])=>m[10]==null).map(([k,m])=>[m[0].toString(16)+'.'+m[1],{idx:m[0],sub:m[1],lo:m[2],hi:m[3],lo2:m[4],hi2:m[5],dec:m[6],unit:m[7],ty:m[8],ch:m[9],name:k.split('\n').pop()}])).values()];
-   if($('canVal').checked){const map=wmap,keys=[...new Set(Object.values(map).map(m=>m[0].toString(16)+'.'+m[1]))];cdf=new Map();pd.v=pd.realV=keys.length;let tv=performance.now();
+   if($('canVal').checked){const map=wmap,keys=[...new Set(Object.values(map).map(m=>m[0].toString(16)+'.'+m[1]))];cdf=new Map();pd.v=pd.realV=keys.length;let tv=performance.now();const tv0=tv;
     for(const [j,k] of keys.entries()){pd.vd=j;if(j%25===0){if(j){const dt=(performance.now()-tv)/1000/25;G.spv=.6*G.spv+.4*dt}tv=performance.now();G.label=`${d.name} : valeurs ${j}/${keys.length}`}const [i,s]=k.split('.'),x=await canUp(n,parseInt(i,16),+s);
-     if(x.ok&&x.data.length){let v=canU(x.data);const m=Object.values(map).find(m=>m[0]===parseInt(i,16)&&m[1]===+s);if(x.data.length<4&&m&&m[2]<0&&v>=2**(8*x.data.length-1))v=v-2**(8*x.data.length)+2**32;cdf.set(k,v>>>0)}}}
-   dv.cdf=cdf;D.set(n,dv);d.st=`✓ ${Math.round((f[2].length+f[3].length+f[4].length)/1024)} Ko${cdf?', '+cdf.size+' valeurs':''}`;d.sel=false;pd.vd=pd.v;pd.done=true}catch(e){d.st='✗ '+e.message;pd.fd={...pd.f};pd.vd=pd.v}d.prog=null;canDraw()}
+     if(x.ok&&x.data.length){let v=canU(x.data);const m=Object.values(map).find(m=>m[0]===parseInt(i,16)&&m[1]===+s);if(x.data.length<4&&m&&m[2]<0&&v>=2**(8*x.data.length-1))v=v-2**(8*x.data.length)+2**32;cdf.set(k,v>>>0)}}dV=(performance.now()-tv0)/1000}
+   dv.cdf=cdf;D.set(n,dv);const ko=(f[2].length+f[3].length+f[4].length)/1024,sec=x=>x<60?Math.round(x)+' s':Math.floor(x/60)+' min '+String(Math.round(x%60)).padStart(2,'0')+' s';
+   d.st=`✓ ${Math.round(ko)} Ko en ${sec(dF)} (${(ko/Math.max(dF,.1)).toFixed(1).replace('.',',')} Ko/s)${cdf?' · '+cdf.size+' valeurs en '+sec(dV):''}`;d.sel=false;pd.vd=pd.v;pd.done=true}catch(e){d.st='✗ '+e.message;pd.fd={...pd.f};pd.vd=pd.v}d.prog=null;canDraw()}
  }finally{clearInterval(tick);window.pcan.onProg(()=>{});for(const n of sel)if(CAN.dev[n])CAN.dev[n].prog=null;$('canProg').classList.remove('nobar');canDraw()}arEnd(G);
  if(D.size){snap();const out=[];for(const dv of D.values()){trcAdd(dv,dv.cdf);out.push(dv.name)}save();all();toast('Interface récupérée : '+out.join(' · ')+' — Annuler pour revenir')}
  canProg(D.size?`${D.size} dispositif(s) récupéré(s)`:'Aucune interface récupérée',D.size?1:0);$('canGet').disabled=$('canScan').disabled=false;if($('wrDet'))wrFill();if(typeof updateLiveAvail==='function')updateLiveAvail()}
