@@ -13,7 +13,7 @@ body.mobile #stage .scr{width:min(100%,calc((100dvh - 290px - env(safe-area-inse
 .mtop button:active{background:#cfd2da}
 /* clavier */
 .mkeys{width:100%;max-width:520px;margin:14px auto 0;display:flex;flex-direction:column;align-items:center;gap:18px;touch-action:manipulation}
-.msk{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+.msk{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;width:100%}
 .mk{border:0;border-radius:12px;background:#3a3f4f;color:#fff;font:600 13px/1 system-ui,-apple-system,"Segoe UI",sans-serif;height:46px;box-shadow:0 2px 0 #23262f;touch-action:manipulation}
 .mk:active,.mk.on{transform:translateY(2px);box-shadow:0 0 0 #23262f;background:#2c303c}
 .mpad{position:relative;width:216px;height:216px;border-radius:50%;background:#c9ccd4;box-shadow:inset 0 1px 0 #fff,0 1px 0 #b3b6bf}
@@ -55,7 +55,6 @@ body.mobile .mmn:active{background:#cfd2da}
 
 /* pavé aéré (OK séparé des flèches) + touches + / − de part et d'autre, comme la vraie console ; tient dans 360 px */
 .mprow{display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
-.mprow .pm{width:52px;height:52px;border-radius:50%;font-size:26px;font-weight:500;padding:0;flex:none}
 @media (max-width:350px){body.mobile .mpad{transform:scale(.88)}.mprow{gap:2px}}
 /* touches remontées (ergonomie au pouce) : moins d'espace sous l'écran, la place libre passe en bas */
 body.mobile .mkeys{justify-content:flex-start;gap:18px;margin-top:clamp(14px,3dvh,28px)}
@@ -80,16 +79,6 @@ body.mobile .mpad{position:relative;width:230px;height:230px;border-radius:50%;b
 .mpad>.mk.ok{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;font-size:16px;padding:0;background:linear-gradient(#2f52c4,#1f3fa8 60%,#1b3895);box-shadow:inset 0 1px 0 #ffffff33,inset 0 -2px 3px #00000033,0 4px 0 #122a70,0 6px 8px #0003}
 .mpad>.mk.ok:active,.mpad>.mk.ok.on{transform:translateY(3px);background:linear-gradient(#2f52c4,#1f3fa8 60%,#1b3895);box-shadow:inset 0 2px 4px #00000059,0 1px 0 #122a70;filter:brightness(.92)}
 
-/* ===== boîtier en plastique (09/12) : gris moyen clair, grain très légèrement rugueux (bruit fractal fin en incrustation),
-   lumière venant du haut, bords moulés (reflet en haut, ombre en bas et sur les côtés) ; l'écran est serti dans le boîtier ===== */
-html:has(body.mobile),body.mobile{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.35' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(175deg,#cdd0d6,#bbbec5 45%,#a6aab2)!important;background-blend-mode:overlay,normal!important}
-body.mobile::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:30;
- box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset 0 18px 22px -16px rgba(255,255,255,.6),inset 0 -26px 30px -18px rgba(0,0,0,.32),inset 14px 0 20px -16px rgba(0,0,0,.26),inset -14px 0 20px -16px rgba(0,0,0,.26)}
-body.mobile #stage .scr{box-shadow:0 -1px 0 rgba(0,0,0,.30),0 2px 0 rgba(255,255,255,.6),0 0 0 5px rgba(0,0,0,.06),0 8px 18px rgba(0,0,0,.25)!important}
-body.mobile .mpad{background:radial-gradient(circle at 50% 40%,rgba(0,0,0,.10),rgba(0,0,0,.22))!important;box-shadow:inset 0 3px 6px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.6)!important}
-body.mobile .mdisc::before{background:rgba(0,0,0,.25)!important}
-body.mobile .mmn{color:#3d414c}
-body.mobile .mmn:active{background:rgba(0,0,0,.08)}
 /* ===== mouvement des touches : enfoncement rapide qui accélère (ease-in), retour élastique du caoutchouc (léger rebond) ===== */
 body.mobile .mk{transition:transform .34s cubic-bezier(.3,1.75,.45,1),box-shadow .3s cubic-bezier(.2,.8,.3,1),filter .3s ease-out}
 body.mobile .mk:active,body.mobile .mk.on{transition:transform .06s cubic-bezier(.55,0,1,.45),box-shadow .06s cubic-bezier(.55,0,1,.45),filter .06s}
@@ -118,6 +107,63 @@ body.mobile:not(.retro) .dlframe .mbt{display:none}
 #lcd .mst .bt[data-s=on]{color:#1f6fd6}#lcd .mst .bt[data-s=wait]{color:#1f6fd6;animation:mbtb 1s steps(2,jump-none) infinite}
 #lcd .mst .dv i.lost{background:#e08a00;animation:mbtb 1s steps(2,jump-none) infinite}
 #lcd .mst .st-o{color:#b86e00}
+
+/* ===== coque de l'appareil (09/12) : une pièce moulée tenue en main — bords arrondis visibles sur fond sombre, arête éclairée,
+   4 vis, grain légèrement rugueux, cadre d'écran noir mat (écran enfoncé), face des touches en caoutchouc picoté, 3 voyants, dragonne ===== */
+html:has(body.mobile),body.mobile{background:#121317!important}
+body.mobile::before{content:"";position:fixed;inset:calc(env(safe-area-inset-top) + 4px) 5px calc(env(safe-area-inset-bottom) + 4px);border-radius:30px;pointer-events:none;z-index:0;
+ background:radial-gradient(circle,#9ba0aa 0 2.6px,#5c616b 3px 4px,transparent 4.6px) 16px 16px/12px 12px no-repeat,radial-gradient(circle,#9ba0aa 0 2.6px,#5c616b 3px 4px,transparent 4.6px) calc(100% - 16px) 16px/12px 12px no-repeat,radial-gradient(circle,#9ba0aa 0 2.6px,#5c616b 3px 4px,transparent 4.6px) 16px calc(100% - 16px)/12px 12px no-repeat,radial-gradient(circle,#9ba0aa 0 2.6px,#5c616b 3px 4px,transparent 4.6px) calc(100% - 16px) calc(100% - 16px)/12px 12px no-repeat,
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.35' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(175deg,#d9dbe0,#c6c9cf 48%,#b0b4bc);background-blend-mode:normal,normal,normal,normal,overlay,normal;
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.75),inset 0 -3px 0 rgba(0,0,0,.30),inset 3px 0 6px -2px rgba(255,255,255,.75),inset -3px 0 6px -2px rgba(0,0,0,.30),inset 0 0 0 1px rgba(0,0,0,.35),0 6px 18px rgba(0,0,0,.6)}
+body.mobile #stage,body.mobile .mkeys{position:relative;z-index:1}
+body.mobile #stage{padding-top:26px!important}
+body.mobile #stage .scr{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.35' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(#2d3037,#1a1c21)!important;background-blend-mode:overlay,normal!important;padding:11px!important;border-radius:18px!important;
+ box-shadow:0 1px 0 rgba(255,255,255,.75),0 -1px 0 rgba(0,0,0,.30),inset 0 1px 1px rgba(255,255,255,.12),inset 0 -1px 2px rgba(0,0,0,.6)!important}
+body.mobile #stage .dlframe{box-shadow:inset 0 3px 6px rgba(0,0,0,.65),0 0 0 2px #0b0c0e,0 1px 0 rgba(255,255,255,.08)}
+body.mobile .mkeys{background:radial-gradient(rgba(0,0,0,.22) 1px,transparent 1.4px) 0 0/5px 5px,rgba(0,0,0,.05);border-radius:22px;padding:14px 12px 16px;margin:16px 14px 0!important;width:auto!important;align-self:stretch;
+ box-shadow:inset 0 2px 5px rgba(0,0,0,.28),0 1px 0 rgba(255,255,255,.75)}
+body.mobile .mpad{background:radial-gradient(circle at 50% 40%,rgba(0,0,0,.10),rgba(0,0,0,.24))!important;box-shadow:inset 0 3px 6px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.6)!important}
+body.mobile .mdisc::before{background:rgba(0,0,0,.25)!important}
+body.mobile .mmn{color:#3d414c!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;right:18px!important}
+body.mobile .mmn:active{background:rgba(0,0,0,.08)}
+/* voyants : ON (appli), BT (boîtier), CAN (la console communique) — mêmes états que la ligne d'état */
+.mleds{position:fixed;top:calc(env(safe-area-inset-top) + 13px);left:50%;transform:translateX(-50%);display:flex;gap:22px;z-index:3;font:600 8.5px/1 system-ui,-apple-system,sans-serif;color:#555b66;letter-spacing:.6px;pointer-events:none}
+.mleds span{display:flex;align-items:center;gap:5px}
+.mleds i{display:block;flex:none;width:7px;height:7px;border-radius:50%;background:#7b8089;box-shadow:inset 0 1px 1px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.6)}
+.mleds i[data-s=g]{background:radial-gradient(circle at 40% 35%,#b6ffb0,#2fbf3a 60%,#1c7a22);box-shadow:0 0 6px #3fdc4a,0 1px 0 rgba(255,255,255,.6)}
+.mleds i[data-s=b]{background:radial-gradient(circle at 40% 35%,#cfe3ff,#2f7df0 60%,#1b4fa0);box-shadow:0 0 6px #4b95ff,0 1px 0 rgba(255,255,255,.6)}
+.mleds i[data-s=o]{background:radial-gradient(circle at 40% 35%,#ffe2a8,#f0a020 60%,#a86500);box-shadow:0 0 6px #ffb340,0 1px 0 rgba(255,255,255,.6)}
+.mleds i.bl{animation:mbtb 1s steps(2,jump-none) infinite}
+.mlan{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 10px);left:50%;transform:translateX(-50%);width:34px;height:8px;border-radius:5px;background:#16171a;box-shadow:inset 0 2px 2px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.6);z-index:3;pointer-events:none}
+body:not(.mobile) .mleds,body:not(.mobile) .mlan{display:none}
+/* bascule + / − : une seule pièce en caoutchouc, qui bascule du côté appuyé (+ en haut, − en bas) */
+body.mobile .mprow{gap:18px}
+.mrock{position:relative;flex:none;width:58px;height:156px;border-radius:29px;perspective:400px}
+.mrock .rb{position:absolute;inset:0;border-radius:29px;background:linear-gradient(90deg,#3a3f4f,#4a5062 40%,#343949);box-shadow:inset 0 1px 0 #ffffff26,inset 0 -2px 3px #0000002e,0 4px 0 #1f222b,0 6px 8px #0003;transition:transform .42s cubic-bezier(.3,1.6,.45,1),box-shadow .35s}
+.mrock .rb::after{content:"";position:absolute;left:10px;right:10px;top:50%;height:1px;background:rgba(0,0,0,.4);box-shadow:0 1px 0 rgba(255,255,255,.08)}
+.mrock[data-dir="+"] .rb{transform:rotateX(14deg) translateY(2px);transition:transform .07s cubic-bezier(.55,0,1,.45)}
+.mrock[data-dir="-"] .rb{transform:rotateX(-14deg) translateY(2px);transition:transform .07s cubic-bezier(.55,0,1,.45)}
+body.mobile .mrock .mk{position:absolute;left:0;right:0;height:50%;background:none!important;box-shadow:none!important;border:0;font-size:26px;font-weight:500;color:#fff;padding:0;transform:none!important;filter:none!important}
+body.mobile .mrock .mk.p{top:0;border-radius:29px 29px 0 0}body.mobile .mrock .mk.m{bottom:0;border-radius:0 0 29px 29px}
+.mrock[data-dir="+"] .mk.p,.mrock[data-dir="-"] .mk.m{color:#c9d4ff}
+@media (max-height:740px){body.mobile .mpad{transform:scale(.88)}.mrock{transform:scale(.9)}body.mobile .mkeys{padding-top:10px}}
+/* disposition des touches : 2 touches de fonction + bascule +/− verticale à la place de « Sélectionner » (OK fait la même chose),
+   le pavé dessous ; la bascule descend le long du pavé */
+body.mobile .mkeys{display:grid!important;grid-template-columns:1fr 1fr 60px;grid-template-areas:"f1 f2 rk" "pad pad rk";column-gap:12px;row-gap:18px;align-items:start;justify-items:stretch}
+body.mobile .msk,body.mobile .mprow{display:contents}
+body.mobile .msk .mk[data-k=F1]{grid-area:f1}body.mobile .msk .mk[data-k=F2]{grid-area:f2}
+body.mobile .mrock{grid-area:rk;justify-self:center;width:58px;height:172px}
+body.mobile .mpad{grid-area:pad;justify-self:center;margin:4px 0 clamp(30px,9dvh,110px)}
+@media (max-height:740px){body.mobile .mpad{margin:0 0 20px;transform:scale(.88);transform-origin:50% 0}body.mobile .mrock{height:150px}}
+/* pavé (bouton multifonction) centré sur l'appareil ; la bascule reste sur le bord droit */
+body.mobile .mkeys{grid-template-areas:"f1 f2 rk" "pad pad pad"}
+body.mobile .mrock{grid-row:1 / span 2;grid-column:3;z-index:2}
+body.mobile .mpad{grid-column:1 / -1;width:216px;height:216px}
+
+/* teinte de la coque (choix 09/12 : gris acier neutre, grain érodé = deux grains superposés + reflet doux en haut) */
+body.mobile::before{background:radial-gradient(circle,#9ba0aa 0 2.6px,#5c616b 3px 4px,transparent 4.6px) 16px 16px/12px 12px no-repeat,radial-gradient(circle,#9ba0aa 0 2.6px,#5c616b 3px 4px,transparent 4.6px) calc(100% - 16px) 16px/12px 12px no-repeat,radial-gradient(circle,#9ba0aa 0 2.6px,#5c616b 3px 4px,transparent 4.6px) 16px calc(100% - 16px)/12px 12px no-repeat,radial-gradient(circle,#9ba0aa 0 2.6px,#5c616b 3px 4px,transparent 4.6px) calc(100% - 16px) calc(100% - 16px)/12px 12px no-repeat,
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='130'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.4' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(120% 60% at 30% 0%,rgba(255,255,255,.28),transparent 60%),linear-gradient(175deg,#8e939a,#7d8289 50%,#6b7077)!important;
+  background-blend-mode:normal,normal,normal,normal,overlay,soft-light,normal,normal!important}
 </style><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImMiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNkY2RmZTMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNhN2FiYjAiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0icyIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2YwZjJmYyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2MzYzhlYyIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgo8cGF0aCBkPSJNNzIgMTBIMTg0UTIyOCAxMCAyMjggNTRWMTUwUTIyOCAxNzIgMjEyIDE5MFYyMjZRMjEyIDI0OCAxOTAgMjQ4SDY2UTQ0IDI0OCA0NCAyMjZWMTkwUTI4IDE3MiAyOCAxNTBWNTRRMjggMTAgNzIgMTBaIiBmaWxsPSJ1cmwoI2MpIiBzdHJva2U9IiMyZjUyYzQiIHN0cm9rZS13aWR0aD0iMTAiLz4KPHJlY3QgeD0iNTIiIHk9IjM0IiB3aWR0aD0iMTUyIiBoZWlnaHQ9IjExOCIgcng9IjgiIGZpbGw9IiMxNjE3MWEiLz48cmVjdCB4PSI2MCIgeT0iNDIiIHdpZHRoPSIxMzYiIGhlaWdodD0iMTAyIiByeD0iMyIgZmlsbD0idXJsKCNzKSIvPgo8ZyBmaWxsPSIjMjIzM2M4Ij48cmVjdCB4PSI3MiIgeT0iNTYiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgcng9IjIiLz48cmVjdCB4PSI3MiIgeT0iODYiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgcng9IjIiLz48cmVjdCB4PSI3MiIgeT0iMTE2IiB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHJ4PSIyIi8+PC9nPgo8ZyBmaWxsPSIjMmEyZjQ4Ij48cmVjdCB4PSI5OCIgeT0iNTYiIHdpZHRoPSI4NCIgaGVpZ2h0PSIxNiIgcng9IjMiLz48cmVjdCB4PSI5OCIgeT0iODYiIHdpZHRoPSI2NCIgaGVpZ2h0PSIxNiIgcng9IjMiLz48cmVjdCB4PSI5OCIgeT0iMTE2IiB3aWR0aD0iNzYiIGhlaWdodD0iMTYiIHJ4PSIzIi8+PC9nPgo8ZyBmaWxsPSIjMjYyODJjIj48cmVjdCB4PSI1NiIgeT0iMTc2IiB3aWR0aD0iNDAiIGhlaWdodD0iMjYiIHJ4PSI3Ii8+PHJlY3QgeD0iMTA4IiB5PSIxNzYiIHdpZHRoPSI0MCIgaGVpZ2h0PSIyNiIgcng9IjciLz48cmVjdCB4PSIxNjAiIHk9IjE3NiIgd2lkdGg9IjQwIiBoZWlnaHQ9IjI2IiByeD0iNyIvPjwvZz4KPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjM2Y4ZWU2IiBzdHJva2Utd2lkdGg9IjQiPjxyZWN0IHg9IjYyIiB5PSIxODIiIHdpZHRoPSIyOCIgaGVpZ2h0PSIxNCIgcng9IjMiLz48cmVjdCB4PSIxMTQiIHk9IjE4MiIgd2lkdGg9IjI4IiBoZWlnaHQ9IjE0IiByeD0iMyIvPjxyZWN0IHg9IjE2NiIgeT0iMTgyIiB3aWR0aD0iMjgiIGhlaWdodD0iMTQiIHJ4PSIzIi8+PC9nPjwvc3ZnPgo="><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 
 <style>
@@ -3125,8 +3171,9 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  const mn=document.createElement('button');mn.type='button';mn.className='mmn';mn.setAttribute('aria-label','Menu');mn.textContent='⋯';document.body.appendChild(mn);
  // clavier de la console : 3 touches de fonction + pavé
  const K=document.createElement('div');K.className='mkeys';
- K.innerHTML='<div class="msk"><button class="mk" data-k="F1" aria-label="Touche gauche">◼</button><button class="mk" data-k="F2" aria-label="Touche centrale">◼</button><button class="mk" data-k="F3" aria-label="Touche droite">◼</button></div>'+
-  '<div class="mprow"><button class="mk pm" data-k="-" aria-label="Moins">−</button><div class="mpad"><div class="mdisc" aria-label="Flèches"><span class="a-u">▲</span><span class="a-d">▼</span><span class="a-l">◀</span><span class="a-r">▶</span></div><button class="mk ok" data-k="Enter" aria-label="Entrer">OK</button></div><button class="mk pm" data-k="+" aria-label="Plus">+</button></div>';
+ K.innerHTML='<div class="msk"><button class="mk" data-k="F1" aria-label="Touche gauche">◼</button><button class="mk" data-k="F2" aria-label="Touche centrale">◼</button></div>'+   // la touche de droite (Sélectionner) = OK : supprimée
+
+  '<div class="mprow"><div class="mpad"><div class="mdisc" aria-label="Flèches"><span class="a-u">▲</span><span class="a-d">▼</span><span class="a-l">◀</span><span class="a-r">▶</span></div><button class="mk ok" data-k="Enter" aria-label="Entrer">OK</button></div><div class="mrock"><div class="rb"></div><button class="mk p" data-k="+" aria-label="Plus">+</button><button class="mk m" data-k="-" aria-label="Moins">−</button></div></div>';
  st.querySelector('.scr').after(K);
  // libellés des touches de fonction = ceux affichés à l'écran
  const sync=()=>{const d=[...document.querySelectorAll('#lcd .sk>div')].map(x=>x.textContent.trim());K.querySelectorAll('.msk .mk').forEach((b,i)=>{const t=d[i]||'';b.textContent=t||'—';b.style.opacity=t?1:.45})};
@@ -3160,7 +3207,11 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  const stPaint=()=>{if(!document.body.classList.contains('mobile')||document.body.classList.contains('retro'))return;const lcd=document.getElementById('lcd');if(!lcd)return;
   let e=lcd.querySelector(':scope>.mst');if(!e){e=document.createElement('div');e.className='mst';lcd.appendChild(e)}const h=stHTML();if(e.innerHTML!==h)e.innerHTML=h};
  new MutationObserver(()=>{const lcd=document.getElementById('lcd');if(lcd&&!lcd.querySelector(':scope>.mst'))stPaint()}).observe(document.getElementById('lcd'),{childList:true});
- setInterval(stPaint,250);stPaint();
+ // voyants de la coque : ON (appli), BT (boîtier : bleu, clignote pendant la connexion), CAN (vert = la console communique, orange = plus de réponse)
+ document.body.insertAdjacentHTML('beforeend','<div class="mleds" aria-hidden="true"><span><i data-s="g"></i>ON</span>'+(navigator.bluetooth?'<span><i class="lbt"></i>BT</span>':'')+'<span><i class="lcan"></i>CAN</span></div><div class="mlan" aria-hidden="true"></div>');
+ const LB=document.querySelector('.mleds .lbt'),LC=document.querySelector('.mleds .lcan');
+ const ledPaint=()=>{if(LB){const s=stBle();LB.dataset.s=s==='off'?'':'b';LB.classList.toggle('bl',s==='wait')}const live=stLive(),ok=live&&Date.now()-(ST.comm||0)<3000;LC.dataset.s=ok?'g':live?'o':'';LC.classList.toggle('bl',live&&!ok)};
+ setInterval(()=>{stPaint();ledPaint()},250);stPaint();ledPaint();
  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#lcd .mst')){e.stopPropagation();if(navigator.bluetooth&&stBle()==='off'&&window.bleConnectUI)window.bleConnectUI()}},true);   // phase de capture au niveau du document : passe avant la gestion des appuis de l'écran
  // tension et heures : 1 lecture par seconde (nœud de session, comme les valeurs de l'écran), seulement en direct
  setInterval(async()=>{if(!stLive()||navLiveBusy||CAN.busy||VD.load||!window.pcan||!window.pcan.uploadMany)return;const d=P.devs[P.dev],k=stKeys(d),L=[k.v,k.h].filter(Boolean);if(!L.length)return;
@@ -3174,13 +3225,13 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  const press=k=>{if(document.getElementById('vpk')){if(k==='Enter'){const o=document.querySelector('#vpk .ok,#vpk button.p');if(o)o.click()}else document.body.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true}));return}
   document.body.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}))};
  let rep=null;const D=K.querySelector('.mdisc');
- const stop=()=>{clearTimeout(rep);clearInterval(rep);rep=null;K.querySelectorAll('.on').forEach(b=>b.classList.remove('on'));D.dataset.dir=''};
+ const stop=()=>{clearTimeout(rep);clearInterval(rep);rep=null;K.querySelectorAll('.on').forEach(b=>b.classList.remove('on'));D.dataset.dir='';K.querySelector('.mrock').dataset.dir=''};
  // retour haptique à chaque appui : Android = vibration courte ; iPhone (Safari / Bluefy, iOS 18+) = l'interrupteur natif <input switch>
  // produit un « tic » quand on le bascule par son libellé ; sans effet ailleurs.
  const tick=(()=>{if(navigator.vibrate)return()=>{try{navigator.vibrate(8)}catch(e){}};
   const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');l.append(i);l.style.cssText='position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';l.setAttribute('aria-hidden','true');document.body.append(l);
   return()=>{try{l.click()}catch(e){}}})();
- const hold=k=>{tick();clearTimeout(rep);clearInterval(rep);rep=null;press(k);if(k==='ArrowUp'||k==='ArrowDown')rep=setTimeout(()=>{rep=setInterval(()=>press(k),110)},420)};   // maintien = défilement
+ const hold=k=>{tick();clearTimeout(rep);clearInterval(rep);rep=null;press(k);if(k==='+'||k==='-')K.querySelector('.mrock').dataset.dir=k;if(k==='ArrowUp'||k==='ArrowDown'||k==='+'||k==='-')rep=setTimeout(()=>{rep=setInterval(()=>press(k),k==='+'||k==='-'?250:110)},420)};   // +/− écrivent sur le variateur en direct : répétition plus lente   // maintien = défilement
  K.addEventListener('pointerdown',e=>{const b=e.target.closest('.mk');if(!b)return;e.preventDefault();b.classList.add('on');hold(b.dataset.k)});
  ['pointerup','pointercancel','pointerleave'].forEach(t=>K.addEventListener(t,e=>{if(!D.dataset.dir)stop()}));
  // flèches = une seule pièce en caoutchouc qui bascule : la direction est le quart du disque où se trouve le doigt → jamais deux à la fois ;
