@@ -3353,8 +3353,9 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  // la face des touches s'ajuste à la place réellement disponible (navigateurs dont la barre d'outils mange une hauteur variable) :
  // si elle dépasse le bas du boîtier, elle est réduite d'un bloc (zoom) — jamais agrandie
  {const fitKeys=()=>{const S=document.getElementById('stage'),Kk=document.querySelector('.mkeys');if(!S||!Kk||!document.body.classList.contains('mobile'))return;
-   Kk.style.zoom='';const sb=S.getBoundingClientRect().bottom,kt=Kk.getBoundingClientRect().top,need=Kk.offsetHeight,room=sb-kt-34;   // 34 px : vis du bas + marge
-   if(need>room&&room>120)Kk.style.zoom=String(Math.max(.6,room/need).toFixed(3))};
+   // réduction par transform (et non zoom : sous Safari, zoom fausse getBoundingClientRect → mauvaise flèche détectée sur le disque)
+   Kk.style.transform='';Kk.style.removeProperty('margin-bottom');const sb=S.getBoundingClientRect().bottom,kt=Kk.getBoundingClientRect().top,need=Kk.offsetHeight,room=sb-kt-34;   // 34 px : vis du bas + marge
+   if(need>room&&room>120){const k=Math.max(.6,room/need);Kk.style.transformOrigin='50% 0';Kk.style.transform='scale('+k.toFixed(3)+')';Kk.style.setProperty('margin-bottom',(-need*(1-k)).toFixed(1)+'px','important')}};
   addEventListener('resize',fitKeys);if(window.visualViewport)visualViewport.addEventListener('resize',fitKeys);setTimeout(fitKeys,0);setTimeout(fitKeys,400);new ResizeObserver(fitKeys).observe(document.getElementById('stage'))}
  // voyants de la coque : ON (appli), BT (boîtier : bleu, clignote pendant la connexion), CAN (vert = la console communique, orange = plus de réponse)
  st.insertAdjacentHTML('beforeend','<div class="mleds" aria-hidden="true"><span><i data-s="g"></i>ON</span>'+(navigator.bluetooth?'<span><i class="lbt"></i>BT</span>':'')+'<span><i class="lcan"></i>CAN</span></div><div class="mlan" aria-hidden="true"></div>');
