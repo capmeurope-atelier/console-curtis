@@ -46,6 +46,12 @@ html:has(body.mobile){background:#dfe1e6;height:100%;overflow:hidden;scrollbar-g
 body.mobile{height:100dvh;min-height:0;overflow:hidden;position:fixed;inset:0;width:100%}
 body.mobile #stage{min-height:0;height:calc(100dvh - 46px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 body.mobile #lcdPix{display:none!important}
+
+.mtop .mr{display:flex;align-items:center;gap:2px}
+.mtop .mbt{display:grid;place-items:center;color:#9aa0ad}
+.mtop .mbt[data-s=on]{color:#1f6fd6}
+.mtop .mbt[data-s=wait]{color:#1f6fd6;animation:mbtb 1s steps(2,jump-none) infinite}
+@keyframes mbtb{50%{opacity:.25}}
 </style><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImMiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNkY2RmZTMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNhN2FiYjAiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0icyIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2YwZjJmYyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2MzYzhlYyIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgo8cGF0aCBkPSJNNzIgMTBIMTg0UTIyOCAxMCAyMjggNTRWMTUwUTIyOCAxNzIgMjEyIDE5MFYyMjZRMjEyIDI0OCAxOTAgMjQ4SDY2UTQ0IDI0OCA0NCAyMjZWMTkwUTI4IDE3MiAyOCAxNTBWNTRRMjggMTAgNzIgMTBaIiBmaWxsPSJ1cmwoI2MpIiBzdHJva2U9IiMyZjUyYzQiIHN0cm9rZS13aWR0aD0iMTAiLz4KPHJlY3QgeD0iNTIiIHk9IjM0IiB3aWR0aD0iMTUyIiBoZWlnaHQ9IjExOCIgcng9IjgiIGZpbGw9IiMxNjE3MWEiLz48cmVjdCB4PSI2MCIgeT0iNDIiIHdpZHRoPSIxMzYiIGhlaWdodD0iMTAyIiByeD0iMyIgZmlsbD0idXJsKCNzKSIvPgo8ZyBmaWxsPSIjMjIzM2M4Ij48cmVjdCB4PSI3MiIgeT0iNTYiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgcng9IjIiLz48cmVjdCB4PSI3MiIgeT0iODYiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgcng9IjIiLz48cmVjdCB4PSI3MiIgeT0iMTE2IiB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHJ4PSIyIi8+PC9nPgo8ZyBmaWxsPSIjMmEyZjQ4Ij48cmVjdCB4PSI5OCIgeT0iNTYiIHdpZHRoPSI4NCIgaGVpZ2h0PSIxNiIgcng9IjMiLz48cmVjdCB4PSI5OCIgeT0iODYiIHdpZHRoPSI2NCIgaGVpZ2h0PSIxNiIgcng9IjMiLz48cmVjdCB4PSI5OCIgeT0iMTE2IiB3aWR0aD0iNzYiIGhlaWdodD0iMTYiIHJ4PSIzIi8+PC9nPgo8ZyBmaWxsPSIjMjYyODJjIj48cmVjdCB4PSI1NiIgeT0iMTc2IiB3aWR0aD0iNDAiIGhlaWdodD0iMjYiIHJ4PSI3Ii8+PHJlY3QgeD0iMTA4IiB5PSIxNzYiIHdpZHRoPSI0MCIgaGVpZ2h0PSIyNiIgcng9IjciLz48cmVjdCB4PSIxNjAiIHk9IjE3NiIgd2lkdGg9IjQwIiBoZWlnaHQ9IjI2IiByeD0iNyIvPjwvZz4KPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjM2Y4ZWU2IiBzdHJva2Utd2lkdGg9IjQiPjxyZWN0IHg9IjYyIiB5PSIxODIiIHdpZHRoPSIyOCIgaGVpZ2h0PSIxNCIgcng9IjMiLz48cmVjdCB4PSIxMTQiIHk9IjE4MiIgd2lkdGg9IjI4IiBoZWlnaHQ9IjE0IiByeD0iMyIvPjxyZWN0IHg9IjE2NiIgeT0iMTgyIiB3aWR0aD0iMjgiIGhlaWdodD0iMTQiIHJ4PSIzIi8+PC9nPjwvc3ZnPgo="><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 
 <style>
@@ -656,7 +662,7 @@ body.retro .lcd .tile[data-k=hhp] .ico{background-image:url(data:image/png;base6
 </style><script src="xlsx.min.js"></script></head><body><script>// Moteur CAN de Guide Curtis (pcan.js) dans la page du téléphone : même code que sur PC, pilote « boîtier Bluetooth » uniquement.
 // La page relaie les trames du boîtier (appBt.rx) et écrit ce que demande le moteur (appBt.onOut), comme le logiciel Windows.
 (function(){if(!navigator.bluetooth)return;
-const require=()=>({}),module={exports:{}};
+const require=()=>({load:()=>{throw new Error('Boîtier Bluetooth non connecté')}}),module={exports:{}};   // pas de PCAN dans le navigateur
 const _mc=new MessageChannel(),_q=[];_mc.port1.onmessage=()=>{const f=_q.shift();if(f)f()};const setImmediate=f=>{_q.push(f);_mc.port2.postMessage(0)};
 // Bus CAN via PCAN-Basic (PCANBasic.dll, installée avec les pilotes PEAK).
 // Deux usages : écoute seule (capture pendant que la console travaille) et connexion directe en lecture seule
@@ -934,7 +940,7 @@ window.pcan={start:async(kb,lo,force)=>{try{await serial(()=>P.start(kb,lo===tru
  compat:async n=>{try{return await tx(()=>P.compatTest(n))}catch(x){return{ok:false,steps:[],err:x.message}}},
  uploadMany:async(list,to)=>{try{return{ok:true,...(await tx(()=>P.uploadMany(list,to)))}}catch(x){return E(x)}},
  hbStatus:async()=>{try{return P.state().on?P.hbStatus():await serial(()=>{P.ensureOpen();return P.hbStatus()})}catch(x){return{}}},
- onProg:cb=>{prog=cb||(()=>{})}};
+ onProg:cb=>{prog=cb||(()=>{})},web:true};
 let outCb=null;
 window.appBt={attach:async()=>{try{await serial(()=>P.useBle(true,(t,p)=>outCb&&outCb(t,p)));return{ok:true}}catch(x){return E(x)}},
  detach:async()=>{try{await serial(()=>{P.useBle(false)})}catch(x){}return true},rx:f=>P.bleRx(f),onOut:cb=>{outCb=cb}};
@@ -1335,7 +1341,7 @@ function vhOpen(i){const k=LP||'',seg=k.split('/');if(VD.load)return true;
  if(k==='Flash'){if(ix===2){toast('Mise à jour de modules : non prise en charge par Guide Curtis (protection du variateur)');return true}if(ix===0)vhVerRead();return go(k+'/'+nm)}
  return true}
 function vhSk(){const sc=navScr(),k=LP||'',seg=k.split('/'),ix=NAV[LP]||0,nm=itemName(sc,ix);vhBeep();
- if(k==='Dispositifs'&&vdLive()){if(!VD.load){VD.t=0;vdScan()}return}
+ if(k==='Dispositifs'&&vdLive()){if(window.pcan.web&&!BLE.attached){if(window.bleConnectUI)window.bleConnectUI();return}if(!VD.load){VD.t=0;vdScan()}return}
  if(!vhRoot(k)){if(sc.view!=='home'&&(sc.sk||[])[1]==='Ajouter à')vhAddTo(k,nm);return}
  if(k==='Favoris'){const a=nxFavs();if(a[ix]){a.splice(ix,1);nxFavSave(a);navDraw()}return}
  if(k==='Plot & Log/Plot')return vhSmpToggle('plot');
@@ -1351,12 +1357,13 @@ const vdLive=()=>!!(window.pcan&&window.pcan.scan)&&vhNavOn();
 const vdHx=n=>'0x'+n.toString(16).toUpperCase().padStart(2,'0');
 function vdLook(){const B='Revenir',ns=(CAN.nodes||[]).filter(n=>n!==0x7e&&n!==0x7f);
  if(VD.load)return{view:'vload',title:'Dispositifs',items:'',sk:['','','']};
+ if(window.pcan&&window.pcan.web&&!(typeof BLE!=='undefined'&&BLE.attached))return{view:'dev',title:'Dispositifs',items:'[aucun] Boîtier Bluetooth non connecté | Touche « Boîtier » pour le connecter',sk:[B,'Boîtier','']};   // téléphone : pas de PCAN, seul le boîtier
  if(VD.scanning)return{view:'dev',title:'Dispositifs',items:'[aucun] Recherche des dispositifs… | '+(VD.lab||''),sk:[B,'','']};
  if(!ns.length&&!CAN.busy&&Date.now()-VD.t>4000)setTimeout(vdScan,0);   // à l'ouverture : écoute du bus, comme la console
  if(!ns.length)return{view:'dev',title:'Dispositifs',items:'[aucun] Aucun dispositif | Clé sur marche ? Touche « Répéter »',sk:[B,'Répéter','']};
  return{view:'dev',title:'Dispositifs',items:ns.map(n=>{const d=CAN.dev[n]||{},hx=vdHx(n),st=P.dev===hx&&MODE==='console'?'connecté':d.params&&d.params.length?'prêt':P.devs&&P.devs[hx]?'interface en mémoire':'à charger';
   return(d.name||'Dispositif')+' | Nud: '+hx+' · '+st}).join('\n'),sk:[B,'Répéter','Connecter']}}
-async function vdScan(){if(VD.scanning||CAN.busy||!window.pcan)return;VD.scanning=true;VD.lab='';CAN.busy=true;if(LP==='Dispositifs')navDraw();
+async function vdScan(){if(VD.scanning||CAN.busy||!window.pcan||(window.pcan.web&&!BLE.attached))return;VD.scanning=true;VD.lab='';CAN.busy=true;if(LP==='Dispositifs')navDraw();
  try{if(!CAN.curBaud){VD.lab='Détection du débit…';if(LP==='Dispositifs')navDraw();const d=await window.pcan.detect();CAN.curBaud=(d&&d.ok&&d.baud)||125;if(!(d&&d.ok&&d.baud)){const r=await window.pcan.start(125,false,false);if(r&&!r.ok)throw new Error(r.err)}}
   VD.lab='Écoute du bus…';if(LP==='Dispositifs')navDraw();
   const r=await window.pcan.scan(2000);if(!r||!r.ok)throw new Error(r&&r.err||'pas de réponse');
@@ -2923,7 +2930,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  if(MODE!=='nav'&&MODE!=='console')setMode('nav');LP='Accueil';navDraw();
  const st=document.getElementById('stage');
  // barre du haut
- const top=document.createElement('div');top.className='mtop';top.innerHTML='<span class="mt">Console Curtis</span><button type="button" aria-label="Menu">⋯</button>';st.before(top);
+ const top=document.createElement('div');top.className='mtop';top.innerHTML='<span class="mt">Console Curtis</span><span class="mr">'+(navigator.bluetooth?'<button type="button" class="mbt" aria-label="Boîtier Bluetooth" data-s="off"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 7l10 10-5 4V3l5 4L7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>':'')+'<button type="button" class="mmn" aria-label="Menu">⋯</button></span>';st.before(top);
  // clavier de la console : 3 touches de fonction + pavé
  const K=document.createElement('div');K.className='mkeys';
  K.innerHTML='<div class="msk"><button class="mk" data-k="F1" aria-label="Touche gauche">◼</button><button class="mk" data-k="F2" aria-label="Touche centrale">◼</button><button class="mk" data-k="F3" aria-label="Touche droite">◼</button></div>'+
@@ -2954,16 +2961,21 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  if(navigator.bluetooth&&navigator.bluetooth.getDevices&&localStorage.getItem('gcBleLast')){let n=0;const tryAuto=async()=>{if(BLE.attached||n++>30)return;
    if(document.visibilityState==='visible'&&await bleAuto(6000)){toast('Boîtier « '+(BLE.dev&&BLE.dev.name||'')+' » connecté');if(LP==='Accueil'||LP==='Dispositifs'){setMode('console');LP='Dispositifs';NAV['Dispositifs']=0;navDraw()}return}
    setTimeout(tryAuto,10000)};setTimeout(tryAuto,800)}
+ // connexion du boîtier depuis l'interface (menu, témoin, touche « Boîtier » de Dispositifs) : dernier boîtier connu, sinon sélecteur
+ window.bleConnectUI=()=>{if(!navigator.bluetooth)return;const go=()=>{if(BLE.attached){setMode('console');LP='Dispositifs';NAV['Dispositifs']=0;VD.t=0;navDraw()}};
+  toast('Connexion au boîtier…');bleAuto(4000).then(ok=>ok?go():bleScan().then(go))};
  // menu
  const M=document.createElement('div');M.className='mmenu';
  M.innerHTML='<div class="mp">'+(navigator.bluetooth?'<button data-a="ble">Boîtier Bluetooth <small id="mBle"></small></button><button data-a="mdl">Modèles <small>importer / gérer</small></button><button data-a="blelog">Journal Bluetooth <small>diagnostic</small></button><div class="sep"></div>':'')+'<button data-a="open">Ouvrir une interface <small>.json</small></button><button data-a="ex">Exemple</button><div class="sep"></div><button data-a="retro">Écran rétro <small id="mRetro"></small></button><button data-a="home">Retour à l\'accueil</button><div class="sep"></div><button data-a="about">À propos</button></div>';
  document.body.appendChild(M);const mr=()=>{M.querySelector('#mRetro').textContent=B.classList.contains('retro')?'activé':'désactivé';const mb=M.querySelector('#mBle');if(mb)mb.textContent=BLE.attached?'connecté':'non connecté'};
- top.querySelector('button').onclick=()=>{mr();M.classList.add('open')};
+ top.querySelector('.mmn').onclick=()=>{mr();M.classList.add('open')};
+ // témoin Bluetooth : gris = pas de boîtier, clignote = connexion en cours, bleu fixe = connecté ; appui = connecter / état
+ {const bt=top.querySelector('.mbt');if(bt){bt.onclick=()=>{if(BLE.attached)toast('Boîtier « '+(BLE.dev&&BLE.dev.name||'')+' » connecté');else M.querySelector('[data-a=ble]').click()};
+  setInterval(()=>{const st=BLE.attached&&BLE.dev&&BLE.dev.gatt.connected?'on':BLE.linking?'wait':'off';if(bt.dataset.s!==st){bt.dataset.s=st;bt.setAttribute('aria-label','Boîtier Bluetooth : '+{on:'connecté',wait:'connexion…',off:'non connecté'}[st])}},300)}}
  M.addEventListener('click',e=>{if(e.target===M){M.classList.remove('open');return}const b=e.target.closest('button');if(!b)return;M.classList.remove('open');const a=b.dataset.a;
   if(a==='ble'){   // console simple : sélecteur Bluetooth du téléphone, puis directement l'écran Dispositifs (pas de fenêtre d'exploration)
    if(BLE.attached){document.getElementById('bleOff').click();toast('Boîtier Bluetooth déconnecté');return}
-   const go=()=>{if(BLE.attached){setMode('console');LP='Dispositifs';NAV['Dispositifs']=0;navDraw()}};
-   toast('Connexion au boîtier…');bleAuto(4000).then(ok=>ok?go():bleScan().then(go))}   // dernier boîtier connu d'abord, sinon sélecteur
+   window.bleConnectUI()}   // dernier boîtier connu d'abord, sinon sélecteur
   else if(a==='blelog')bleOpen();
   else if(a==='mdl'){mdlRender();document.getElementById('mdlDlg').showModal()}
   else if(a==='open')document.getElementById('fOpen').click();
@@ -3011,7 +3023,8 @@ async function bleConnect(dev){BLE.dev=dev;BLE.user=false;BLE.t0=performance.now
  if(!dev._gcHooked){dev._gcHooked=true;dev.addEventListener('gattserverdisconnected',()=>{if(BLE.dev!==dev||BLE.user)return;bleLog('er','— boîtier déconnecté');
    if(++BLE.fails<=5)setTimeout(()=>{if(BLE.dev===dev&&!BLE.user){bleLog('','reconnexion (essai '+BLE.fails+'/5)…');bleLink(dev)}},800);else{bleLog('er','abandon après 5 essais : rapproche le boîtier ou ferme l\'appli du téléphone');bleDetach()}})}
  await bleLink(dev)}
-async function bleLink(dev){BLE.tx={};BLE.rx=null;bleLog('','connexion à « '+(dev.name||dev.id)+' »…');let g;
+async function bleLink(dev){BLE.linking=true;try{return await bleLink1(dev)}finally{BLE.linking=false}}
+async function bleLink1(dev){BLE.tx={};BLE.rx=null;bleLog('','connexion à « '+(dev.name||dev.id)+' »…');let g;
  for(let k=1;;k++){try{g=await dev.gatt.connect();break}catch(e){if(k>=3){bleLog('er','échec de connexion : '+e.message);return}await new Promise(r=>setTimeout(r,600))}}
  const C=$('bleChars'),T=$('bleTx'),keep=T.value;C.innerHTML='';T.innerHTML='';let svcs=[];try{svcs=await g.getPrimaryServices()}catch(e){bleLog('er','aucun service connu : '+e.message)}
  const reads=[];
@@ -3060,9 +3073,10 @@ async function bleAttach(){if(!window.appBt||!window.appBt.attach)return;
 // (navigator.bluetooth.getDevices, Chrome Android). On attend son annonce radio (watchAdvertisements) puis on s'y connecte.
 async function bleAuto(maxWait=8000){try{if(BLE.attached)return true;if(!navigator.bluetooth||!navigator.bluetooth.getDevices)return false;
   const last=localStorage.getItem('gcBleLast');if(!last)return false;const dev=(await navigator.bluetooth.getDevices()).find(d=>d.id===last);if(!dev)return false;
+  BLE.linking=true;
   if(dev.watchAdvertisements){const ac=new AbortController();try{await new Promise((ok,ko)=>{const t=setTimeout(()=>{ac.abort();ok()},maxWait);
      dev.addEventListener('advertisementreceived',()=>{clearTimeout(t);ac.abort();ok()},{once:true});dev.watchAdvertisements({signal:ac.signal}).catch(()=>{clearTimeout(t);ok()})})}catch(e){}}
-  await bleConnect(dev);return!!BLE.attached}catch(e){return false}}
+  await bleConnect(dev);return!!BLE.attached}catch(e){return false}finally{BLE.linking=false}}
 async function bleDetach(){BLE.attached=false;$('bleOff').hidden=true;const t=$('canTitle');if(t)t.textContent='Bus CAN — PCAN-USB';if(window.appBt&&window.appBt.detach)await window.appBt.detach();bleLog('','adaptateur : retour au PCAN')}
 function bleFeed(b){const P=BLE.rx||(BLE.rx={buf:[]});for(const x of b){const q=P.buf;
   if(!q.length&&x!==0x24&&x!==0x12&&x!==0x14){bleLog('er','octet hors trame '+bleHex([x]));continue}
