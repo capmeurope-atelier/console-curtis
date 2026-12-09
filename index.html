@@ -5,7 +5,7 @@ body.mobile{margin:0;background:#dfe1e6;min-height:100dvh;-webkit-tap-highlight-
 body.mobile header,body.mobile .procpane,body.mobile #navx,body.mobile .favbar,body.mobile .ctl,body.mobile .palw,body.mobile .step-info,body.mobile #info,body.mobile #brInfo{display:none!important}
 body.mobile .wrap{display:block!important;padding:0!important;margin:0!important;max-width:none!important}
 body.mobile #stage{max-width:none!important;margin:0!important;padding:0 10px!important;display:flex;flex-direction:column;align-items:center}
-body.mobile #stage .scr{width:min(100%,calc((100dvh - 290px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*4/3));max-width:640px;margin:0 auto}
+body.mobile #stage .scr{width:min(100%,calc((100dvh - 400px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*4/3));max-width:640px;margin:0 auto}
 /* barre du haut */
 .mtop{display:flex;align-items:center;justify-content:space-between;height:46px;padding:0 12px;color:#2c3040;font:600 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif}
 .mtop .mt{letter-spacing:.2px}
@@ -225,6 +225,17 @@ body.mobile .mrock .mk.p{border-radius:25px 25px 0 0}body.mobile .mrock .mk.m{bo
 body.mobile .mcut.cr{width:58px;height:144px;border-radius:29px}
 body.mobile .mpad{width:208px;height:208px}
 @media (max-height:740px){body.mobile .mrock{height:124px!important;transform:none}body.mobile .mcut.cr{height:132px}}
+body.mobile .mmnw{flex:none;min-height:30px}   /* ne se tasse jamais (sur un écran court, le flex la ramenait à 0 px et le bouton chevauchait les touches) */
+/* découpes plus fines (jeu de 2 px) ; contour noir de la dalle réduit : 11 px − 3 px de marge = 8 px (arrondis toujours concentriques) */
+body.mobile .mcut.c1,body.mobile .mcut.c2{height:54px;margin:-2px -2px 0;border-radius:14px}
+body.mobile .mcut.cr{width:54px;height:140px;margin-top:-2px;border-radius:27px}
+@media (max-height:740px){body.mobile .mcut.cr{height:128px}}
+body.mobile .mmnw{width:44px;height:26px;min-height:26px;border-radius:13px}
+body.mobile .mmnw .mmn{inset:2px!important;top:2px!important;right:2px!important}
+body.mobile #stage .scr{padding:3px!important;border-radius:11px!important}
+/* écrans courts (Safari avec barre, petits téléphones) : l'écran garde sa taille, c'est la zone des touches qui se resserre */
+@media (max-height:700px){body.mobile .mpad{transform:scale(.8);transform-origin:50% 0;margin:0 0 -40px}body.mobile .mkeys{row-gap:12px;padding-top:10px;padding-bottom:10px;margin-bottom:30px!important}
+ body.mobile .mrock{height:116px!important}body.mobile .mcut.cr{height:120px}body.mobile .msk .mk{height:44px}body.mobile .mcut.c1,body.mobile .mcut.c2{height:48px}}
 </style><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImMiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNkY2RmZTMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNhN2FiYjAiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0icyIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2YwZjJmYyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2MzYzhlYyIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgo8cGF0aCBkPSJNNzIgMTBIMTg0UTIyOCAxMCAyMjggNTRWMTUwUTIyOCAxNzIgMjEyIDE5MFYyMjZRMjEyIDI0OCAxOTAgMjQ4SDY2UTQ0IDI0OCA0NCAyMjZWMTkwUTI4IDE3MiAyOCAxNTBWNTRRMjggMTAgNzIgMTBaIiBmaWxsPSJ1cmwoI2MpIiBzdHJva2U9IiMyZjUyYzQiIHN0cm9rZS13aWR0aD0iMTAiLz4KPHJlY3QgeD0iNTIiIHk9IjM0IiB3aWR0aD0iMTUyIiBoZWlnaHQ9IjExOCIgcng9IjgiIGZpbGw9IiMxNjE3MWEiLz48cmVjdCB4PSI2MCIgeT0iNDIiIHdpZHRoPSIxMzYiIGhlaWdodD0iMTAyIiByeD0iMyIgZmlsbD0idXJsKCNzKSIvPgo8ZyBmaWxsPSIjMjIzM2M4Ij48cmVjdCB4PSI3MiIgeT0iNTYiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgcng9IjIiLz48cmVjdCB4PSI3MiIgeT0iODYiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgcng9IjIiLz48cmVjdCB4PSI3MiIgeT0iMTE2IiB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHJ4PSIyIi8+PC9nPgo8ZyBmaWxsPSIjMmEyZjQ4Ij48cmVjdCB4PSI5OCIgeT0iNTYiIHdpZHRoPSI4NCIgaGVpZ2h0PSIxNiIgcng9IjMiLz48cmVjdCB4PSI5OCIgeT0iODYiIHdpZHRoPSI2NCIgaGVpZ2h0PSIxNiIgcng9IjMiLz48cmVjdCB4PSI5OCIgeT0iMTE2IiB3aWR0aD0iNzYiIGhlaWdodD0iMTYiIHJ4PSIzIi8+PC9nPgo8ZyBmaWxsPSIjMjYyODJjIj48cmVjdCB4PSI1NiIgeT0iMTc2IiB3aWR0aD0iNDAiIGhlaWdodD0iMjYiIHJ4PSI3Ii8+PHJlY3QgeD0iMTA4IiB5PSIxNzYiIHdpZHRoPSI0MCIgaGVpZ2h0PSIyNiIgcng9IjciLz48cmVjdCB4PSIxNjAiIHk9IjE3NiIgd2lkdGg9IjQwIiBoZWlnaHQ9IjI2IiByeD0iNyIvPjwvZz4KPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjM2Y4ZWU2IiBzdHJva2Utd2lkdGg9IjQiPjxyZWN0IHg9IjYyIiB5PSIxODIiIHdpZHRoPSIyOCIgaGVpZ2h0PSIxNCIgcng9IjMiLz48cmVjdCB4PSIxMTQiIHk9IjE4MiIgd2lkdGg9IjI4IiBoZWlnaHQ9IjE0IiByeD0iMyIvPjxyZWN0IHg9IjE2NiIgeT0iMTgyIiB3aWR0aD0iMjgiIGhlaWdodD0iMTQiIHJ4PSIzIi8+PC9nPjwvc3ZnPgo="><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 
 <style>
