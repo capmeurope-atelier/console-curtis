@@ -191,7 +191,6 @@ body.mobile #stage{padding-top:32px!important}
 
 /* menu ⋯ en haut, entre les voyants et la vis (la face des touches s'arrête au-dessus des vis du bas) */
 body.mobile .mmn{top:calc(env(safe-area-inset-top) + 5px)!important;bottom:auto!important;right:34px!important;width:34px;height:26px;font-size:18px;color:#b8bdc6!important;z-index:4}
-body.mobile .mmenu .mp{top:calc(env(safe-area-inset-top) + 34px)!important;bottom:auto!important}
 /* menu : petit bouton physique en caoutchouc, discret (pastille aux 3 points gravés), même enfoncement élastique que les autres touches */
 body.mobile .mmn{width:34px!important;height:18px!important;top:calc(env(safe-area-inset-top) + 9px)!important;right:36px!important;padding:0;border-radius:9px!important;font-size:0!important;
  background:linear-gradient(#3b3f48,#2b2e35 60%,#262930)!important;box-shadow:inset 0 1px 0 #ffffff1f,inset 0 -1px 2px #0000004d,0 2px 0 #15171b,0 3px 5px #0006!important;
@@ -202,6 +201,22 @@ body.mobile .mmn:active{transform:translateY(2px);box-shadow:inset 0 1px 3px #00
 /* arrondis concentriques autour de la dalle : cadre 13 px − marge 5 px = 8 px pour le cadre de la dalle ET la dalle (rognée), anneau sombre de 2 px qui suit */
 body.mobile:not(.retro) #stage .dlframe{border-radius:8px;overflow:hidden}
 body.mobile:not(.retro) #stage .lcd{border-radius:8px!important}
+
+/* ===== découpes du plastique : chaque touche sort d'une ouverture de la coque (jeu sombre de 4 px + arête claire) ; la découpe reste fixe, la touche s'enfonce dedans ===== */
+.mcut{display:block;pointer-events:none;z-index:0;background:#121317;box-shadow:inset 0 2px 3px rgba(0,0,0,.85),inset 0 -1px 0 rgba(255,255,255,.05),0 1px 0 rgba(255,255,255,.10),0 -1px 0 rgba(0,0,0,.35)}
+body:not(.mobile) .mcut{display:none}
+body.mobile .mkeys>.mk,body.mobile .msk .mk,body.mobile .mrock{position:relative;z-index:1}
+body.mobile .mcut.c1{grid-area:f1;height:58px;margin:-4px -4px 0;border-radius:16px}
+body.mobile .mcut.c2{grid-area:f2;height:58px;margin:-4px -4px 0;border-radius:16px}
+body.mobile .mcut.cr{grid-column:3;grid-row:1 / span 2;justify-self:center;width:66px;height:180px;margin-top:-4px;border-radius:33px}
+@media (max-height:740px){body.mobile .mcut.cr{height:158px}}
+/* bouton menu : bande de plastique entre l'écran et la face des touches, centré, 3 traits gravés */
+body.mobile .mmnw{position:relative;z-index:2;align-self:center;margin:12px auto 0;width:48px;height:30px;border-radius:15px;background:#121317;
+ box-shadow:inset 0 2px 3px rgba(0,0,0,.85),0 1px 0 rgba(255,255,255,.10),0 -1px 0 rgba(0,0,0,.35)}
+body.mobile .mmnw .mmn{position:absolute!important;inset:4px!important;top:4px!important;right:4px!important;bottom:auto!important;width:40px!important;height:22px!important;border-radius:11px!important}
+body.mobile .mmnw .mmn::before{width:14px!important;height:10px!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 10'%3E%3Cpath d='M1 1.5h12M1 5h12M1 8.5h12' stroke='%23a3a8b1' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat!important;filter:drop-shadow(0 -.6px 0 #000a)!important}
+body.mobile .mkeys{margin-top:10px!important}
+body.mobile .mmenu .mp{bottom:auto!important}
 </style><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImMiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNkY2RmZTMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNhN2FiYjAiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0icyIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2YwZjJmYyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2MzYzhlYyIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgo8cGF0aCBkPSJNNzIgMTBIMTg0UTIyOCAxMCAyMjggNTRWMTUwUTIyOCAxNzIgMjEyIDE5MFYyMjZRMjEyIDI0OCAxOTAgMjQ4SDY2UTQ0IDI0OCA0NCAyMjZWMTkwUTI4IDE3MiAyOCAxNTBWNTRRMjggMTAgNzIgMTBaIiBmaWxsPSJ1cmwoI2MpIiBzdHJva2U9IiMyZjUyYzQiIHN0cm9rZS13aWR0aD0iMTAiLz4KPHJlY3QgeD0iNTIiIHk9IjM0IiB3aWR0aD0iMTUyIiBoZWlnaHQ9IjExOCIgcng9IjgiIGZpbGw9IiMxNjE3MWEiLz48cmVjdCB4PSI2MCIgeT0iNDIiIHdpZHRoPSIxMzYiIGhlaWdodD0iMTAyIiByeD0iMyIgZmlsbD0idXJsKCNzKSIvPgo8ZyBmaWxsPSIjMjIzM2M4Ij48cmVjdCB4PSI3MiIgeT0iNTYiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgcng9IjIiLz48cmVjdCB4PSI3MiIgeT0iODYiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgcng9IjIiLz48cmVjdCB4PSI3MiIgeT0iMTE2IiB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHJ4PSIyIi8+PC9nPgo8ZyBmaWxsPSIjMmEyZjQ4Ij48cmVjdCB4PSI5OCIgeT0iNTYiIHdpZHRoPSI4NCIgaGVpZ2h0PSIxNiIgcng9IjMiLz48cmVjdCB4PSI5OCIgeT0iODYiIHdpZHRoPSI2NCIgaGVpZ2h0PSIxNiIgcng9IjMiLz48cmVjdCB4PSI5OCIgeT0iMTE2IiB3aWR0aD0iNzYiIGhlaWdodD0iMTYiIHJ4PSIzIi8+PC9nPgo8ZyBmaWxsPSIjMjYyODJjIj48cmVjdCB4PSI1NiIgeT0iMTc2IiB3aWR0aD0iNDAiIGhlaWdodD0iMjYiIHJ4PSI3Ii8+PHJlY3QgeD0iMTA4IiB5PSIxNzYiIHdpZHRoPSI0MCIgaGVpZ2h0PSIyNiIgcng9IjciLz48cmVjdCB4PSIxNjAiIHk9IjE3NiIgd2lkdGg9IjQwIiBoZWlnaHQ9IjI2IiByeD0iNyIvPjwvZz4KPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjM2Y4ZWU2IiBzdHJva2Utd2lkdGg9IjQiPjxyZWN0IHg9IjYyIiB5PSIxODIiIHdpZHRoPSIyOCIgaGVpZ2h0PSIxNCIgcng9IjMiLz48cmVjdCB4PSIxMTQiIHk9IjE4MiIgd2lkdGg9IjI4IiBoZWlnaHQ9IjE0IiByeD0iMyIvPjxyZWN0IHg9IjE2NiIgeT0iMTgyIiB3aWR0aD0iMjgiIGhlaWdodD0iMTQiIHJ4PSIzIi8+PC9nPjwvc3ZnPgo="><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 
 <style>
@@ -3206,13 +3221,15 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  const FR=document.querySelector('#stage .dlframe');let bt=null;
  if(navigator.bluetooth){bt=document.createElement('button');bt.type='button';bt.className='mbt';bt.dataset.s='off';bt.setAttribute('aria-label','Boîtier Bluetooth');
   bt.innerHTML='<svg viewBox="5.8 1.8 12.4 20.4" aria-hidden="true"><path d="M7 7l10 10-5 4V3l5 4L7 17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';FR.appendChild(bt)}
- const mn=document.createElement('button');mn.type='button';mn.className='mmn';mn.setAttribute('aria-label','Menu');mn.textContent='⋯';document.body.appendChild(mn);
+ const mn=document.createElement('button');mn.type='button';mn.className='mmn';mn.setAttribute('aria-label','Menu');mn.textContent='';document.body.appendChild(mn);
  // clavier de la console : 3 touches de fonction + pavé
  const K=document.createElement('div');K.className='mkeys';
  K.innerHTML='<div class="msk"><button class="mk" data-k="F1" aria-label="Touche gauche">◼</button><button class="mk" data-k="F2" aria-label="Touche centrale">◼</button></div>'+   // la touche de droite (Sélectionner) = OK : supprimée
 
   '<div class="mprow"><div class="mpad"><div class="mdisc" aria-label="Flèches"><span class="a-u">▲</span><span class="a-d">▼</span><span class="a-l">◀</span><span class="a-r">▶</span></div><button class="mk ok" data-k="Enter" aria-label="Entrer">OK</button></div><div class="mrock"><div class="rb"></div><button class="mk p" data-k="+" aria-label="Plus">+</button><button class="mk m" data-k="-" aria-label="Moins">−</button></div></div>';
  st.querySelector('.scr').after(K);
+ {const w=document.createElement('div');w.className='mmnw';K.before(w);w.appendChild(mn)}   // bouton menu : dans la bande de plastique sous l'écran, dans sa découpe
+ K.insertAdjacentHTML('afterbegin','<i class="mcut c1"></i><i class="mcut c2"></i><i class="mcut cr"></i>');   // découpes du plastique autour des touches (fixes : la touche s'enfonce dedans)
  // libellés des touches de fonction = ceux affichés à l'écran
  const sync=()=>{const d=[...document.querySelectorAll('#lcd .sk>div')].map(x=>x.textContent.trim());K.querySelectorAll('.msk .mk').forEach((b,i)=>{const t=d[i]||'';b.textContent=t||'—';b.style.opacity=t?1:.45})};
  new MutationObserver(sync).observe(document.getElementById('lcd'),{childList:true,subtree:true,characterData:true});sync();
@@ -3312,7 +3329,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  const M=document.createElement('div');M.className='mmenu';
  M.innerHTML='<div class="mp">'+(navigator.bluetooth?'<button data-a="ble">Boîtier Bluetooth <small id="mBle"></small></button><button data-a="mdl">Modèles <small>importer / gérer</small></button><button data-a="blelog">Journal Bluetooth <small>diagnostic</small></button><div class="sep"></div>':'')+'<button data-a="open">Ouvrir une interface <small>.json</small></button><button data-a="ex">Exemple</button><div class="sep"></div><button data-a="retro">Écran rétro <small id="mRetro"></small></button><button data-a="home">Retour à l\'accueil</button><div class="sep"></div><button data-a="about">À propos</button></div>';
  document.body.appendChild(M);const mr=()=>{M.querySelector('#mRetro').textContent=B.classList.contains('retro')?'activé':'désactivé';const mb=M.querySelector('#mBle');if(mb)mb.textContent=BLE.attached?'connecté':'non connecté'};
- mn.onclick=()=>{mr();M.classList.add('open')};
+ mn.onclick=()=>{mr();const r=mn.getBoundingClientRect(),p=M.querySelector('.mp');if(p){p.style.top=(r.bottom+10)+'px';p.style.left='50%';p.style.right='auto';p.style.transform='translateX(-50%)'}M.classList.add('open')};   // le menu s'ouvre sous le bouton
  // témoin Bluetooth : gris = pas de boîtier, clignote = connexion en cours, bleu fixe = connecté ; appui = connecter / état
  {if(bt){bt.onclick=()=>{if(BLE.attached)toast('Boîtier « '+(BLE.dev&&BLE.dev.name||'')+' » connecté');else M.querySelector('[data-a=ble]').click()};
   setInterval(()=>{const st=BLE.attached&&BLE.dev&&BLE.dev.gatt.connected?'on':BLE.linking?'wait':'off';if(bt.dataset.s!==st){bt.dataset.s=st;bt.setAttribute('aria-label','Boîtier Bluetooth : '+{on:'connecté',wait:'connexion…',off:'non connecté'}[st])}},300)}}
