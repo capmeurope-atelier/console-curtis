@@ -2935,13 +2935,14 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
   if(NAV[LP]===+r.dataset.i){e.stopPropagation();r.dispatchEvent(new MouseEvent('dblclick',{bubbles:true,cancelable:true}))}},true);
  // menu
  const M=document.createElement('div');M.className='mmenu';
- M.innerHTML='<div class="mp">'+(navigator.bluetooth?'<button data-a="ble">Boîtier Bluetooth <small id="mBle"></small></button><button data-a="mdl">Modèles <small>importer / gérer</small></button><div class="sep"></div>':'')+'<button data-a="open">Ouvrir une interface <small>.json</small></button><button data-a="ex">Exemple</button><div class="sep"></div><button data-a="retro">Écran rétro <small id="mRetro"></small></button><button data-a="home">Retour à l\'accueil</button><div class="sep"></div><button data-a="about">À propos</button></div>';
+ M.innerHTML='<div class="mp">'+(navigator.bluetooth?'<button data-a="ble">Boîtier Bluetooth <small id="mBle"></small></button><button data-a="mdl">Modèles <small>importer / gérer</small></button><button data-a="blelog">Journal Bluetooth <small>diagnostic</small></button><div class="sep"></div>':'')+'<button data-a="open">Ouvrir une interface <small>.json</small></button><button data-a="ex">Exemple</button><div class="sep"></div><button data-a="retro">Écran rétro <small id="mRetro"></small></button><button data-a="home">Retour à l\'accueil</button><div class="sep"></div><button data-a="about">À propos</button></div>';
  document.body.appendChild(M);const mr=()=>{M.querySelector('#mRetro').textContent=B.classList.contains('retro')?'activé':'désactivé';const mb=M.querySelector('#mBle');if(mb)mb.textContent=BLE.attached?'connecté':'non connecté'};
  top.querySelector('button').onclick=()=>{mr();M.classList.add('open')};
  M.addEventListener('click',e=>{if(e.target===M){M.classList.remove('open');return}const b=e.target.closest('button');if(!b)return;M.classList.remove('open');const a=b.dataset.a;
   if(a==='ble'){   // console simple : sélecteur Bluetooth du téléphone, puis directement l'écran Dispositifs (pas de fenêtre d'exploration)
    if(BLE.attached){document.getElementById('bleOff').click();toast('Boîtier Bluetooth déconnecté');return}
    bleScan().then(()=>{if(BLE.attached){setMode('console');LP='Dispositifs';NAV['Dispositifs']=0;navDraw()}})}
+  else if(a==='blelog')bleOpen();
   else if(a==='mdl'){mdlRender();document.getElementById('mdlDlg').showModal()}
   else if(a==='open')document.getElementById('fOpen').click();
   else if(a==='ex'){document.getElementById('bEx').click();setMode('nav');LP='Accueil';navDraw()}
@@ -2951,8 +2952,9 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  // après ouverture d'un fichier : retour à la console
  document.getElementById('fOpen').addEventListener('change',()=>setTimeout(()=>{setMode('nav');LP='Accueil';navDraw()},400));
  // netteté : 1 pixel de la console = un nombre entier de pixels physiques (sinon les lettres bitmap ont des épaisseurs inégales)
- const fr=document.querySelector('#stage .dlframe'),sc=document.querySelector('#stage .scr'),fit=()=>{if(!fr||!sc)return;fr.style.width='';sc.style.width='';const d=devicePixelRatio||1,bd=fr.offsetWidth-fr.clientWidth,ex=sc.offsetWidth-fr.offsetWidth,av=fr.clientWidth,n=Math.max(1,Math.floor(av*d/320)),W=320*n/d+bd;fr.style.width=W+'px';sc.style.width=(W+ex)+'px'};   // le cadre suit l'écran
- addEventListener('resize',fit);setTimeout(fit,0);
+ const fr=document.querySelector('#stage .dlframe'),sc=document.querySelector('#stage .scr'),fit=()=>{if(!fr||!sc)return;fr.style.width='';sc.style.width='';if(!B.classList.contains('retro'))return;   // échelle entière seulement pour l'écran rétro (polices bitmap) ; écran normal = largeur libre
+ const d=devicePixelRatio||1,bd=fr.offsetWidth-fr.clientWidth,ex=sc.offsetWidth-fr.offsetWidth,av=fr.clientWidth,n=Math.max(1,Math.floor(av*d/320)),W=320*n/d+bd;fr.style.width=W+'px';sc.style.width=(W+ex)+'px'};   // le cadre suit l'écran
+ addEventListener('resize',fit);setTimeout(fit,0);new MutationObserver(()=>setTimeout(fit,0)).observe(B,{attributes:true,attributeFilter:['class']});
  // hors ligne : service worker
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
@@ -3018,7 +3020,8 @@ const bleFrame=(id,d)=>{const ext=id>0x7FF,n=Math.min(8,d.length),x=[...d.slice(
 function bleQueue(bytes){(BLE.wq||(BLE.wq=[])).push(bytes);if(!BLE.wbusy)bleWrite()}
 async function bleWrite(){BLE.wbusy=true;try{while(BLE.wq.length){const ch=BLE.tx['0xFFE0 / 0xFFE9'];if(!ch||!BLE.dev||!BLE.dev.gatt.connected){BLE.wq.length=0;break}
    let out=[];while(BLE.wq.length&&out.length+BLE.wq[0].length<=144)out=out.concat(BLE.wq.shift());
-   try{await ch.writeValueWithoutResponse(new Uint8Array(out))}catch(e){await new Promise(r=>setTimeout(r,20))}}}finally{BLE.wbusy=false}}
+   const u=new Uint8Array(out);   // Bluefy (iPhone) n'a pas toujours writeValueWithoutResponse : repli sur writeValue
+   try{if(ch.writeValueWithoutResponse)await ch.writeValueWithoutResponse(u);else await ch.writeValue(u)}catch(e){try{await ch.writeValue(u)}catch(e2){bleLog('er','écriture boîtier : '+e2.message);await new Promise(r=>setTimeout(r,20))}}}}finally{BLE.wbusy=false}}
 // Filtres du boîtier, identiques à HC Calibrator : seules les trames 0x500–0x7FF passent (réponses SDO, heartbeats) ; les PDO
 // (0x180–0x4FF, très fréquents) restent sur le bus — sinon le Bluetooth sature dès qu'il y a plusieurs variateurs.
 // [0x12, SET_FILTER 0x24, 11, banc, actif, 1, ID (4 o gros-boutiste), masque (4 o) — bit à 1 = doit correspondre]
@@ -3044,7 +3047,7 @@ async function bleSend(){const ch=BLE.tx[$('bleTx').value],v=$('bleIn').value.tr
  else if(/^can\s*:/i.test(v)){const t=v.replace(/^can\s*:/i,'').trim().split(/[\s,]+/).filter(Boolean),id=parseInt(t[0],16),d=t.slice(1,9).map(x=>parseInt(x,16)&255);while(d.length<8)d.push(0);
   const ext=id>0x7FF;b=new Uint8Array([0x24,0x01,ext?0x88:0x08,id>>>24&255,id>>16&255,id>>8&255,id&255,...d])}
  else b=new TextEncoder().encode(v+($('bleCr').checked?'\r':''));
- try{if(ch.properties.writeWithoutResponse)await ch.writeValueWithoutResponse(b);else await ch.writeValueWithResponse(b);bleLog('tx','→ '+bleHex(b)+'   '+bleAsc(b))}catch(e){bleLog('er','envoi : '+e.message)}}
+ try{if(ch.properties.writeWithoutResponse&&ch.writeValueWithoutResponse)await ch.writeValueWithoutResponse(b);else if(ch.writeValueWithResponse)await ch.writeValueWithResponse(b);else await ch.writeValue(b);bleLog('tx','→ '+bleHex(b)+'   '+bleAsc(b))}catch(e){bleLog('er','envoi : '+e.message)}}
 $('bleScan').onclick=bleScan;$('bleGo').onclick=bleSend;$('bleIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();bleSend()}};
 $('bleClose').onclick=()=>$('bleDlg').close();
 $('bleOff').onclick=()=>{BLE.user=true;try{BLE.dev&&BLE.dev.gatt.connected&&BLE.dev.gatt.disconnect()}catch(e){}bleDetach()};
