@@ -3484,7 +3484,10 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  const d=devicePixelRatio||1,bd=fr.offsetWidth-fr.clientWidth,ex=sc.offsetWidth-fr.offsetWidth,av=fr.clientWidth,n=Math.max(1,Math.floor(av*d/320)),W=320*n/d+bd;fr.style.width=W+'px';sc.style.width=(W+ex)+'px';document.getElementById('lcd').style.setProperty('--rk',(n/d).toFixed(6))};   // l'échelle de l'écran suit le cadre (sinon l'écran rétro débordait à droite)   // le cadre suit l'écran
  addEventListener('resize',fit);setTimeout(fit,0);new MutationObserver(()=>setTimeout(fit,0)).observe(B,{attributes:true,attributeFilter:['class']});
  // hors ligne : service worker
- if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+ if('serviceWorker' in navigator){   // nouvelle version : vérifiée à chaque ouverture / retour sur l'app, page rechargée une fois dès qu'elle est installée
+  const had=!!navigator.serviceWorker.controller;let rl=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{})}
 })();
 },0);
 $('compatClose').onclick=()=>$('compatDlg').close();
