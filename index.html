@@ -3846,7 +3846,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  addEventListener('resize',fit);setTimeout(fit,0);new MutationObserver(()=>setTimeout(fit,0)).observe(B,{attributes:true,attributeFilter:['class']});
  // hors ligne : service worker
  { // mise à jour garantie, indépendante du service worker : version en ligne relue à l'ouverture et à chaque retour sur l'app
-  const cur='24545559c8';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
+  const cur='1adad7e8f8';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
   chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});setInterval(()=>{if(!document.hidden)chk()},60000)}
  if('serviceWorker' in navigator){   // nouvelle version : vérifiée à chaque ouverture / retour sur l'app, page rechargée une fois dès qu'elle est installée
   const had=!!navigator.serviceWorker.controller;let rl=false;
@@ -3896,7 +3896,7 @@ setInterval(()=>{const d=BLE.dev;if(!d||BLE.user||BLE.linking||document.hidden)r
 function bleDown(){BLE.attached=false;if(window.appBt&&window.appBt.down)window.appBt.down()}
 async function bleLink(dev){BLE.linking=true;try{return await bleLink1(dev)}finally{BLE.linking=false}}
 async function bleLink1(dev){BLE.tx={};BLE.rx=null;bleLog('','connexion à « '+(dev.name||dev.id)+' »…');let g;
- for(let k=1;;k++){try{g=await dev.gatt.connect();break}catch(e){if(k>=3){bleLog('er','échec de connexion : '+(e&&(e.message||e.name)||String(e)));return}await new Promise(r=>setTimeout(r,600))}}
+ for(let k=1;;k++){try{g=await dev.gatt.connect();break}catch(e){if(k>=3){bleLog('er','Boîtier introuvable — éteint ou hors de portée ('+(e&&(e.message||e.name)||String(e))+')');if(!BLE.fails)toast('✗ Boîtier introuvable — éteint ou hors de portée');return}/* message en clair (ligne d'état sur téléphone), pas à chaque essai de reconnexion automatique */await new Promise(r=>setTimeout(r,600))}}
  const C=$('bleChars'),T=$('bleTx'),keep=T.value;C.innerHTML='';T.innerHTML='';let svcs=[];try{svcs=await g.getPrimaryServices()}catch(e){bleLog('er','aucun service connu : '+e.message)}
  const reads=[];
  for(const sv of svcs){let chs=[];try{chs=await sv.getCharacteristics()}catch(e){}
