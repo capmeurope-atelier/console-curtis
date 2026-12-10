@@ -3271,7 +3271,8 @@ function pkCommit(i,old,t){if(t==null)return;t=String(t).trim();snap();beginMod(
 // Lecture en rafale, mise à jour directe de l'affichage (valeurs transitoires : ni sauvegarde, ni structure touchée).
 let navLiveTimer=null,navLiveBusy=false;
 let navLivePend=false,navSlowT=0;
-async function navRefreshLive(){
+async function navRefreshLive(){if(BUMP.k)return;   // appuis + / − en cours : on ne relit pas (la valeur affichée est celle que l'utilisateur règle)
+
  if(navLiveBusy){navLivePend=true;return}                         // lecture en cours : on relance juste après (changement d'écran, écriture)
  if(MODE!=='console'||CAN.busy||!window.pcan||!window.pcan.uploadMany)return;   // pas de lecture pendant une (re)connexion
  if(document.getElementById('vpk'))return;                       // saisie d'une valeur en cours
@@ -3309,7 +3310,7 @@ async function condRefresh(hx,nd){const ob=condObjs(hx);if(!ob.length)return fal
  const d=P.devs[hx],got=new Map();r.res.forEach((x,i)=>{if(!x.ok||!x.d.length)return;let v=canU(x.d);const n=x.d.length;if(n<4&&ob[i][2]<0&&v>=2**(8*n-1))v=v-2**(8*n)+2**32;got.set(ob[i][0]+'.'+ob[i][1],v>>>0)});
  let mod=false;for(const C of Object.values(d.conds||{}))for(const c of Object.values(C.c)){const v=got.get(c.idx+'.'+c.sub);if(v!=null&&v!==c.v){c.v=v;mod=true}}
  if(!mod)return false;const ch=condApply(hx);save();return ch}
-function navLiveStart(){navLiveStop();if(MODE==='console')navLiveTimer=setInterval(()=>{if(!navLiveBusy)navRefreshLive()},250)}   // valeurs : 4 fois/s si le bus suit (Bluetooth : ~50 ms par valeur)
+function navLiveStart(){navLiveStop();if(MODE==='console'&&!BUMP.k)navLiveTimer=setInterval(()=>{if(!navLiveBusy)navRefreshLive()},250)}   // valeurs : 4 fois/s si le bus suit (Bluetooth : ~50 ms par valeur)
 function navLiveStop(){if(navLiveTimer){clearInterval(navLiveTimer);navLiveTimer=null}}
 // ===== Défauts en direct — console réelle (décodé des traces 1313) =====
 // 0x20FF = défauts ACTUELS (instantané, menu principal) · 0x20FE = HISTORIQUE (persiste) · 0x20F0:1 = bascule Clear History (0=Arrêt 1=Marche, repasse seule à Arrêt) · 0x<code>:1 = occurrences
@@ -3361,12 +3362,15 @@ function paintHist(){
  const codes=histCodes;
  navFaultRows=[{clear:true},...(codes||[]).map(c=>({code:c}))];
  const sel=Math.min(NAV[LP]||0,navFaultRows.length-1),clr=clrState?'Marche':'Arrêt';
- let rows=`<div class="row${sel===0?' sel':''}" data-i="0"><span class="icw">${IC.crayon.h}</span><span class="n">Clear History</span><span class="v">${clr}</span></div>`;
- if(codes==null)rows+='<div class="row" data-i="1"><span class="icw"></span><span class="n" style="opacity:.6">'+(faultProbe?('Variateur hors ligne — '+esc(faultProbe)):'Lecture…')+'</span><span class="v"></span></div>';
- else if(!codes.length)rows+='<div class="row" data-i="1"><span class="icw"></span><span class="n" style="opacity:.6">Aucun défaut enregistré</span><span class="v"></span></div>';
- else rows+=codes.map((c,i)=>`<div class="row${sel===i+1?' sel':''}" data-i="${i+1}"><span class="icw">${IC.defaut.h}</span><span class="n">${esc(faultName(c))}</span><span class="v"></span></div>`).join('');
- const sig=sel+'|'+clr+'|'+(codes==null?('?'+faultProbe):codes.join(','));if(list.dataset.hsig===sig)return;const first=list.dataset.hsig===undefined;list.dataset.hsig=sig;
- list.innerHTML=rows;list.classList.remove('two');
+ let R=[`<div class="row${sel===0?' sel':''}" data-i="0"><span class="icw">${IC.crayon.h}</span><span class="n">Clear History</span><span class="v">${clr}</span></div>`];
+ if(codes==null)R.push('<div class="row" data-i="1"><span class="icw"></span><span class="n" style="opacity:.6">'+(faultProbe?('Variateur hors ligne — '+esc(faultProbe)):'Lecture…')+'</span><span class="v"></span></div>');
+ else if(!codes.length)R.push('<div class="row" data-i="1"><span class="icw"></span><span class="n" style="opacity:.6">Aucun défaut enregistré</span><span class="v"></span></div>');
+ else R.push(...codes.map((c,i)=>`<div class="row${sel===i+1?' sel':''}" data-i="${i+1}"><span class="icw">${IC.defaut.h}</span><span class="n">${esc(faultName(c))}</span><span class="v"></span></div>`));
+ // fenêtre de 8 lignes qui suit la sélection (comme les autres listes) + barre de défilement ; avant, toutes les lignes étaient tassées
+ const V=8,mx=Math.max(0,R.length-V);let t=VTOP[LP]??0;if(sel<t)t=sel;if(sel>=t+V)t=sel-V+1;t=VTOP[LP]=Math.max(0,Math.min(t,mx));
+ const rows=R.slice(t,t+V).join('')+(R.length>V?`<div class="sbar"><i style="top:${t/R.length*100}%;height:${V/R.length*100}%"></i></div>`:'');
+ const sig=sel+'|'+t+'|'+clr+'|'+(codes==null?('?'+faultProbe):codes.join(','));if(list.dataset.hsig===sig)return;const first=list.dataset.hsig===undefined;list.dataset.hsig=sig;
+ list.innerHTML=rows;list.classList.remove('two');list.classList.toggle('sb',R.length>V);
  if(!first)list.querySelectorAll('.row .n').forEach(mFlash)}
 // Clear History = basculer 0x20F0:1 sur Marche (1) ; le variateur efface puis repasse à Arrêt tout seul
 async function clearFaultHist(){if(roBlock())return;
@@ -3559,7 +3563,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  addEventListener('resize',fit);setTimeout(fit,0);new MutationObserver(()=>setTimeout(fit,0)).observe(B,{attributes:true,attributeFilter:['class']});
  // hors ligne : service worker
  { // mise à jour garantie, indépendante du service worker : version en ligne relue à l'ouverture et à chaque retour sur l'app
-  const cur='828d9fdba7';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
+  const cur='cae2cc9849';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
   chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});setInterval(()=>{if(!document.hidden)chk()},60000)}
  if('serviceWorker' in navigator){   // nouvelle version : vérifiée à chaque ouverture / retour sur l'app, page rechargée une fois dès qu'elle est installée
   const had=!!navigator.serviceWorker.controller;let rl=false;
@@ -3717,19 +3721,20 @@ function devSetVal(hx,path,name,t){if(hx===P.dev)return navSetVal(path,name,t);c
 async function navConsoleWrite(path,name,t){const hx=P.dev;if(roBlock())return;
  if(!window.pcan||!window.pcan.download){navSetVal(path,name,t);return toast('Écriture directe : seulement avec le variateur branché')}
  if(!(P.devs[hx]&&P.devs[hx].cdfMap&&P.devs[hx].cdfMap[path+'\n'+name])){navSetVal(path,name,t);return toast('Paramètre sans index CANopen connu : non envoyé')}
- navLiveStop();setTimeout(()=>{if(MODE==='console'&&!navLiveTimer)navLiveStart()},4000);toast('Envoi au variateur…');
+ navLiveStop();setTimeout(()=>{if(MODE==='console'&&!navLiveTimer&&!BUMP.k)navLiveStart()},4000);toast('Envoi au variateur…');
  const r=await devWrite(hx,path,name,t);
+ if(BUMP.k&&BUMP.k.path===path&&BUMP.k.name===name)return;   // d'autres appuis ont eu lieu pendant l'écriture : la valeur affichée (plus récente) part ensuite, on ne revient pas en arrière
  if(!r.ok)return toast('✗ Non écrit : '+r.err);
  navSetVal(path,name,r.disp);toast('✓ Écrit : '+name+' = '+r.disp);if(MODE==='console')navLiveStart();navRefreshLive()}  // relit l'écran (effets d'une action, ex. Clear History)
 // Touches + / − (comme la vraie console) : modifie directement la valeur de la ligne sélectionnée d'un pas (10^-déc), bornée au min/max ;
 // liste de choix : choix précédent / suivant. En direct, chaque appui est écrit sur le variateur (même chemin que la saisie).
 // En direct, les appuis répétés sur + / − ne attendent plus le variateur à chaque pas : la valeur affichée change tout de suite (et localement),
-// l'écriture part 450 ms après le dernier appui avec la valeur finale, puis relecture. Changement de ligne / d'écran = envoi immédiat.
+// l'écriture part 900 ms après le dernier appui avec la valeur finale, puis relecture. Changement de ligne / d'écran = envoi immédiat.
 // Refus du variateur → la lecture en direct remet la vraie valeur.
 const BUMP={k:null,t:null,tm:0};
 function bumpFlush(){clearTimeout(BUMP.tm);const b=BUMP.k;BUMP.k=null;if(b)navConsoleWrite(b.path,b.name,b.t)}
 function bumpLater(path,name,t){if(BUMP.k&&(BUMP.k.path!==path||BUMP.k.name!==name))bumpFlush();
- if(!BUMP.k)navLiveStop();BUMP.k={path,name,t};navSetVal(path,name,t);clearTimeout(BUMP.tm);BUMP.tm=setTimeout(bumpFlush,450)}
+ if(!BUMP.k)navLiveStop();BUMP.k={path,name,t};navSetVal(path,name,t);clearTimeout(BUMP.tm);BUMP.tm=setTimeout(bumpFlush,900)}
 function navBump(dir){if(!isNav())return;const sc=navScr();if(sc.view==='home')return;const row=document.querySelector('#lcd .row[data-i="'+(NAV[LP]||0)+'"]');const el=row&&row.querySelector('.v');if(!el)return;
  const old=(el.dataset.v||el.textContent).trim(),name=(row.querySelector('.n')||{}).textContent.trim(),path=LP,hx=P.dev;
  let commitVal=MODE==='console'?(t=>{if(roBlock())return;bumpLater(path,name,t)}):(t=>navSetVal(path,name,t));
