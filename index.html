@@ -1851,7 +1851,7 @@ async function resumeGo(){const hx=RS.hx,lp=RS.lp,nav=RS.nav,n=parseInt(hx);RS.h
  if(CAN.dev[n]){delete CAN.dev[n].params;CAN.dev[n].blocked=false}
  await vdConnect(n);
  if(P.dev===hx&&MODE==='console'&&lp&&navLook(lp)){Object.assign(NAV,nav||{});LP=lp;navDraw();toast('Reconnecté à '+(P.devs[hx]&&P.devs[hx].name||hx))}}
-async function vdOnline(hx,readVals=true){const n=parseInt(hx);const T0=performance.now(),lg=m=>{if(typeof BLE!=='undefined'&&BLE.dev)bleLog('',m+' — '+Math.round(performance.now()-T0)+' ms')};lg('connexion variateur : début');if(CAN.dev[n])CAN.dev[n].blocked=false;devUse(hx);save();if(typeof updateLiveAvail==='function')updateLiveAvail();
+async function vdOnline(hx,readVals=true){const n=parseInt(hx);const T0=performance.now(),lg=m=>{if(typeof BLE!=='undefined'&&BLE.dev)bleLog('',m+' — '+Math.round(performance.now()-T0)+' ms')};lg('connexion variateur : début');if(CAN.dev[n]){CAN.dev[n].blocked=false;if(CAN.dev[n].role&&P.devs[hx])P.devs[hx].role=CAN.dev[n].role}devUse(hx);save();if(typeof updateLiveAvail==='function')updateLiveAvail();
  knownPut(hx).catch(()=>{});
  setMode('console');LP='Accueil';NAV['Accueil']=1;navDraw();navAnim('slide');toast('Connecté à '+(P.devs[hx]&&P.devs[hx].name||hx));lg('accueil affiché');
  // la relecture complète (si nécessaire) se fait en tâche de fond, par petits lots intercalés avec le direct : la console répond tout de suite
@@ -3429,7 +3429,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
   if(bs==='off'&&!live)return `<span class="dv">${B}<b>Boîtier non connecté</b></span><span class="st-m">toucher pour connecter</span>`;
   if(bs==='wait'&&!live)return `<span class="dv">${B}<b>Connexion au boîtier…</b></span>`;
   if(!d||!d.name)return `<span class="dv">${B}<b>Aucun variateur</b></span>`;
-  const nm=(live&&RO?'🔒 ':'')+esc(String(d.name).replace(/\s+\d[\w.-]*$/,''))+(P.dev?' · '+esc(String(P.dev).replace(/^0x/i,'')):'');   // 🔒 = lecture seule
+  const nm=(live&&RO?'🔒 ':'')+esc(devKind(d))+(P.dev?' · '+esc(String(P.dev).replace(/^0x/i,'')):'');   // 🔒 = lecture seule
   const L=`<span class="dv">${B}<i class="${cs}"></i><b>${nm}</b></span>`;
   if(!live)return L+'<span class="st-m">Hors ligne</span>';
   if(cs==='lost')return L+'<span class="st-o">Pas de réponse du variateur</span>';
@@ -3438,6 +3438,11 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
   const A=activeCodes||[],fi=A.length?(ST.fi||0)%A.length:0;   // défauts actuels : un à la fois (tour par tour), défilement si trop long → fltRun
   const R=A.length?`<span class="st-r flt" data-k="${A.join(',')}|${fi}"><em>⚠ ${esc(faultName(A[fi]))}${A.length>1?` (${fi+1}/${A.length})`:''}</em></span>`:ST.hrs?`<span class="st-m">${esc(ST.hrs)}</span>`:'';
   return L+(ST.volt?`<span class="st-v">${esc(ST.volt)}</span>`:'')+R};
+ // rôle du variateur, plus parlant que le modèle : objet 0x20A2 (« Traction(0X26) », « Pump(0X28) », « Default »…) ; repli sur le modèle
+ const devKind=d=>{const n=parseInt(P.dev),r=String(d.role||(CAN.dev&&CAN.dev[n]&&CAN.dev[n].role)||''),m=String(d.name||'');
+  if(/trac/i.test(r))return 'Traction';if(/pump|lift|hydr/i.test(r))return 'Pompe';if(/steer|eps|direct/i.test(r))return 'Direction';if(/vsm|vcm|vcl|bcu/i.test(r))return 'BCU';
+  if(/\b1351|eps/i.test(m))return 'Direction';if(/vsm|vcm|bcu/i.test(m))return 'BCU';
+  return m.replace(/\s+\d[\w.-]*$/,'')};   // « AC F6-A 80-375-101 » → « AC F6-A »
  const stPaint=()=>{if(!document.body.classList.contains('mobile')||document.body.classList.contains('retro'))return;const lcd=document.getElementById('lcd');if(!lcd)return;
   let e=lcd.querySelector(':scope>.mst');if(!e){e=document.createElement('div');e.className='mst';lcd.appendChild(e)}const h=stHTML();if(e.innerHTML!==h)e.innerHTML=h;fltRun()};
  // défaut affiché : s'il dépasse, il défile (pause 1,2 s au début et à la fin, ~28 px/s) ; puis défaut suivant s'il y en a plusieurs (3 s chacun s'il tient)
@@ -3552,7 +3557,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  addEventListener('resize',fit);setTimeout(fit,0);new MutationObserver(()=>setTimeout(fit,0)).observe(B,{attributes:true,attributeFilter:['class']});
  // hors ligne : service worker
  { // mise à jour garantie, indépendante du service worker : version en ligne relue à l'ouverture et à chaque retour sur l'app
-  const cur='49b28f7b50';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
+  const cur='f4a2acd780';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
   chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});setInterval(()=>{if(!document.hidden)chk()},60000)}
  if('serviceWorker' in navigator){   // nouvelle version : vérifiée à chaque ouverture / retour sur l'app, page rechargée une fois dès qu'elle est installée
   const had=!!navigator.serviceWorker.controller;let rl=false;
