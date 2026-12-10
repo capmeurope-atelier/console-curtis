@@ -909,7 +909,7 @@ body.retro .lcd .tile span{font-family:VS13;font-size:4.0625cqw;color:#55586a}
 .lcd .pos{display:none}
 /* icônes d'état en haut à droite (anneau de liaison + personnage/calculatrice), comme la console */
 body.retro .lcd::after{display:none}
-.vplot{flex:1;min-height:0;margin:0 1.6cqw;background:#fff;border:.3cqw solid #a9b5df;position:relative;display:flex;flex-direction:column}
+.vplot{touch-action:none;cursor:grab;flex:1;min-height:0;margin:0 1.6cqw;background:#fff;border:.3cqw solid #a9b5df;position:relative;display:flex;flex-direction:column}
 .vplot svg{flex:1;width:100%;min-height:0;display:block}.vplot .vpa{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}   /* zone du tracé : échelles et durée dedans, légende dessous */
 .vplot .vax{position:absolute;left:1cqw;top:0;height:calc(100% - var(--lg,0px));display:flex;flex-direction:column;justify-content:space-between;font-size:3.4cqw;color:#55586a;pointer-events:none;padding:.4cqw 0}
 .vplot .vt{position:absolute;right:1.2cqw;top:.4cqw;font-size:3.4cqw;color:#55586a}
@@ -1545,7 +1545,7 @@ function vhLook(key){if(!vhRoot(key))return null;const seg=key.split('/'),r=seg[
   return null}
  if(r==='Plot & Log'){const o=vhPL();
   if(seg.length===1)return S(['#Plot','#Log','#Liste des variables Plot','#Liste des variables Log'],[B,'',SEL]);
-  if(seg[1]==='Plot'&&seg.length===2)return S([],[B,VH.smp.on.plot?'Arrêter':'Commencer','Légende'],'vplot');
+  if(seg[1]==='Plot'&&seg.length===2)return S([],[VH.smp.on.plot?(VH.pa?'Reprendre':'Pause'):B,VH.smp.on.plot?'Arrêter':'Commencer','Légende'],'vplot');   // pendant l'acquisition : touche gauche = Pause / Reprendre (vue figée, l'enregistrement continue)
   if(seg[1]==='Log'&&seg.length===2){const L=VH.smp.log;return S(['Échantillons = '+(L?L.rows.length:0),...(L?L.cols:o.log).map((k,j)=>vhVarLbl(k)+' = '+(L&&L.rows.length?L.rows[L.rows.length-1][j+1]||'—':'—'))],[B,VH.smp.on.log?'Arrêter':'Commencer','Enregistrer'])}
   const w=seg[1]==='Liste des variables Plot'?'plot':seg[1]==='Liste des variables Log'?'log':null;
   if(w&&seg.length===2)return S(o[w].length?o[w].map(k=>'[livre] '+vhVarLbl(k)):['[aucun] Aucune variable — touche « Ajouter »'],[B,o[w].length?'Supprimer':'','Ajouter']);
@@ -1590,7 +1590,20 @@ function vhPlotKey(k){if(LP!=='Plot & Log/Plot')return false;const P_=VH.smp.plo
  else if(k==='-'||k==='Subtract')VH.pw=VH_PW[Math.min(VH_PW.length-1,(i<0?3:i)+1)];
  else if(k==='ArrowLeft'){if(!last)return true;const a=(VH.pa||last)-pw/2;VH.pa=Math.max(isFinite(first)?first+pw:a,a)}
  else if(k==='ArrowRight'){if(VH.pa){VH.pa+=pw/2;if(VH.pa>=last)VH.pa=null}}
- else return false;vhBeep();const b=document.querySelector('#lcd .vplot');if(b)b.innerHTML=vhPlotBody();return true}
+ else return false;vhBeep();vhPlotPaint();return true}
+// Redessin du graphe ; l'écran entier seulement si l'état figé/direct change (libellé Pause / Reprendre)
+let vhPaSt=false;function vhPlotPaint(){const st=!!VH.pa;if(st!==vhPaSt){vhPaSt=st;if(VH.smp.on.plot)return navDraw()}const b=document.querySelector('#lcd .vplot');if(b)b.innerHTML=vhPlotBody()}
+// Glisser le doigt (ou la souris) sur le graphe = se promener dans le temps : vers la droite → passé, vers la gauche → retour vers le direct.
+// Marche à l'arrêt comme pendant l'acquisition (la vue se fige, l'enregistrement continue). Double appui = retour au direct.
+(()=>{let x0=null,a0=0,w=1,lastTap=0,raf=0;
+ document.addEventListener('pointerdown',e=>{const pl=e.target.closest&&e.target.closest('#lcd .vplot');if(!pl||LP!=='Plot & Log/Plot')return;
+  const P_=VH.smp.plot||[];const last=Math.max(0,...P_.map(p=>p.v.length?p.v[p.v.length-1][0]:0));if(!last)return;
+  const now=Date.now();if(now-lastTap<300){VH.pa=null;lastTap=0;vhPlotPaint();return}lastTap=now;
+  x0=e.clientX;a0=VH.pa||last;w=pl.getBoundingClientRect().width||1;try{pl.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()},true);
+ document.addEventListener('pointermove',e=>{if(x0==null)return;const P_=VH.smp.plot||[],last=Math.max(0,...P_.map(p=>p.v.length?p.v[p.v.length-1][0]:0)),first=Math.min(...P_.filter(p=>p.v.length).map(p=>p.v[0][0])),span=VH.pw||10000;
+  let a=a0-(e.clientX-x0)/w*span;if(isFinite(first))a=Math.max(first+span*.2,a);VH.pa=a>=last?null:a;
+  if(!raf)raf=requestAnimationFrame(()=>{raf=0;vhPlotPaint()})},true);   // une image par rafraîchissement d'écran : mouvement fluide
+ const end=()=>{x0=null};document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true)})();
 function vhPlotBody(){const P_=VH.smp.plot||[],fm=v=>Math.abs(v)>=100?v.toFixed(0):+v.toFixed(2);
  if(!P_.length||!P_.some(p=>p.v.some(x=>x[1]!=null)))return `<div class="vmsg">${VH.smp.on.plot?'Acquisition…':MODE==='console'?'Touche « Commencer »':'Plot : mode Console (branché au variateur)'}</div>`;
  const W=300,H=130,last=Math.max(...P_.map(p=>p.v.length?p.v[p.v.length-1][0]:0)),span=VH.pw||10000,tm=VH.pa&&VH.pa<last?VH.pa:(VH.pa=null,last),t0=tm-span;
@@ -1644,7 +1657,7 @@ async function pdoEnsure(){if(MODE!=='console'||!P.dev||!window.pcan||!window.pc
   for(const f of fr){const g=PDOS.M&&PDOS.M.get(f[1]);if(!g)continue;if(PDOS.t0==null)PDOS.t0=now-f[0];const t=PDOS.t0+f[0];
    for(const x of g){const b=f[2].slice(x.o,x.o+x.n);if(b.length<x.n)continue;PDOS.V[x.k]={b,t:now};
     if(pl)for(const q of S.pdo.byObj.get(x.k)||[]){const raw=lvRaw(b,{meta:q.m});if(raw==null)continue;q.p.v.push([t,vhNum(trcFmt(q.m,raw))]);if(q.p.v.length>3000)q.p.v.shift()}}}
-  if(pl&&now-last>100&&LP==='Plot & Log/Plot'&&!document.getElementById('vpk')){last=now;const b=document.querySelector('#lcd .vplot');if(b)b.innerHTML=vhPlotBody()}},40)}   // affichage ≤ 10 images/s
+  if(pl&&now-last>100&&LP==='Plot & Log/Plot'&&!VH.pa&&!document.getElementById('vpk')){last=now;const b=document.querySelector('#lcd .vplot');if(b)b.innerHTML=vhPlotBody()}},40)}   // affichage ≤ 10 images/s
 function pdoOff(){if(PDOS.T){clearInterval(PDOS.T);PDOS.T=null}if(PDOS.node!=null&&PDOS.M&&PDOS.M.size&&window.blePdoFilter)window.blePdoFilter(PDOS.node,false);PDOS.node=null;PDOS.M=null;PDOS.V={};PDOS.t0=null}
 const pdoGet=m=>{const v=m&&PDOS.V[m[0]+'.'+m[1]];return v&&Date.now()-v.t<600?v.b:null};   // valeur diffusée récente (< 0,6 s) ou null
 async function vhPdoStart(){const S=VH.smp,d=nxDev();vhPdoStop();if(!d||!d.cdfMap||MODE!=='console')return;await pdoEnsure();if(!S.on.plot||!PDOS.M)return;
@@ -1668,7 +1681,7 @@ async function vhSmpOnce(){const S=VH.smp,d=nxDev();if(!d||!d.cdfMap||MODE!=='co
  if(S.on.plot)for(const p of S.plot){if(pk.has(p.k))continue;const v=val[p.k];p.v.push([t,v?v.num:null]);if(p.v.length>3000)p.v.shift()}
  if(S.on.log){S.log.rows.push([t,...S.log.cols.map(k=>val[k]?val[k].disp:'')]);if(S.log.rows.length>5000)S.log.rows.shift()}
  if(document.getElementById('vpk'))return keys.length?true:'pdo';
- if(LP==='Plot & Log/Plot'){const b=document.querySelector('#lcd .vplot');if(b)b.innerHTML=vhPlotBody()}else if(LP==='Plot & Log/Log')navDraw();return keys.length?true:'pdo'}
+ if(LP==='Plot & Log/Plot'){if(!VH.pa){const b=document.querySelector('#lcd .vplot');if(b)b.innerHTML=vhPlotBody()}}else if(LP==='Plot & Log/Log')navDraw();return keys.length?true:'pdo'}
 // --- actions ---
 function vhChoose(title,list,cb){const ov=document.createElement('div');ov.id='vpk';const box=document.createElement('div');box.className='box';ov.appendChild(box);
  const close=()=>{ov.remove();document.removeEventListener('keydown',onEsc)},onEsc=e=>{if(e.key==='Escape'){e.preventDefault();close()}};
@@ -1925,7 +1938,7 @@ function vhHome0(){if(MODE==='console'){RO=!RO;try{localStorage.setItem('gcRO',R
  const n=P.dev?parseInt(P.dev):null;if(n!=null&&CAN.dev[n]&&CAN.dev[n].params&&CAN.dev[n].params.length&&!CAN.dev[n].blocked){setMode('console');navDraw();return toast('Connecté à '+(P.devs[P.dev]&&P.devs[P.dev].name||P.dev))}
  if(vdLive()){LP='Dispositifs';navDraw();navAnim('slide');return}
  toast('Connexion : logiciel Windows branché au bus (PCAN-USB)')}
-const vhK1=()=>navScr().view==='home'?vhHome0():navBack();
+const vhK1=()=>{if(LP==='Plot & Log/Plot'&&VH.smp.on.plot){const P_=VH.smp.plot||[];VH.pa=VH.pa?null:(Math.max(0,...P_.map(p=>p.v.length?p.v[p.v.length-1][0]:0))||null);vhBeep();return navDraw()}return navScr().view==='home'?vhHome0():navBack()};
 // « Arr » : libellé de la console pour Arrêt (écran rétro) ; la valeur réelle reste dans data-v
 const vDisp=t=>t==='Arrêt'&&document.body.classList.contains('retro')?'Arr':t;
 const parse=(txt,title='')=>{const vIc=/monitor/i.test(title)?'livre':'crayon',faultScr=/fault|d[ée]faut|erreur/i.test(title);const L=txt.split('\n').filter(l=>l.trim()!=='');let sel=0;const it=L.map((l,i)=>{l=l.trim();if(l.startsWith('*')){sel=i;l=l.slice(1).trim()}
@@ -3561,7 +3574,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
   const t0=VTOP[k]??Math.max(0,Math.min((NAV[LP]||0)-V+1,mx)),t=Math.max(0,Math.min(t0+d,mx));if(t===t0)return false;
   VTOP[k]=t;NAV[LP]=Math.max(t,Math.min(t+V-1,NAV[LP]||0));navDraw();return true};
  {const F=document.querySelector('#stage .dlframe');let y0=null,done=0,moved=false,h=20,pid=null;F.style.touchAction='none';
-  F.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||!isNav()||e.target.closest('.mbt,.mst'))return;y0=e.clientY;done=0;moved=false;pid=e.pointerId;try{F.setPointerCapture(pid)}catch(x){}
+  F.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||!isNav()||e.target.closest('.mbt,.mst,.vplot'))return;y0=e.clientY;done=0;moved=false;pid=e.pointerId;try{F.setPointerCapture(pid)}catch(x){}
    const r=document.querySelector('#lcd .row');h=Math.max(12,r?r.getBoundingClientRect().height:20)},true);   // phase de capture : l'écran arrête la propagation du pointerdown en navigation
   F.addEventListener('pointermove',e=>{if(y0==null||e.pointerId!==pid)return;const want=Math.round((y0-e.clientY)/h);   // doigt vers le haut = contenu vers le haut = lignes suivantes
    if(Math.abs(y0-e.clientY)>8)moved=true;while(done<want&&scrollBy(1))done++;while(done>want&&scrollBy(-1))done--;if(done!==want)y0=e.clientY+done*h});   // butée (début / fin de liste) : le repère suit le doigt, un retour en arrière défile tout de suite
@@ -3608,7 +3621,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  addEventListener('resize',fit);setTimeout(fit,0);new MutationObserver(()=>setTimeout(fit,0)).observe(B,{attributes:true,attributeFilter:['class']});
  // hors ligne : service worker
  { // mise à jour garantie, indépendante du service worker : version en ligne relue à l'ouverture et à chaque retour sur l'app
-  const cur='fb9b26332f';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
+  const cur='c6777a0a30';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
   chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});setInterval(()=>{if(!document.hidden)chk()},60000)}
  if('serviceWorker' in navigator){   // nouvelle version : vérifiée à chaque ouverture / retour sur l'app, page rechargée une fois dès qu'elle est installée
   const had=!!navigator.serviceWorker.controller;let rl=false;
