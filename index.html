@@ -3559,7 +3559,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  addEventListener('resize',fit);setTimeout(fit,0);new MutationObserver(()=>setTimeout(fit,0)).observe(B,{attributes:true,attributeFilter:['class']});
  // hors ligne : service worker
  { // mise à jour garantie, indépendante du service worker : version en ligne relue à l'ouverture et à chaque retour sur l'app
-  const cur='46fda6fd95';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
+  const cur='828d9fdba7';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
   chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});setInterval(()=>{if(!document.hidden)chk()},60000)}
  if('serviceWorker' in navigator){   // nouvelle version : vérifiée à chaque ouverture / retour sur l'app, page rechargée une fois dès qu'elle est installée
   const had=!!navigator.serviceWorker.controller;let rl=false;
@@ -3723,9 +3723,16 @@ async function navConsoleWrite(path,name,t){const hx=P.dev;if(roBlock())return;
  navSetVal(path,name,r.disp);toast('✓ Écrit : '+name+' = '+r.disp);if(MODE==='console')navLiveStart();navRefreshLive()}  // relit l'écran (effets d'une action, ex. Clear History)
 // Touches + / − (comme la vraie console) : modifie directement la valeur de la ligne sélectionnée d'un pas (10^-déc), bornée au min/max ;
 // liste de choix : choix précédent / suivant. En direct, chaque appui est écrit sur le variateur (même chemin que la saisie).
+// En direct, les appuis répétés sur + / − ne attendent plus le variateur à chaque pas : la valeur affichée change tout de suite (et localement),
+// l'écriture part 450 ms après le dernier appui avec la valeur finale, puis relecture. Changement de ligne / d'écran = envoi immédiat.
+// Refus du variateur → la lecture en direct remet la vraie valeur.
+const BUMP={k:null,t:null,tm:0};
+function bumpFlush(){clearTimeout(BUMP.tm);const b=BUMP.k;BUMP.k=null;if(b)navConsoleWrite(b.path,b.name,b.t)}
+function bumpLater(path,name,t){if(BUMP.k&&(BUMP.k.path!==path||BUMP.k.name!==name))bumpFlush();
+ if(!BUMP.k)navLiveStop();BUMP.k={path,name,t};navSetVal(path,name,t);clearTimeout(BUMP.tm);BUMP.tm=setTimeout(bumpFlush,450)}
 function navBump(dir){if(!isNav())return;const sc=navScr();if(sc.view==='home')return;const row=document.querySelector('#lcd .row[data-i="'+(NAV[LP]||0)+'"]');const el=row&&row.querySelector('.v');if(!el)return;
  const old=(el.dataset.v||el.textContent).trim(),name=(row.querySelector('.n')||{}).textContent.trim(),path=LP,hx=P.dev;
- let commitVal=MODE==='console'?(t=>navConsoleWrite(path,name,t)):(t=>navSetVal(path,name,t));
+ let commitVal=MODE==='console'?(t=>{if(roBlock())return;bumpLater(path,name,t)}):(t=>navSetVal(path,name,t));
  const dev=hx&&P.devs&&P.devs[hx];let meta=dev&&dev.pick&&dev.pick[path+'\n'+name];const vm=vhPick(path,name);if(vm){if(!vm.k)return;meta=vm;commitVal=t=>vhPut(name,t)}
  if(!meta&&!/-?\d/.test(old)&&!/^(marche|arrêt|arret)$/i.test(old))return;if(row.querySelector('.pe-l'))return toast('Lecture seule');
  const list=meta&&meta.k==='enum'?(meta.choices||[]):/^(marche|arrêt|arret)$/i.test(old)?['Arrêt','Marche']:null;
