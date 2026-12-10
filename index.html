@@ -1845,9 +1845,12 @@ function vhDevProg(t,p){const L=VD.load;if(!L)return;L.label=t;L.p=Math.max(L.p|
  const i=b.querySelector('.vbar i'),l=b.querySelector('.vl3');if(i)i.style.width=(100*L.p).toFixed(1)+'%';if(l)l.textContent=t}
 function vdLoadHTML(s){const L=VD.load||{};return vhHead(s)+`<div class="vload"><div class="vl1">${esc(L.name||'')}</div><div class="vl2">${L.verify?'Vérification…':'chargement'}</div><div class="vbar"><i style="width:${(100*(L.p||0)).toFixed(1)}%"></i></div><div class="vl3">${esc(L.label||'')}</div>`+
  (L.verify?'':`<div class="vl4">Cela peut prendre plusieurs minutes.<br>S'il vous plaît nétendre pas le programmateur ou déconnecter le du système pendant le processus!</div>`)+`</div>`+vhSkHTML(s.sk)}   // texte du firmware, tel quel
-// touche gauche de l'accueil : « Mode hors connexion » (en direct) ⇄ « Passer en ligne » (texte firmware « Allez connectés » = traduction fautive de « Go Online »)
-const vhHomeSk=sk=>vhNavOn()?[MODE==='console'?'Mode hors connexion':'Passer en ligne',sk[1]||'',sk[2]||'']:sk;
-function vhHome0(){if(MODE==='console'){setMode('nav');navDraw();return toast('Mode hors connexion')}
+// touche gauche de l'accueil : en direct « Verrouiller » ⇄ « Déverrouiller » (lecture seule : valeurs lues en direct, aucune écriture) ;
+// sinon « Connexion ». (Le « Mode hors connexion » du firmware est supprimé : sans intérêt ici ; « Allez connectés » = traduction fautive de « Go Online ».)
+let RO=(()=>{try{return localStorage.getItem('gcRO')==='1'}catch(e){return false}})();
+const roBlock=()=>{if(RO)toast('🔒 Lecture seule : écriture bloquée');return RO};
+const vhHomeSk=sk=>vhNavOn()?[MODE==='console'?(RO?'Déverrouiller':'Verrouiller'):'Connexion',sk[1]||'',sk[2]||'']:sk;
+function vhHome0(){if(MODE==='console'){RO=!RO;try{localStorage.setItem('gcRO',RO?'1':'0')}catch(e){}navDraw();return toast(RO?'🔒 Lecture seule : valeurs en direct, écriture bloquée':'Écriture autorisée')}
  const n=P.dev?parseInt(P.dev):null;if(n!=null&&CAN.dev[n]&&CAN.dev[n].params&&CAN.dev[n].params.length&&!CAN.dev[n].blocked){setMode('console');navDraw();return toast('Connecté à '+(P.devs[P.dev]&&P.devs[P.dev].name||P.dev))}
  if(vdLive()){LP='Dispositifs';navDraw();navAnim('slide');return}
  toast('Connexion : logiciel Windows branché au bus (PCAN-USB)')}
@@ -3329,7 +3332,7 @@ function paintHist(){
  list.innerHTML=rows;list.classList.remove('two');
  if(!first)list.querySelectorAll('.row .n').forEach(mFlash)}
 // Clear History = basculer 0x20F0:1 sur Marche (1) ; le variateur efface puis repasse à Arrêt tout seul
-async function clearFaultHist(){
+async function clearFaultHist(){if(roBlock())return;
  const d=P.devs&&P.devs[P.dev],nd=d&&d.faultNode;
  if(!window.pcan||!window.pcan.download||nd==null)return toast('Effacement : seulement branché au variateur');
  try{const r=await window.pcan.download(nd,FAULT_CLR,1,[1,0]);
@@ -3393,7 +3396,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
   if(bs==='off'&&!live)return `<span class="dv">${B}<b>Boîtier non connecté</b></span><span class="st-m">toucher pour connecter</span>`;
   if(bs==='wait'&&!live)return `<span class="dv">${B}<b>Connexion au boîtier…</b></span>`;
   if(!d||!d.name)return `<span class="dv">${B}<b>Aucun variateur</b></span>`;
-  const nm=esc(d.name)+(P.dev?' · '+esc(String(P.dev).replace(/^0x/i,'')):'');
+  const nm=(live&&RO?'🔒 ':'')+esc(d.name)+(P.dev?' · '+esc(String(P.dev).replace(/^0x/i,'')):'');   // 🔒 = lecture seule
   const L=`<span class="dv">${B}<i class="${cs}"></i><b>${nm}</b></span>`;
   if(!live)return L+'<span class="st-m">Hors ligne</span>';
   if(cs==='lost')return L+'<span class="st-o">Pas de réponse du variateur</span>';
@@ -3619,7 +3622,7 @@ function navSetVal(path,name,t){if(NX.rec)nxRecVal(path,name,t);const upd=o=>{if
  upd(P.menus);if(P.dev&&P.devs&&P.devs[P.dev])upd(P.devs[P.dev].menus);save();navDraw()}
 // Écriture d'une valeur affichée sur le variateur (session console → nœud de session, persistante), relue pour vérifier.
 // Commune à la saisie en direct et au réglage par objectif. Rend {ok, err, prev (octets avant), bytes, disp (valeur relue)}.
-async function devWrite(hx,path,name,t){const d=P.devs&&P.devs[hx];
+async function devWrite(hx,path,name,t){const d=P.devs&&P.devs[hx];if(RO)return{ok:false,err:'lecture seule (accueil › Déverrouiller)'};
  if(!window.pcan||!window.pcan.progWrite)return{ok:false,err:'variateur non branché'};
  const m=d&&d.cdfMap&&d.cdfMap[path+'\n'+name];if(!m)return{ok:false,err:'paramètre sans index CANopen connu'};
  const node=parseInt(hx),p={lo:m[2],hi:m[3],lo2:m[4],hi2:m[5],dec:m[6],unit:m[7],ty:m[8],ch:m[9]};
@@ -3643,14 +3646,14 @@ async function devWrite(hx,path,name,t){const d=P.devs&&P.devs[hx];
  const disp=r.read&&r.read.length?trcFmt(m,wrFixSign(canU(r.read),r.read.length,p)):String(t);
  return{ok:true,prev:cur.data,bytes,disp}}
 // Remise d'octets bruts (restauration d'une sauvegarde) ; rend la valeur relue affichable.
-async function devWriteRaw(hx,path,name,bytes){const d=P.devs[hx],m=d&&d.cdfMap&&d.cdfMap[path+'\n'+name];if(!m)return{ok:false,err:'paramètre inconnu'};
+async function devWriteRaw(hx,path,name,bytes){if(RO)return{ok:false,err:'lecture seule (accueil › Déverrouiller)'};const d=P.devs[hx],m=d&&d.cdfMap&&d.cdfMap[path+'\n'+name];if(!m)return{ok:false,err:'paramètre inconnu'};
  const p={lo:m[2],hi:m[3],lo2:m[4],hi2:m[5],dec:m[6],unit:m[7],ty:m[8],ch:m[9]};
  const r=await window.pcan.progWrite(parseInt(hx),m[0],m[1],bytes);if(!r.ok)return{ok:false,err:r.err||abortTxt(r.abort)};
  return{ok:true,disp:r.read&&r.read.length?trcFmt(m,wrFixSign(canU(r.read),r.read.length,p)):null}}
 function devSetVal(hx,path,name,t){if(hx===P.dev)return navSetVal(path,name,t);const o=P.devs[hx]&&P.devs[hx].menus;if(!o||!o[path])return;
  o[path].items=o[path].items.split('\n').map(l=>{const mm=l.match(/^(\*?\s*)(.+?) = (.+)$/);return mm&&mm[2].trim()===name?mm[1]+name+' = '+t:l}).join('\n');save()}
 // Mode Console : la valeur validée part tout de suite (comme la vraie console, choix utilisateur 09/12), puis la valeur relue s'affiche.
-async function navConsoleWrite(path,name,t){const hx=P.dev;
+async function navConsoleWrite(path,name,t){const hx=P.dev;if(roBlock())return;
  if(!window.pcan||!window.pcan.download){navSetVal(path,name,t);return toast('Écriture directe : seulement avec le variateur branché')}
  if(!(P.devs[hx]&&P.devs[hx].cdfMap&&P.devs[hx].cdfMap[path+'\n'+name])){navSetVal(path,name,t);return toast('Paramètre sans index CANopen connu : non envoyé')}
  navLiveStop();setTimeout(()=>{if(MODE==='console'&&!navLiveTimer)navLiveStart()},4000);toast('Envoi au variateur…');
