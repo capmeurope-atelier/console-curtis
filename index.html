@@ -1613,12 +1613,17 @@ function vhPlotPaint(){const b=document.querySelector('#lcd .vplot');if(b)b.inne
   if(!raf)raf=requestAnimationFrame(()=>{raf=0;vhPlotPaint()})},true);   // une image par rafraîchissement d'écran : mouvement fluide
  const end=()=>{x0=null};document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true)})();
 // plage d'affichage d'une variable : min/max du réglage s'il existe, sinon bornes de l'objet (lo2..hi2 à l'échelle, comme trcFmt)
+// course complète d'une variable : min/max du réglage ; sinon 0–100 pour un pourcentage ; sinon bornes de l'objet si elles sont raisonnables
+function vhFullRange(d,k){const r=vhRange(d,k);if(r)return r;const m=d&&d.cdfMap&&d.cdfMap[k];if(!m)return null;if(m[7]===0x0d)return{min:0,max:100};
+ let a=+m[4],b=+m[5];if(m[8]!==7){const f=Math.pow(10,m[6]||0);a/=f;b/=f}if(!isFinite(a)||!isFinite(b)||a===b||Math.max(Math.abs(a),Math.abs(b))>=1e5)return null;return{min:Math.min(a,b),max:Math.max(a,b)}}
 function vhRange(d,k){const pk=d&&d.pick&&d.pick[k];if(pk&&pk.min!=null&&pk.max!=null&&pk.max>pk.min)return{min:pk.min,max:pk.max};return null}   // min/max du réglage seulement (les bornes brutes des objets sont souvent ±2^31)
 function vhPlotBody(){const P_=VH.smp.plot||[],fm=v=>Math.abs(v)>=100?v.toFixed(0):+v.toFixed(2),fmS=(v,st)=>{const d=Math.max(0,-Math.floor(Math.log10(st||1)+1e-9));return (+v.toFixed(d)).toLocaleString('fr-FR',{maximumFractionDigits:d})};
  if(!P_.length||!P_.some(p=>p.v.some(x=>x[1]!=null)))return `<div class="vmsg">${VH.smp.on.plot?'Acquisition…':MODE==='console'?'Touche « Commencer »':'Plot : mode Console (branché au variateur)'}</div>`;
  const W=300,H=130,last=Math.max(...P_.map(p=>p.v.length?p.v[p.v.length-1][0]:0)),span=VH.pw||10000,tm=VH.pa&&VH.pa<last?VH.pa:(VH.pa=null,last),t0=tm-span;
  // chaque courbe a sa propre échelle verticale (sinon une valeur de 12 000 écrase une valeur de 500 en ligne plate)
  const seg=P_.map(p=>p.v.filter(x=>x[0]>=t0&&x[0]<=tm)),vis=seg.map(v=>v.filter(x=>x[1]!=null)),dv=nxDev(),R=vis.map((v,j)=>{const a=v.map(x=>x[1]);let lo=a.length?Math.min(...a):0,hi=a.length?Math.max(...a):1;
+  // échelle = course complète de la variable quand on la connaît (ex. accélérateur 0–100 %) : on voit la variation sur toute la course
+  const fr=vhFullRange(dv,P_[j].k);if(fr&&lo>=fr.min-(fr.max-fr.min)*.02&&hi<=fr.max+(fr.max-fr.min)*.02){const st=Math.pow(10,Math.floor(Math.log10((fr.max-fr.min)/4)));return{lo:fr.min,hi:fr.max,st}}
   // échelle minimale : 10 % de la plage du paramètre (min/max du variateur), sinon 5 % de la valeur — sinon, pédale relâchée, la moindre
   // micro-variation de tension remplit tout le graphe et ressemble à des parasites
   const pk=vhRange(dv,P_[j].k),mid=(lo+hi)/2,mm=dv&&dv.cdfMap&&dv.cdfMap[P_[j].k],q=Math.pow(10,-((mm&&mm[6])||0)),full=pk&&pk.max-pk.min<=200*Math.max(Math.abs(mid),q*10)?pk.max-pk.min:0,need=Math.max(full*.1,Math.abs(mid)*.05,q*20);   // plage du paramètre seulement si elle est raisonnable (pas ±2^31) ; sinon 20 pas d'affichage
@@ -3727,7 +3732,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  addEventListener('resize',fit);setTimeout(fit,0);new MutationObserver(()=>setTimeout(fit,0)).observe(B,{attributes:true,attributeFilter:['class']});
  // hors ligne : service worker
  { // mise à jour garantie, indépendante du service worker : version en ligne relue à l'ouverture et à chaque retour sur l'app
-  const cur='6f51231109';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
+  const cur='e2e2688bc6';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
   chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});setInterval(()=>{if(!document.hidden)chk()},60000)}
  if('serviceWorker' in navigator){   // nouvelle version : vérifiée à chaque ouverture / retour sur l'app, page rechargée une fois dès qu'elle est installée
   const had=!!navigator.serviceWorker.controller;let rl=false;
