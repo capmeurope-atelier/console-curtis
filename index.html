@@ -3396,6 +3396,7 @@ $('compatGo').onclick=compatRun;
 setTimeout(()=>{// ===== Console Curtis — version téléphone =====
 (()=>{const B=document.body;B.classList.add('mobile');
  // la console d'abord : mode navigation, écran rétro par défaut (premier lancement)
+ try{const s0=JSON.parse(localStorage.getItem('scrStyle')||'{}');if(s0.retro){s0.retro=false;localStorage.setItem('scrStyle',JSON.stringify(s0))}document.body.classList.remove('retro')}catch(e){}   // écran rétro retiré de l'app (10/12) : toujours désactivé
  try{if(localStorage.getItem('gcMobileInit')!=='2'){const s=JSON.parse(localStorage.getItem('scrStyle')||'{}');s.retro=false;s.on=false;localStorage.setItem('scrStyle',JSON.stringify(s));localStorage.setItem('gcMobileInit','2');location.reload();return}}catch(e){}
  if(MODE!=='nav'&&MODE!=='console')setMode('nav');LP='Accueil';navDraw();
  const st=document.getElementById('stage');
@@ -3533,8 +3534,8 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
  // menu
  const M=document.createElement('div');M.className='mmenu';
- M.innerHTML='<div class="mp">'+(navigator.bluetooth?'<button data-a="ble">Boîtier Bluetooth <small id="mBle"></small></button><button data-a="mdl">Modèles <small>importer / gérer</small></button><button data-a="blelog">Journal Bluetooth <small>diagnostic</small></button><div class="sep"></div>':'')+'<button data-a="open">Ouvrir une interface <small>.json</small></button><button data-a="ex">Exemple</button><div class="sep"></div><button data-a="retro">Écran rétro <small id="mRetro"></small></button><button data-a="home">Retour à l\'accueil</button><div class="sep"></div><button data-a="about">À propos</button></div>';
- document.body.appendChild(M);const mr=()=>{M.querySelector('#mRetro').textContent=B.classList.contains('retro')?'activé':'désactivé';const mb=M.querySelector('#mBle');if(mb)mb.textContent=BLE.attached?'connecté':'non connecté'};
+ M.innerHTML='<div class="mp">'+(navigator.bluetooth?'<button data-a="ble">Boîtier Bluetooth <small id="mBle"></small></button><button data-a="mdl">Modèles <small>importer / gérer</small></button><button data-a="blelog">Journal Bluetooth <small>diagnostic</small></button><div class="sep"></div>':'')+'<button data-a="open">Ouvrir une interface <small>.json</small></button><button data-a="ex">Exemple</button><div class="sep"></div><button data-a="home">Retour à l\'accueil</button><div class="sep"></div><button data-a="about">À propos</button></div>';
+ document.body.appendChild(M);const mr=()=>{const mb=M.querySelector('#mBle');if(mb)mb.textContent=BLE.attached?'connecté':'non connecté'};
  mn.onclick=()=>{mr();const r=mn.getBoundingClientRect(),p=M.querySelector('.mp');if(p){p.style.top=(r.bottom+10)+'px';p.style.left='50%';p.style.right='auto';p.style.transform='translateX(-50%)'}M.classList.add('open')};   // le menu s'ouvre sous le bouton
  // témoin Bluetooth : gris = pas de boîtier, clignote = connexion en cours, bleu fixe = connecté ; appui = connecter / état
  {if(bt){bt.onclick=()=>{if(BLE.attached)toast('Boîtier « '+(BLE.dev&&BLE.dev.name||'')+' » connecté');else M.querySelector('[data-a=ble]').click()};
@@ -3558,7 +3559,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  addEventListener('resize',fit);setTimeout(fit,0);new MutationObserver(()=>setTimeout(fit,0)).observe(B,{attributes:true,attributeFilter:['class']});
  // hors ligne : service worker
  { // mise à jour garantie, indépendante du service worker : version en ligne relue à l'ouverture et à chaque retour sur l'app
-  const cur='0d9b6f520c';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
+  const cur='46fda6fd95';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
   chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});setInterval(()=>{if(!document.hidden)chk()},60000)}
  if('serviceWorker' in navigator){   // nouvelle version : vérifiée à chaque ouverture / retour sur l'app, page rechargée une fois dès qu'elle est installée
   const had=!!navigator.serviceWorker.controller;let rl=false;
