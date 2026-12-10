@@ -2649,7 +2649,10 @@ function modelAddFromCurrent(name){const n=Object.keys(P.devs||{}).length;if(!n)
  if(!modelsSave(a))return toast('Espace insuffisant pour enregistrer ce modèle');toast('Modèle enregistré : '+name);mdlRender()}
 function modelOpen(id){const m=modelsLib().find(x=>x.id===id);if(!m)return;snap();
  P={name:'Procédure — '+m.name,intro:'',steps:[homeDef()],menus:{},devs:MCLONE(m.devs),dev:null,model:id};
- rebuildDispositifs();cur=0;all();$('mdlDlg').close();toast('Modèle ouvert : '+m.name)}
+ rebuildDispositifs();cur=0;all();$('mdlDlg').close();
+ // navigation hors ligne dans le modèle, comme sur la console : on ouvre directement les menus du variateur (choix s'il y en a plusieurs)
+ const hs=Object.keys(P.devs||{}).filter(h=>P.devs[h]&&P.devs[h].menus),go=hx=>{devUse(hx);setMode('nav');LP='Programmeur';NAV[LP]=0;save();navDraw();toast('Modèle « '+m.name+' » : '+(P.devs[hx].name||hx)+' (hors ligne)')};
+ if(hs.length===1)go(hs[0]);else if(hs.length>1)vhChoose('Modèle « '+m.name+' »',hs.map(h=>({l:(devRole(P.devs[h].role,P.devs[h].name)?devRole(P.devs[h].role,P.devs[h].name)+' — ':'')+(P.devs[h].name||'Dispositif')+' ('+h+')',h})),x=>go(x.h));else toast('Modèle ouvert : '+m.name)}
 function modelUpdate(id){const a=modelsLib(),m=a.find(x=>x.id===id);if(!m)return;
  if(!confirm('Mettre à jour le modèle « '+m.name+' » avec l\'état actuel ?\n\nLes valeurs de référence enregistrées dans le modèle seront remplacées par celles affichées maintenant. Action irréversible.'))return;
  devSync();m.devs=MCLONE(P.devs);m.ts=Date.now();if(!modelsSave(a))return toast('Espace insuffisant');toast('Modèle « '+m.name+' » mis à jour')}
@@ -3755,7 +3758,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  addEventListener('resize',fit);setTimeout(fit,0);new MutationObserver(()=>setTimeout(fit,0)).observe(B,{attributes:true,attributeFilter:['class']});
  // hors ligne : service worker
  { // mise à jour garantie, indépendante du service worker : version en ligne relue à l'ouverture et à chaque retour sur l'app
-  const cur='6b9cf0c044';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
+  const cur='12d79f2fdb';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
   chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});setInterval(()=>{if(!document.hidden)chk()},60000)}
  if('serviceWorker' in navigator){   // nouvelle version : vérifiée à chaque ouverture / retour sur l'app, page rechargée une fois dès qu'elle est installée
   const had=!!navigator.serviceWorker.controller;let rl=false;
