@@ -382,7 +382,7 @@ body.mobile #stage::before{top:0!important;inset:0 0 -80px 0!important}
 #lcd .mst .dv{max-width:34%}
 /* touche Retour (fixe, à gauche) : flèche + libellé */
 body.mobile .msk .mk.bk{display:flex;align-items:center;justify-content:center;gap:8px}
-body.mobile .msk .mk.bk svg{width:19px;height:15px;flex:none}
+body.mobile .msk .mk.bk svg{width:19px;height:15px;flex:none;transform:translateY(-2px)}   /* centre du dessin calé sur le centre des capitales (mesuré : la flèche tombait 2 px trop bas) */
 body.mobile .msk .mk[data-k=Back]{grid-area:f1}body.mobile .msk .mk[data-k=Ctx]{grid-area:f2}
 /* touches adaptatives : OK sans action et bascule sans rien à régler → éteintes (restent appuyables) */
 body.mobile .mk.ok.dim,body.mobile .mk.bk.dim,body.mobile .mrock.dim .mk{opacity:.38}
@@ -3675,7 +3675,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  addEventListener('resize',fit);setTimeout(fit,0);new MutationObserver(()=>setTimeout(fit,0)).observe(B,{attributes:true,attributeFilter:['class']});
  // hors ligne : service worker
  { // mise à jour garantie, indépendante du service worker : version en ligne relue à l'ouverture et à chaque retour sur l'app
-  const cur='f577857784';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
+  const cur='815dc3e193';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
   chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});setInterval(()=>{if(!document.hidden)chk()},60000)}
  if('serviceWorker' in navigator){   // nouvelle version : vérifiée à chaque ouverture / retour sur l'app, page rechargée une fois dès qu'elle est installée
   const had=!!navigator.serviceWorker.controller;let rl=false;
