@@ -387,6 +387,10 @@ body.mobile .msk .mk[data-k=Back]{grid-area:f1}body.mobile .msk .mk[data-k=Ctx]{
 /* touches adaptatives : OK sans action et bascule sans rien à régler → éteintes (restent appuyables) */
 body.mobile .mk.ok.dim,body.mobile .mk.bk.dim,body.mobile .mrock.dim .mk{opacity:.38}
 body.mobile .mrock.dim .rb{filter:brightness(.85)}
+
+/* ligne d'état : soleil rouge des défauts (même icône que la liste), centré sur les capitales du texte */
+.mst .st-ic{display:inline-flex;align-items:center;height:1em;width:1.15em;margin-right:.3em;vertical-align:var(--icv,-.12em)}
+.mst .st-ic>*{width:100%;height:100%;margin:0}.mst .st-ic svg{width:100%;height:100%;display:block}
 </style><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImMiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNkY2RmZTMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNhN2FiYjAiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0icyIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2YwZjJmYyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2MzYzhlYyIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgo8cGF0aCBkPSJNNzIgMTBIMTg0UTIyOCAxMCAyMjggNTRWMTUwUTIyOCAxNzIgMjEyIDE5MFYyMjZRMjEyIDI0OCAxOTAgMjQ4SDY2UTQ0IDI0OCA0NCAyMjZWMTkwUTI4IDE3MiAyOCAxNTBWNTRRMjggMTAgNzIgMTBaIiBmaWxsPSJ1cmwoI2MpIiBzdHJva2U9IiMyZjUyYzQiIHN0cm9rZS13aWR0aD0iMTAiLz4KPHJlY3QgeD0iNTIiIHk9IjM0IiB3aWR0aD0iMTUyIiBoZWlnaHQ9IjExOCIgcng9IjgiIGZpbGw9IiMxNjE3MWEiLz48cmVjdCB4PSI2MCIgeT0iNDIiIHdpZHRoPSIxMzYiIGhlaWdodD0iMTAyIiByeD0iMyIgZmlsbD0idXJsKCNzKSIvPgo8ZyBmaWxsPSIjMjIzM2M4Ij48cmVjdCB4PSI3MiIgeT0iNTYiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgcng9IjIiLz48cmVjdCB4PSI3MiIgeT0iODYiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgcng9IjIiLz48cmVjdCB4PSI3MiIgeT0iMTE2IiB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHJ4PSIyIi8+PC9nPgo8ZyBmaWxsPSIjMmEyZjQ4Ij48cmVjdCB4PSI5OCIgeT0iNTYiIHdpZHRoPSI4NCIgaGVpZ2h0PSIxNiIgcng9IjMiLz48cmVjdCB4PSI5OCIgeT0iODYiIHdpZHRoPSI2NCIgaGVpZ2h0PSIxNiIgcng9IjMiLz48cmVjdCB4PSI5OCIgeT0iMTE2IiB3aWR0aD0iNzYiIGhlaWdodD0iMTYiIHJ4PSIzIi8+PC9nPgo8ZyBmaWxsPSIjMjYyODJjIj48cmVjdCB4PSI1NiIgeT0iMTc2IiB3aWR0aD0iNDAiIGhlaWdodD0iMjYiIHJ4PSI3Ii8+PHJlY3QgeD0iMTA4IiB5PSIxNzYiIHdpZHRoPSI0MCIgaGVpZ2h0PSIyNiIgcng9IjciLz48cmVjdCB4PSIxNjAiIHk9IjE3NiIgd2lkdGg9IjQwIiBoZWlnaHQ9IjI2IiByeD0iNyIvPjwvZz4KPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjM2Y4ZWU2IiBzdHJva2Utd2lkdGg9IjQiPjxyZWN0IHg9IjYyIiB5PSIxODIiIHdpZHRoPSIyOCIgaGVpZ2h0PSIxNCIgcng9IjMiLz48cmVjdCB4PSIxMTQiIHk9IjE4MiIgd2lkdGg9IjI4IiBoZWlnaHQ9IjE0IiByeD0iMyIvPjxyZWN0IHg9IjE2NiIgeT0iMTgyIiB3aWR0aD0iMjgiIGhlaWdodD0iMTQiIHJ4PSIzIi8+PC9nPjwvc3ZnPgo="><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 
 <style>
@@ -1903,8 +1907,8 @@ async function vdConnect1(n){const hx=vdHx(n),cd=CAN.dev[n]||{};
  if(P.dev===hx&&MODE==='console'){LP='Programmeur';NAV[LP]=NAV[LP]||0;navDraw();navAnim('slide');return}   // déjà connecté : OK ouvre ses menus (plus de déconnexion par erreur)
  const d=P.devs&&P.devs[hx];
  if(d&&cd.params&&cd.params.length)return vdOnline(hx,false);   // déjà connecté dans cette séance : valeurs à jour
- if(d){VD.load={name:cd.name||d.name,verify:true,label:'',p:.3};navDraw();const ok=await vdVerify(n,hx);VD.load=null;if(ok)return vdOnline(hx,!d.valsAt)}   // même chariot (série + logiciel vérifiés) déjà lu : pas de relecture complète
- else{VD.load={name:cd.name,verify:true,label:'Recherche d\'un dispositif connu…',p:.3};navDraw();const m=await vdFromModel(n,hx);VD.load=null;if(m!==null||(P.devs&&P.devs[hx])){toast(m?'Interface reprise du modèle « '+m+' » (même logiciel)':'Dispositif connu : interface reprise sans téléchargement');return vdOnline(hx,!P.devs[hx].valsAt)}}
+ if(d){VD.load={name:cd.name||d.name,verify:true,label:'',p:.3};navDraw();let ok=false;try{ok=await vdVerify(n,hx)}finally{VD.load=null}if(ok)return vdOnline(hx,!d.valsAt)}   // même chariot (série + logiciel vérifiés) déjà lu : pas de relecture complète
+ else{VD.load={name:cd.name,verify:true,label:'Recherche d\'un dispositif connu…',p:.3};navDraw();let m=null;try{m=await vdFromModel(n,hx)}finally{VD.load=null}if(m!==null||(P.devs&&P.devs[hx])){toast(m?'Interface reprise du modèle « '+m+' » (même logiciel)':'Dispositif connu : interface reprise sans téléchargement');return vdOnline(hx,!P.devs[hx].valsAt)}}
  await vdLoad(n)}
 // Modèle enregistré au même logiciel : le répertoire 2005:5 (CRC de chaque fichier d'architecture) identique garantit une architecture
 // identique à l'octet près, même sur un autre chariot → pas de téléchargement ; les valeurs sont relues en direct.
@@ -1985,13 +1989,21 @@ async function vdLoad(n){const cd=CAN.dev[n];if(!cd)return;for(const k of CAN.no
 // puis on revient en direct sur le même écran. Autre chariot / logiciel changé → parcours normal (chargement).
 const RS={hx:null,lp:null,nav:null};
 function resumeArm(){pdoOff();if(MODE==='console'&&P.dev&&!RS.hx){RS.hx=P.dev;RS.lp=LP;RS.nav=JSON.parse(JSON.stringify(NAV))}}
-async function resumeGo(){const hx=RS.hx,lp=RS.lp,nav=RS.nav,n=parseInt(hx);RS.hx=null;if(!hx)return;
- if(MODE==='console')setMode('nav');toast('Boîtier revenu — attente du variateur…');
- for(let k=0;k<30&&BLE.attached;k++){CAN.busy=false;await vdScan();if((CAN.nodes||[]).includes(n))break;await new Promise(r=>setTimeout(r,2000))}
- if(!(CAN.nodes||[]).includes(n)){toast('Variateur '+hx+' absent : choisis-le dans Dispositifs');LP='Dispositifs';navDraw();return}
- if(CAN.dev[n]){delete CAN.dev[n].params;CAN.dev[n].blocked=false}
- await vdConnect(n);
- if(P.dev===hx&&MODE==='console'&&lp&&navLook(lp)){Object.assign(NAV,nav||{});LP=lp;navDraw();toast('Reconnecté à '+(P.devs[hx]&&P.devs[hx].name||hx))}}
+// Reprise après coupure : chaque étape est notée dans le Journal Bluetooth ; plusieurs essais de connexion, et jamais de blocage
+// silencieux (sinon on restait sur l'écran d'avant, « Hors ligne », sans rien tenter — vu à la 2e coupure, 10/12).
+async function resumeGo(){const hx=RS.hx,lp=RS.lp,nav=RS.nav,n=parseInt(hx);RS.hx=null;if(!hx)return;const gen=RS.gen=(RS.gen||0)+1,alive=()=>RS.gen===gen&&BLE.attached;
+ const lg=m=>bleLog('','reprise : '+m);lg('variateur '+hx+', écran « '+lp+' »');
+ if(MODE==='console')setMode('nav');VD.load=null;VD.connecting=false;toast('Boîtier revenu — attente du variateur…');
+ for(let k=0;k<30&&alive();k++){CAN.busy=false;VD.scanning=false;await vdScan();if((CAN.nodes||[]).includes(n))break;await new Promise(r=>setTimeout(r,2000))}
+ if(!alive()){lg('interrompue (boîtier perdu)');return}
+ if(!(CAN.nodes||[]).includes(n)){lg('variateur absent');toast('Variateur '+hx+' absent : choisis-le dans Dispositifs');LP='Dispositifs';navDraw();return}
+ for(let k=1;k<=3&&alive();k++){if(CAN.dev[n]){delete CAN.dev[n].params;CAN.dev[n].blocked=false}
+  VD.load=null;VD.connecting=false;lg('connexion, essai '+k);
+  try{await vdConnect(n)}catch(e){lg('erreur : '+(e&&e.message||e))}
+  if(P.dev===hx&&MODE==='console')break;await new Promise(r=>setTimeout(r,1500))}
+ if(!alive()){lg('interrompue (boîtier perdu)');return}
+ if(P.dev===hx&&MODE==='console'){if(lp&&navLook(lp)){Object.assign(NAV,nav||{});LP=lp}navDraw();lg('en direct');toast('Reconnecté à '+(P.devs[hx]&&P.devs[hx].name||hx))}
+ else{lg('échec, retour à Dispositifs');toast('Reconnexion impossible : choisis le variateur dans Dispositifs');LP='Dispositifs';navDraw()}}
 async function vdOnline(hx,readVals=true){const n=parseInt(hx);const T0=performance.now(),lg=m=>{if(typeof BLE!=='undefined'&&BLE.dev)bleLog('',m+' — '+Math.round(performance.now()-T0)+' ms')};lg('connexion variateur : début');if(CAN.dev[n]){CAN.dev[n].blocked=false;if(CAN.dev[n].role&&P.devs[hx])P.devs[hx].role=CAN.dev[n].role}devUse(hx);save();if(typeof updateLiveAvail==='function')updateLiveAvail();
  knownPut(hx).catch(()=>{});
  setMode('console');LP='Accueil';NAV['Accueil']=1;navDraw();navAnim('slide');toast('Connecté à '+(P.devs[hx]&&P.devs[hx].name||hx));lg('accueil affiché');
@@ -3612,7 +3624,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
   if(ST.msg&&Date.now()<ST.mt)return L+`<span class="${ST.msg.c}">${esc(ST.msg.t)}</span>`;
   if(VD.bg)return L+`<span class="st-m">Lecture des valeurs… ${Math.round(VD.bg.k*100/VD.bg.n)} %</span>`;
   const A=activeCodes||[],fi=A.length?(ST.fi||0)%A.length:0;   // défauts actuels : un à la fois (tour par tour), défilement si trop long → fltRun
-  const R=A.length?`<span class="st-r flt" data-k="${A.join(',')}|${fi}"><em>⚠ ${esc(faultName(A[fi]))}${A.length>1?` (${fi+1}/${A.length})`:''}</em></span>`:ST.hrs?`<span class="st-m">${esc(ST.hrs)}</span>`:'';
+  const R=A.length?`<span class="st-r flt" data-k="${A.join(',')}|${fi}"><em><span class="st-ic">${IC.defaut.h}</span>${esc(faultName(A[fi]))}${A.length>1?` (${fi+1}/${A.length})`:''}</em></span>`:ST.hrs?`<span class="st-m">${esc(ST.hrs)}</span>`:'';
   return L+R};   // tension batterie retirée (10/12 : source incertaine, inutile)
  // rôle du variateur, plus parlant que le modèle : objet 0x20A2 (« Traction(0X26) », « Pump(0X28) », « Default »…) ; repli sur le modèle
  const devKind=d=>{const n=parseInt(P.dev);return (d.parc?'N° '+d.parc+' · ':'')+(devRole(d.role||(CAN.dev&&CAN.dev[n]&&CAN.dev[n].role),d.name)||String(d.name||'').replace(/\s+\d[\w.-]*$/,''))};   // rôle, sinon modèle court
@@ -3743,7 +3755,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  addEventListener('resize',fit);setTimeout(fit,0);new MutationObserver(()=>setTimeout(fit,0)).observe(B,{attributes:true,attributeFilter:['class']});
  // hors ligne : service worker
  { // mise à jour garantie, indépendante du service worker : version en ligne relue à l'ouverture et à chaque retour sur l'app
-  const cur='c5525384bd';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
+  const cur='b55db9e94d';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
   chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});setInterval(()=>{if(!document.hidden)chk()},60000)}
  if('serviceWorker' in navigator){   // nouvelle version : vérifiée à chaque ouverture / retour sur l'app, page rechargée une fois dès qu'elle est installée
   const had=!!navigator.serviceWorker.controller;let rl=false;
@@ -3807,7 +3819,7 @@ async function bleLink1(dev){BLE.tx={};BLE.rx=null;bleLog('','connexion à « '+
  if(keep&&BLE.tx[keep])T.value=keep;
  for(const ch of reads){try{const v=new Uint8Array((await ch.readValue()).buffer);bleLog('','lu '+bleShort(ch.uuid)+'  '+bleHex(v)+'   '+bleAsc(v))}catch(e){}}
  BLE.first=false;if(g.connected){BLE.fails=0;BLE.wasUp=true;bleLog('','prêt — '+svcs.length+' service(s), écoute en cours');BLE.wq=[];BLE.wgen=(BLE.wgen||0)+1;BLE.wbusy=false;   // file d'écriture neuve (l'ancienne peut être bloquée sur une écriture d'avant la coupure)
- await bleAttach();CAN.busy=false;VD.scanning=false;if(RS.hx)resumeGo();else{CAN.nodes=[];VD.t=0;if(LP==='Dispositifs')navDraw()}}   // boîtier revenu : liste des dispositifs refaite (recherche automatique sur l'écran Dispositifs)
+ await bleAttach();CAN.busy=false;VD.scanning=false;VD.load=null;VD.connecting=false;if(RS.hx)resumeGo();else{CAN.nodes=[];VD.t=0;if(LP==='Dispositifs')navDraw()}}   // boîtier revenu : liste des dispositifs refaite (recherche automatique sur l'écran Dispositifs)
  // commandes du boîtier Systech (relevées dans HC Calibrator) : trames d'ordre 0x12, trames CAN 0x24
  const Q=[['Ouvrir le CAN','hex : 12 27 01 01'],['125 kbit/s','hex : 12 23 06 00 00 00 01 E8 48'],['250 kbit/s','hex : 12 23 06 00 00 00 03 D0 90'],['500 kbit/s','hex : 12 23 06 00 00 00 07 A1 20'],
   ['Identité nœud 0x11 (SDO 1018:1)','can : 611 40 18 10 01 00 00 00 00']];
