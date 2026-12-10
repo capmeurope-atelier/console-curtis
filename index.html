@@ -380,6 +380,10 @@ body.mobile #stage::before{top:0!important;inset:0 0 -80px 0!important}
 /* ligne d'état chargée (nom + tension + défaut) : nom court du variateur, tension jamais coupée, le défaut prend le reste et défile */
 #lcd .mst .st-v{flex:none!important;overflow:visible!important}
 #lcd .mst .dv{max-width:34%}
+/* touche Retour (fixe, à gauche) : flèche + libellé */
+body.mobile .msk .mk.bk{display:flex;align-items:center;justify-content:center;gap:8px}
+body.mobile .msk .mk.bk svg{width:19px;height:15px;flex:none}
+body.mobile .msk .mk[data-k=Back]{grid-area:f1}body.mobile .msk .mk[data-k=Ctx]{grid-area:f2}
 </style><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImMiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNkY2RmZTMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNhN2FiYjAiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0icyIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2YwZjJmYyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2MzYzhlYyIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgo8cGF0aCBkPSJNNzIgMTBIMTg0UTIyOCAxMCAyMjggNTRWMTUwUTIyOCAxNzIgMjEyIDE5MFYyMjZRMjEyIDI0OCAxOTAgMjQ4SDY2UTQ0IDI0OCA0NCAyMjZWMTkwUTI4IDE3MiAyOCAxNTBWNTRRMjggMTAgNzIgMTBaIiBmaWxsPSJ1cmwoI2MpIiBzdHJva2U9IiMyZjUyYzQiIHN0cm9rZS13aWR0aD0iMTAiLz4KPHJlY3QgeD0iNTIiIHk9IjM0IiB3aWR0aD0iMTUyIiBoZWlnaHQ9IjExOCIgcng9IjgiIGZpbGw9IiMxNjE3MWEiLz48cmVjdCB4PSI2MCIgeT0iNDIiIHdpZHRoPSIxMzYiIGhlaWdodD0iMTAyIiByeD0iMyIgZmlsbD0idXJsKCNzKSIvPgo8ZyBmaWxsPSIjMjIzM2M4Ij48cmVjdCB4PSI3MiIgeT0iNTYiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgcng9IjIiLz48cmVjdCB4PSI3MiIgeT0iODYiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgcng9IjIiLz48cmVjdCB4PSI3MiIgeT0iMTE2IiB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHJ4PSIyIi8+PC9nPgo8ZyBmaWxsPSIjMmEyZjQ4Ij48cmVjdCB4PSI5OCIgeT0iNTYiIHdpZHRoPSI4NCIgaGVpZ2h0PSIxNiIgcng9IjMiLz48cmVjdCB4PSI5OCIgeT0iODYiIHdpZHRoPSI2NCIgaGVpZ2h0PSIxNiIgcng9IjMiLz48cmVjdCB4PSI5OCIgeT0iMTE2IiB3aWR0aD0iNzYiIGhlaWdodD0iMTYiIHJ4PSIzIi8+PC9nPgo8ZyBmaWxsPSIjMjYyODJjIj48cmVjdCB4PSI1NiIgeT0iMTc2IiB3aWR0aD0iNDAiIGhlaWdodD0iMjYiIHJ4PSI3Ii8+PHJlY3QgeD0iMTA4IiB5PSIxNzYiIHdpZHRoPSI0MCIgaGVpZ2h0PSIyNiIgcng9IjciLz48cmVjdCB4PSIxNjAiIHk9IjE3NiIgd2lkdGg9IjQwIiBoZWlnaHQ9IjI2IiByeD0iNyIvPjwvZz4KPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjM2Y4ZWU2IiBzdHJva2Utd2lkdGg9IjQiPjxyZWN0IHg9IjYyIiB5PSIxODIiIHdpZHRoPSIyOCIgaGVpZ2h0PSIxNCIgcng9IjMiLz48cmVjdCB4PSIxMTQiIHk9IjE4MiIgd2lkdGg9IjI4IiBoZWlnaHQ9IjE0IiByeD0iMyIvPjxyZWN0IHg9IjE2NiIgeT0iMTgyIiB3aWR0aD0iMjgiIGhlaWdodD0iMTQiIHJ4PSIzIi8+PC9nPjwvc3ZnPgo="><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 
 <style>
@@ -3500,14 +3504,15 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  const mn=document.createElement('button');mn.type='button';mn.className='mmn';mn.setAttribute('aria-label','Menu');mn.textContent='';document.body.appendChild(mn);
  // clavier de la console : 3 touches de fonction + pavé
  const K=document.createElement('div');K.className='mkeys';
- K.innerHTML='<div class="msk"><button class="mk" data-k="F1" aria-label="Touche gauche">◼</button><button class="mk" data-k="F2" aria-label="Touche centrale">◼</button></div>'+   // la touche de droite (Sélectionner) = OK : supprimée
+ K.innerHTML='<div class="msk"><button class="mk bk" data-k="Back" aria-label="Retour (appui long : accueil)"><svg viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 1.5L1.5 5.5l4 4"/><path d="M1.5 5.5h9.5a4 4 0 0 1 0 8H8"/></svg>Retour</button><button class="mk" data-k="Ctx" aria-label="Action de l\'écran">◼</button></div>'+   // gauche : Retour fixe ; droite : l\'action de l\'écran (touche centrale de la console)   // la touche de droite (Sélectionner) = OK : supprimée
 
   '<div class="mprow"><div class="mpad"><div class="mdisc" aria-label="Flèches"><span class="a-u">▲</span><span class="a-d">▼</span><span class="a-l">◀</span><span class="a-r">▶</span></div><button class="mk ok" data-k="Enter" aria-label="Entrer">OK</button></div><div class="mrock"><div class="rb"></div><button class="mk p" data-k="+" aria-label="Plus">+</button><button class="mk m" data-k="-" aria-label="Moins">−</button></div></div>';
  st.querySelector('.scr').after(K);
  {const w=document.createElement('div');w.className='mmnw';K.before(w);w.appendChild(mn)}   // bouton menu : dans la bande de plastique sous l'écran, dans sa découpe
  K.insertAdjacentHTML('afterbegin','<i class="mcut c1"></i><i class="mcut c2"></i><i class="mcut cr"></i>');   // découpes du plastique autour des touches (fixes : la touche s'enfonce dedans)
  // libellés des touches de fonction = ceux affichés à l'écran
- const sync=()=>{const d=[...document.querySelectorAll('#lcd .sk>div')].map(x=>x.textContent.trim());K.querySelectorAll('.msk .mk').forEach((b,i)=>{const t=d[i]||'';b.textContent=t||'—';b.style.opacity=t?1:.45})};
+ const ctxKey=()=>{const d=[...document.querySelectorAll('#lcd .sk>div')].map(x=>x.textContent.trim());return navScr().view==='home'?{t:d[0]||'',k:'F1'}:{t:d[1]||'',k:'F2'}};   // accueil : Connexion / Verrouiller (touche gauche de la console) ; ailleurs : touche centrale
+ const sync=()=>{const c=ctxKey(),b=K.querySelector('.msk .mk[data-k=Ctx]');if(b){b.textContent=c.t||'—';b.style.opacity=c.t?1:.45}};
  new MutationObserver(sync).observe(document.getElementById('lcd'),{childList:true,subtree:true,characterData:true});sync();
  // ===== ligne d'état (app, écran normal) : remplace le bandeau des touches, déjà écrit sur les touches en caoutchouc =====
  // gauche : ● variateur · nœud (vert = direct) ; centre : tension batterie ; droite : défaut actif (rouge) sinon compteur d'heures.
@@ -3580,13 +3585,18 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  const press=k=>{if(document.getElementById('vpk')){if(k==='Enter'){const o=document.querySelector('#vpk .ok,#vpk button.p');if(o)o.click()}else document.body.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true}));return}
   document.body.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}))};
  let rep=null;const D=K.querySelector('.mdisc');
- const stop=()=>{clearTimeout(rep);clearInterval(rep);rep=null;K.querySelectorAll('.on').forEach(b=>b.classList.remove('on'));D.dataset.dir='';K.querySelector('.mrock').dataset.dir=''};
+ const stop=()=>{if(backT){clearTimeout(backT);backT=0;if(isNav())navBack()}clearTimeout(rep);clearInterval(rep);rep=null;K.querySelectorAll('.on').forEach(b=>b.classList.remove('on'));D.dataset.dir='';K.querySelector('.mrock').dataset.dir=''};
  // retour haptique à chaque appui : Android = vibration courte ; iPhone (Safari / Bluefy, iOS 18+) = l'interrupteur natif <input switch>
  // produit un « tic » quand on le bascule par son libellé ; sans effet ailleurs.
  const tick=(()=>{if(navigator.vibrate)return()=>{try{navigator.vibrate(8)}catch(e){}};
   const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');l.append(i);l.style.cssText='position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';l.setAttribute('aria-hidden','true');document.body.append(l);
   return()=>{try{l.click()}catch(e){}}})();
- const hold=k=>{tick();clearTimeout(rep);clearInterval(rep);rep=null;press(k);if(k==='+'||k==='-')K.querySelector('.mrock').dataset.dir=k;if(k==='ArrowUp'||k==='ArrowDown'||k==='+'||k==='-')rep=setTimeout(()=>{rep=setInterval(()=>press(k),k==='+'||k==='-'?250:110)},420)};   // +/− écrivent sur le variateur en direct : répétition plus lente   // maintien = défilement
+ VH.legend=true;   // téléphone : légende du Plot toujours affichée (OK y sert à Pause / Reprendre)
+ let backT=0;const hold=k=>{tick();clearTimeout(rep);clearInterval(rep);rep=null;
+  if(k==='Back'){if(document.getElementById('vpk')){press('Escape');return}backT=setTimeout(()=>{backT=0;tick();if(isNav()){setMode(MODE);LP='Accueil';navDraw()}},600);return}   // appui long = accueil (au relâchement sinon : retour)
+  if(k==='Ctx'){const c=ctxKey();if(c.t)press(c.k);return}
+  if(k==='Enter'&&LP==='Plot & Log/Plot'&&!document.getElementById('vpk')){if(VH.smp.on.plot){vhPause(!VH.paused);navDraw()}return}   // Plot : OK = Pause / Reprendre
+  press(k);if(k==='+'||k==='-')K.querySelector('.mrock').dataset.dir=k;if(k==='ArrowUp'||k==='ArrowDown'||k==='+'||k==='-')rep=setTimeout(()=>{rep=setInterval(()=>press(k),k==='+'||k==='-'?250:110)},420)};   // +/− écrivent sur le variateur en direct : répétition plus lente   // maintien = défilement
  K.addEventListener('pointerdown',e=>{const b=e.target.closest('.mk');if(!b)return;e.preventDefault();b.classList.add('on');hold(b.dataset.k)});
  ['pointerup','pointercancel','pointerleave'].forEach(t=>K.addEventListener(t,e=>{if(!D.dataset.dir)stop()}));
  // flèches = une seule pièce en caoutchouc qui bascule : la direction est le quart du disque où se trouve le doigt → jamais deux à la fois ;
@@ -3604,12 +3614,15 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  const scrollBy=d=>{const sc=navScr();if(!sc||sc.view==='home')return false;const {it}=parse(devItems(sc),sc.title),V=it.some(r=>r.sub!=null)?4:8,k=sc.title||'',mx=Math.max(0,it.length-V);
   const t0=VTOP[k]??Math.max(0,Math.min((NAV[LP]||0)-V+1,mx)),t=Math.max(0,Math.min(t0+d,mx));if(t===t0)return false;
   VTOP[k]=t;NAV[LP]=Math.max(t,Math.min(t+V-1,NAV[LP]||0));navDraw();return true};
- {const F=document.querySelector('#stage .dlframe');let y0=null,done=0,moved=false,h=20,pid=null;F.style.touchAction='none';
-  F.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||!isNav()||e.target.closest('.mbt,.mst,.vplot'))return;y0=e.clientY;done=0;moved=false;pid=e.pointerId;try{F.setPointerCapture(pid)}catch(x){}
+ {const F=document.querySelector('#stage .dlframe');let y0=null,x0=0,yS=0,done=0,moved=false,h=20,pid=null;F.style.touchAction='none';
+  F.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||!isNav()||e.target.closest('.mbt,.mst,.vplot'))return;y0=e.clientY;x0=e.clientX;yS=e.clientY;done=0;moved=false;pid=e.pointerId;try{F.setPointerCapture(pid)}catch(x){}
    const r=document.querySelector('#lcd .row');h=Math.max(12,r?r.getBoundingClientRect().height:20)},true);   // phase de capture : l'écran arrête la propagation du pointerdown en navigation
   F.addEventListener('pointermove',e=>{if(y0==null||e.pointerId!==pid)return;const want=Math.round((y0-e.clientY)/h);   // doigt vers le haut = contenu vers le haut = lignes suivantes
+   if(Math.abs(e.clientX-x0)>Math.abs(e.clientY-yS)*1.5&&Math.abs(e.clientX-x0)>12){moved=true;return}   // geste horizontal : pas de défilement
    if(Math.abs(y0-e.clientY)>8)moved=true;while(done<want&&scrollBy(1))done++;while(done>want&&scrollBy(-1))done--;if(done!==want)y0=e.clientY+done*h});   // butée (début / fin de liste) : le repère suit le doigt, un retour en arrière défile tout de suite
-  const end=e=>{if(e.pointerId!==pid)return;y0=null;pid=null;if(moved)F.dataset.swiped=Date.now()};F.addEventListener('pointerup',end);F.addEventListener('pointercancel',end);
+  const end=e=>{if(e.pointerId!==pid)return;const dx=e.clientX-x0,dy=e.clientY-yS;y0=null;pid=null;if(moved)F.dataset.swiped=Date.now();
+   if(e.type==='pointerup'&&dx>70&&Math.abs(dx)>Math.abs(dy)*1.5){tick();navBack()}};   /* glisser le doigt vers la droite sur l'écran = Retour (comme un téléphone) */
+  F.addEventListener('pointerup',end);F.addEventListener('pointercancel',end);
   F.addEventListener('click',e=>{if(Date.now()-(+F.dataset.swiped||0)<400){e.stopPropagation();e.preventDefault()}},true)}   // un glissé n'est pas un appui
  // toucher l'écran : 1er appui sélectionne, 2e appui sur la ligne sélectionnée = Sélectionner (comme Entrée)
  document.querySelector('#stage .dlframe').addEventListener('click',e=>{if(!isNav())return;const r=e.target.closest('#lcd .row,#lcd .tile');if(!r)return;
@@ -3652,7 +3665,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  addEventListener('resize',fit);setTimeout(fit,0);new MutationObserver(()=>setTimeout(fit,0)).observe(B,{attributes:true,attributeFilter:['class']});
  // hors ligne : service worker
  { // mise à jour garantie, indépendante du service worker : version en ligne relue à l'ouverture et à chaque retour sur l'app
-  const cur='40ea4dea7a';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
+  const cur='f6273aaeb9';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
   chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});setInterval(()=>{if(!document.hidden)chk()},60000)}
  if('serviceWorker' in navigator){   // nouvelle version : vérifiée à chaque ouverture / retour sur l'app, page rechargée une fois dès qu'elle est installée
   const had=!!navigator.serviceWorker.controller;let rl=false;
