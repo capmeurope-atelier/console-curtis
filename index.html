@@ -408,14 +408,13 @@ body.mobile #mdlBar{display:none!important}
 /* valeur plafonnée (comme la console : la valeur se tronque « … », le nom garde la place) */
 body.mobile #lcd .row .v{max-width:45%;overflow:hidden;text-overflow:ellipsis;flex-shrink:0}
 
-/* enregistrement en cours : le bouton menu devient « ● 0:12 » rouge (appui = arrêter) */
-body.mobile .mmn.rec{width:auto!important;min-width:64px;height:22px!important;padding:0 10px!important;color:#fff!important;white-space:nowrap;display:flex;align-items:center;justify-content:center;left:50%!important;right:auto!important;transform:translate(-50%,-2px)!important}
-body.mobile .mmn.rec::before,body.mobile .mmn.rec::after{display:none!important}
-body.mobile .mmn.rec{background:#b42a24!important;box-shadow:inset 0 1px 0 #ffffff33,0 1px 2px #0008!important}
-body.mobile .mmn.rec>*{display:none}
-body.mobile .mmn.rec:empty::before{content:none}
-body.mobile .mmn.rec[data-t]::after{content:'● ' attr(data-t);font:600 12px/1 system-ui,sans-serif!important;color:#fff;transform:none!important;display:inline!important;position:static!important;background:none!important;width:auto!important;height:auto!important;box-shadow:none!important;animation:recb 1s steps(2) infinite}
-@keyframes recb{50%{opacity:.55}}
+/* enregistrement en cours : la découpe du bouton menu s'élargit et le bouton devient « ● 0:12 » rouge, à l'intérieur de sa découpe (appui = arrêter) */
+body.mobile .mmnw{transition:width .25s ease}
+body.mobile .mmnw.rec{width:84px}
+body.mobile .mmnw.rec .mmn{width:auto!important;left:2px!important;right:2px!important;background:linear-gradient(180deg,#c4362f,#a3261f)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 0 1px rgba(0,0,0,.5)!important;display:flex;align-items:center;justify-content:center}
+body.mobile .mmnw.rec .mmn::before{display:none!important}
+body.mobile .mmnw.rec .mmn[data-t]::after{content:'● ' attr(data-t);display:block;position:static;font:600 12px/1 system-ui,-apple-system,sans-serif;color:#fff;letter-spacing:.02em;white-space:nowrap;font-variant-numeric:tabular-nums;animation:recb 1s steps(2) infinite}
+@keyframes recb{50%{opacity:.6}}
 </style><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImMiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNkY2RmZTMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNhN2FiYjAiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0icyIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2YwZjJmYyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2MzYzhlYyIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgo8cGF0aCBkPSJNNzIgMTBIMTg0UTIyOCAxMCAyMjggNTRWMTUwUTIyOCAxNzIgMjEyIDE5MFYyMjZRMjEyIDI0OCAxOTAgMjQ4SDY2UTQ0IDI0OCA0NCAyMjZWMTkwUTI4IDE3MiAyOCAxNTBWNTRRMjggMTAgNzIgMTBaIiBmaWxsPSJ1cmwoI2MpIiBzdHJva2U9IiMyZjUyYzQiIHN0cm9rZS13aWR0aD0iMTAiLz4KPHJlY3QgeD0iNTIiIHk9IjM0IiB3aWR0aD0iMTUyIiBoZWlnaHQ9IjExOCIgcng9IjgiIGZpbGw9IiMxNjE3MWEiLz48cmVjdCB4PSI2MCIgeT0iNDIiIHdpZHRoPSIxMzYiIGhlaWdodD0iMTAyIiByeD0iMyIgZmlsbD0idXJsKCNzKSIvPgo8ZyBmaWxsPSIjMjIzM2M4Ij48cmVjdCB4PSI3MiIgeT0iNTYiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgcng9IjIiLz48cmVjdCB4PSI3MiIgeT0iODYiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgcng9IjIiLz48cmVjdCB4PSI3MiIgeT0iMTE2IiB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHJ4PSIyIi8+PC9nPgo8ZyBmaWxsPSIjMmEyZjQ4Ij48cmVjdCB4PSI5OCIgeT0iNTYiIHdpZHRoPSI4NCIgaGVpZ2h0PSIxNiIgcng9IjMiLz48cmVjdCB4PSI5OCIgeT0iODYiIHdpZHRoPSI2NCIgaGVpZ2h0PSIxNiIgcng9IjMiLz48cmVjdCB4PSI5OCIgeT0iMTE2IiB3aWR0aD0iNzYiIGhlaWdodD0iMTYiIHJ4PSIzIi8+PC9nPgo8ZyBmaWxsPSIjMjYyODJjIj48cmVjdCB4PSI1NiIgeT0iMTc2IiB3aWR0aD0iNDAiIGhlaWdodD0iMjYiIHJ4PSI3Ii8+PHJlY3QgeD0iMTA4IiB5PSIxNzYiIHdpZHRoPSI0MCIgaGVpZ2h0PSIyNiIgcng9IjciLz48cmVjdCB4PSIxNjAiIHk9IjE3NiIgd2lkdGg9IjQwIiBoZWlnaHQ9IjI2IiByeD0iNyIvPjwvZz4KPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjM2Y4ZWU2IiBzdHJva2Utd2lkdGg9IjQiPjxyZWN0IHg9IjYyIiB5PSIxODIiIHdpZHRoPSIyOCIgaGVpZ2h0PSIxNCIgcng9IjMiLz48cmVjdCB4PSIxMTQiIHk9IjE4MiIgd2lkdGg9IjI4IiBoZWlnaHQ9IjE0IiByeD0iMyIvPjxyZWN0IHg9IjE2NiIgeT0iMTgyIiB3aWR0aD0iMjgiIGhlaWdodD0iMTQiIHJ4PSIzIi8+PC9nPjwvc3ZnPgo="><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 
 <style>
@@ -3797,9 +3796,9 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
   const mo=new MutationObserver(()=>{if(!busy&&performance.now()-last>125)shot();else again=true});mo.observe(lcd,{childList:true,subtree:true,characterData:true,attributes:true});
   const tick=setInterval(()=>{if(again&&!busy)shot();upd()},250);   // rattrape les changements groupés + chrono du bouton
   Object.assign(REC,{on:true,mr,ch,mo,tick,t0:Date.now(),mt});mr.start(1000);await shot();
-  mn.classList.add('rec');upd();toast('● Enregistrement en cours')}
+  mn.parentElement.classList.add('rec');upd();toast('● Enregistrement en cours')}
  function upd(){if(!REC.on){mn.textContent='';mn.removeAttribute('data-t');return}const t=Math.floor((Date.now()-REC.t0)/1000);mn.dataset.t=Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
- function recStop(){if(!REC.on)return;const{mr,ch,mo,tick,mt}=REC;REC.on=false;mo.disconnect();clearInterval(tick);mn.classList.remove('rec');upd();
+ function recStop(){if(!REC.on)return;const{mr,ch,mo,tick,mt}=REC;REC.on=false;mo.disconnect();clearInterval(tick);mn.parentElement.classList.remove('rec');upd();
   mr.onstop=async()=>{const ty=(mt||'video/webm').split(';')[0],ext=ty==='video/mp4'?'mp4':'webm',blob=new Blob(ch,{type:ty});
    const d=new Date(),p=n=>String(n).padStart(2,'0'),name=`Console Curtis ${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}h${p(d.getMinutes())}.${ext}`;
    const f=new File([blob],name,{type:ty});
@@ -3834,7 +3833,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  addEventListener('resize',fit);setTimeout(fit,0);new MutationObserver(()=>setTimeout(fit,0)).observe(B,{attributes:true,attributeFilter:['class']});
  // hors ligne : service worker
  { // mise à jour garantie, indépendante du service worker : version en ligne relue à l'ouverture et à chaque retour sur l'app
-  const cur='b3f507a219';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
+  const cur='3a94dd4592';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
   chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});setInterval(()=>{if(!document.hidden)chk()},60000)}
  if('serviceWorker' in navigator){   // nouvelle version : vérifiée à chaque ouverture / retour sur l'app, page rechargée une fois dès qu'elle est installée
   const had=!!navigator.serviceWorker.controller;let rl=false;
