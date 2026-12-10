@@ -3429,7 +3429,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
   if(bs==='off'&&!live)return `<span class="dv">${B}<b>Boîtier non connecté</b></span><span class="st-m">toucher pour connecter</span>`;
   if(bs==='wait'&&!live)return `<span class="dv">${B}<b>Connexion au boîtier…</b></span>`;
   if(!d||!d.name)return `<span class="dv">${B}<b>Aucun variateur</b></span>`;
-  const nm=(live&&RO?'🔒 ':'')+esc(devKind(d))+(P.dev?' · '+esc(String(P.dev).replace(/^0x/i,'')):'');   // 🔒 = lecture seule
+  const nm=(live&&RO?'🔒 ':'')+esc(devKind(d));   // sans le n° de nœud (« · 26 » se lisait comme un code défaut)   // 🔒 = lecture seule
   const L=`<span class="dv">${B}<i class="${cs}"></i><b>${nm}</b></span>`;
   if(!live)return L+'<span class="st-m">Hors ligne</span>';
   if(cs==='lost')return L+'<span class="st-o">Pas de réponse du variateur</span>';
@@ -3557,7 +3557,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  addEventListener('resize',fit);setTimeout(fit,0);new MutationObserver(()=>setTimeout(fit,0)).observe(B,{attributes:true,attributeFilter:['class']});
  // hors ligne : service worker
  { // mise à jour garantie, indépendante du service worker : version en ligne relue à l'ouverture et à chaque retour sur l'app
-  const cur='c199a9de08';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
+  const cur='66600b8097';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
   chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});setInterval(()=>{if(!document.hidden)chk()},60000)}
  if('serviceWorker' in navigator){   // nouvelle version : vérifiée à chaque ouverture / retour sur l'app, page rechargée une fois dès qu'elle est installée
   const had=!!navigator.serviceWorker.controller;let rl=false;
