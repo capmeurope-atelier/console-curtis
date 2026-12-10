@@ -3519,7 +3519,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  addEventListener('resize',fit);setTimeout(fit,0);new MutationObserver(()=>setTimeout(fit,0)).observe(B,{attributes:true,attributeFilter:['class']});
  // hors ligne : service worker
  { // mise à jour garantie, indépendante du service worker : version en ligne relue à l'ouverture et à chaque retour sur l'app
-  const cur='afcc66e10b';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
+  const cur='9e866bae94';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
   chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});setInterval(()=>{if(!document.hidden)chk()},60000)}
  if('serviceWorker' in navigator){   // nouvelle version : vérifiée à chaque ouverture / retour sur l'app, page rechargée une fois dès qu'elle est installée
   const had=!!navigator.serviceWorker.controller;let rl=false;
@@ -3724,7 +3724,7 @@ function openPicker(el){const row=el.closest('.row');if(!row)return false;const 
   for(const k of ['7','8','9','4','5','6','1','2','3',dec>0?'.':(neg?'±':''),'0','⌫']){const b=document.createElement('button');b.type='button';if(k==='⌫')b.className='esc';b.textContent=k;if(k==='')b.style.visibility='hidden';b.onclick=()=>press(k);kp.appendChild(b)}
   const ok=document.createElement('button');ok.className='ok';ok.type='button';ok.textContent='OK';ok.onclick=doOk;kp.appendChild(ok);box.appendChild(kp);
   if(meta&&meta.k==='num'&&(meta.min!=null||meta.max!=null||dec>0)){const d=document.createElement('div');d.className='mm';d.textContent=[meta.min!=null?'min '+meta.min:'',meta.max!=null?'max '+meta.max:'',dec>0?dec+' déc.':''].filter(Boolean).join(' · ');box.appendChild(d)}
-  const hint=document.createElement('div');hint.className='kbh';hint.textContent='⌨ Clavier accepté — Entrée = OK, Échap = annuler';box.appendChild(hint);
+  const hint=document.createElement('div');hint.className='kbh';hint.textContent='⌨ Clavier accepté — Entrée = OK, Échap = annuler';if(!document.body.classList.contains('mobile'))box.appendChild(hint);   // indication clavier : PC seulement
   setTimeout(()=>{inp.focus();inp.select()},30)}
  const vx=document.createElement('div');vx.className='vx';const cb=document.createElement('button');cb.type='button';cb.textContent='Annuler';cb.onclick=close;vx.appendChild(cb);box.appendChild(vx);
  document.body.appendChild(ov);return true}
