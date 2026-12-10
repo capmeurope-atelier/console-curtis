@@ -3416,7 +3416,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  // Messages passagers (écriture, relecture en fond) à la place du centre et de la droite. Hors ligne : « Hors ligne · modèle ».
  const ST={msg:null,mt:0,volt:null,hrs:null,t:0};
  const stKeys=d=>{if(!d||!d.cdfMap)return{};if(d._stk&&d._stk.sig===d.dirSig)return d._stk;const K=Object.keys(d.cdfMap),f=re=>K.find(k=>re.test(k.split('\n')[1]));
-  return d._stk={sig:d.dirSig,v:f(/^battery voltage$/i)||f(/^keyswitch voltage$/i)||f(/^(b\+|ksi) voltage$/i)||f(/^capacitor voltage$/i),h:f(/^(hour ?meter|total hours|key ?hours|traction hours|hours)$/i)}};
+  return d._stk={sig:d.dirSig,h:f(/^(hour ?meter|total hours|key ?hours|traction hours|hours)$/i)}};
  const stLive=()=>{const n=parseInt(P.dev),c=CAN.dev&&CAN.dev[n];return MODE==='console'&&!!c&&!c.blocked};
  // deux témoins distincts : ᛒ = boîtier Bluetooth (gris absent, clignote connexion, bleu connecté) ; ● = la console communique avec le variateur
  // (vert = réponses reçues il y a < 3 s, orange = plus de réponse alors qu'on est en direct, gris = hors ligne).
@@ -3437,7 +3437,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
   if(VD.bg)return L+`<span class="st-m">Lecture des valeurs… ${Math.round(VD.bg.k*100/VD.bg.n)} %</span>`;
   const A=activeCodes||[],fi=A.length?(ST.fi||0)%A.length:0;   // défauts actuels : un à la fois (tour par tour), défilement si trop long → fltRun
   const R=A.length?`<span class="st-r flt" data-k="${A.join(',')}|${fi}"><em>⚠ ${esc(faultName(A[fi]))}${A.length>1?` (${fi+1}/${A.length})`:''}</em></span>`:ST.hrs?`<span class="st-m">${esc(ST.hrs)}</span>`:'';
-  return L+(ST.volt?`<span class="st-v">${esc(ST.volt)}</span>`:'')+R};
+  return L+R};   // tension batterie retirée (10/12 : source incertaine, inutile)
  // rôle du variateur, plus parlant que le modèle : objet 0x20A2 (« Traction(0X26) », « Pump(0X28) », « Default »…) ; repli sur le modèle
  const devKind=d=>{const n=parseInt(P.dev),r=String(d.role||(CAN.dev&&CAN.dev[n]&&CAN.dev[n].role)||''),m=String(d.name||'');
   if(/trac/i.test(r))return 'Traction';if(/pump|lift|hydr/i.test(r))return 'Pompe';if(/steer|eps|direct/i.test(r))return 'Direction';if(/vsm|vcm|vcl|bcu/i.test(r))return 'BCU';
@@ -3473,11 +3473,11 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  const ledPaint=()=>{if(LB){const s=stBle();LB.dataset.s=s==='off'?'':'b';LB.classList.toggle('bl',s==='wait')}const live=stLive(),ok=live&&Date.now()-(ST.comm||0)<3000;LC.dataset.s=ok?'g':live?'o':'';LC.classList.toggle('bl',live&&!ok)};
  setInterval(()=>{stPaint();ledPaint()},250);stPaint();ledPaint();
  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#lcd .mst')){e.stopPropagation();if(navigator.bluetooth&&stBle()==='off'&&window.bleConnectUI)window.bleConnectUI()}},true);   // phase de capture au niveau du document : passe avant la gestion des appuis de l'écran
- // tension et heures : 1 lecture par seconde (nœud de session, comme les valeurs de l'écran), seulement en direct
- setInterval(async()=>{if(!stLive()||navLiveBusy||CAN.busy||VD.load||!window.pcan||!window.pcan.uploadMany)return;const d=P.devs[P.dev],k=stKeys(d),L=[k.v,k.h].filter(Boolean);if(!L.length)return;
+ // compteur d'heures : 1 lecture par seconde (nœud de session, comme les valeurs de l'écran), seulement en direct
+ setInterval(async()=>{if(!stLive()||navLiveBusy||CAN.busy||VD.load||!window.pcan||!window.pcan.uploadMany)return;const d=P.devs[P.dev],k=stKeys(d),L=[k.h].filter(Boolean);if(!L.length)return;
   navLiveBusy=true;try{const sn=await faultPick(d),node=sn!=null?sn:parseInt(P.dev);const r=await window.pcan.uploadMany(L.map(x=>[node,d.cdfMap[x][0],d.cdfMap[x][1]]),500);
    if(r&&r.ok)r.res.forEach((x,i)=>{if(!x.ok)return;const m=d.cdfMap[L[i]],raw=lvRaw(x.d,{meta:m});if(raw==null)return;let v=trcFmt(m,raw).replace(/(\d)\.(\d)/,'$1,$2');
-    if(L[i]===k.v)ST.volt=v.replace(/V$/,' V');else ST.hrs=v.replace(/\s*(h|hrs?|hours?)$/i,'')+' h'})}catch(e){}finally{navLiveBusy=false;if(navLivePend){navLivePend=false;setTimeout(navRefreshLive,0)}}},1000);
+    ST.hrs=v.replace(/\s*(h|hrs?|hours?)$/i,'')+' h'})}catch(e){}finally{navLiveBusy=false;if(navLivePend){navLivePend=false;setTimeout(navRefreshLive,0)}}},1000);
  // messages d'écriture : dans la ligne d'état (2 s) au lieu d'un toast, sur l'écran normal du téléphone
  {window.toastHook=m=>{const s=String(m);if(ST.msg&&/…/.test(ST.msg.t)&&!/…/.test(s))ST.msg=null;   // fin d'une opération en cours : le message de progression s'efface
   if(document.body.classList.contains('mobile')&&!document.body.classList.contains('retro')&&stLive()&&/^(✓ Écrit|✗ Non écrit|Envoi au variateur|Lecture des paramètres|Restauration|✓ Restauré|✓ Rien à changer|✗ Échec|⚠ Échec|Enregistré : )/.test(s)){
@@ -3557,7 +3557,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  addEventListener('resize',fit);setTimeout(fit,0);new MutationObserver(()=>setTimeout(fit,0)).observe(B,{attributes:true,attributeFilter:['class']});
  // hors ligne : service worker
  { // mise à jour garantie, indépendante du service worker : version en ligne relue à l'ouverture et à chaque retour sur l'app
-  const cur='f4a2acd780';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
+  const cur='c199a9de08';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
   chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});setInterval(()=>{if(!document.hidden)chk()},60000)}
  if('serviceWorker' in navigator){   // nouvelle version : vérifiée à chaque ouverture / retour sur l'app, page rechargée une fois dès qu'elle est installée
   const had=!!navigator.serviceWorker.controller;let rl=false;
