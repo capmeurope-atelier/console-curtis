@@ -1480,16 +1480,16 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SK=['Revenir','Ajouter à','Sélectionner'];
 const sample={name:"Exemple — Régler Max Speed (Speed Mode Express)",steps:[
- {view:"home",title:"Accueil",items:"* Dispositifs\nProgrammeur\nPlot & Log\nCAN Surveiller\nFlash\nGestionnaire de fichiers\nFavoris\nParamètres de HHP",sk:["Mode hors connexion","","Sélectionner"],note:"Allumer le programmateur : l'écran d'accueil s'affiche. Sélectionner « Dispositifs »."},
+ {view:"home",title:"Accueil",items:"* Dispositifs\nProgrammeur\nGraphe & Journal\nCAN Surveiller\nFlash\nGestionnaire de fichiers\nFavoris\nParamètres de HHP",sk:["Mode hors connexion","","Sélectionner"],note:"Allumer le programmateur : l'écran d'accueil s'affiche. Sélectionner « Dispositifs »."},
  {title:"Dispositifs",items:"1222-5000 | Nud: 0x02 - Curtis CANopen V1.5\n1351-7001 | Nud: 0x11 - Curtis CANopen V2\nAC F4-A 80-300-101 | Nud: 0x26 - Curtis CANopen V2\n* AC F6-A 80-375-101 | Nud: 0x28 - Curtis CANopen V2\nDispositif 5 | Nud: 0x00 - à compléter",sk:["Revenir","Détails","Connecter"],view:"dev",note:"Choisir le contrôleur à régler avec ▲ ▼ puis Connecter. Revenir ensuite à l'accueil."},
- {view:"home",title:"Accueil",items:"Dispositifs\n* Programmeur\nPlot & Log\nCAN Surveiller\nFlash\nGestionnaire de fichiers\nFavoris\nParamètres de HHP",sk:["Mode hors connexion","","Sélectionner"],note:"Se placer sur « Programmeur » puis Sélectionner."},
+ {view:"home",title:"Accueil",items:"Dispositifs\n* Programmeur\nGraphe & Journal\nCAN Surveiller\nFlash\nGestionnaire de fichiers\nFavoris\nParamètres de HHP",sk:["Mode hors connexion","","Sélectionner"],note:"Se placer sur « Programmeur » puis Sélectionner."},
  {title:"Programmeur",items:"* ! Driver 4 Fault\n# System Monitor\n# Mode Settings\n# Speed Mode Express\n# Speed Mode\n# Application Setup\n# Controller Setup\n# Motor Setup",sk:SK.slice(),note:"Brancher le programmateur sur la prise de diagnostic, clé sur ON. Le menu principal s'affiche."},
  {title:"Programmeur",items:"! Driver 4 Fault\n# System Monitor\n# Mode Settings\n* # Speed Mode Express\n# Speed Mode\n# Application Setup\n# Controller Setup\n# Motor Setup",sk:SK.slice(),note:"Descendre avec ▼ jusqu'à « Speed Mode Express » puis Sélectionner."},
  {title:"Programmeur/Speed Mode Express",items:"* Max Speed = 937rpm\nKp = 30%\nKi = 30%\nAccel Rate = 5.5sec\nDecel Rate = 2.7sec\nBrake Rate = 1.0sec\nAC Pump Enable = Arr",sk:SK.slice(),note:"Valeurs actuelles. Sélectionner « Max Speed » pour la modifier."},
  {title:"Programmeur/Speed Mode Express",items:"* Max Speed = 1200rpm\nKp = 30%\nKi = 30%\nAccel Rate = 5.5sec\nDecel Rate = 2.7sec\nBrake Rate = 1.0sec\nAC Pump Enable = Arr",sk:SK.slice(),note:"Régler la valeur avec ▲ ▼, valider, puis couper la clé 10 s pour enregistrer."}]};
 let P,cur=0,hist=[],AS=null;
 // Démarrage : projet TOUJOURS vide (console réelle, aucune ancienne procédure restaurée). Les procédures se gardent via Exporter / Ouvrir.
-P={name:'Nouveau Projet',steps:[{view:'home',title:'Accueil',items:"* Dispositifs\nProgrammeur\nPlot & Log\nCAN Surveiller\nFlash\nGestionnaire de fichiers\nFavoris\nParamètres de HHP",sk:['Mode hors connexion','','Sélectionner'],note:''}]};
+P={name:'Nouveau Projet',steps:[{view:'home',title:'Accueil',items:"* Dispositifs\nProgrammeur\nGraphe & Journal\nCAN Surveiller\nFlash\nGestionnaire de fichiers\nFavoris\nParamètres de HHP",sk:['Mode hors connexion','','Sélectionner'],note:''}]};
 // conservé pour Ouvrir / Importer (rétablit « Favoris » en bleu sur un accueil importé)
 const fixHome=pr=>{(pr.steps||[]).forEach(st=>{if(st.view==='home')st.items=st.items.replace(/^(\s*\*?\s*)~\s*(Favoris\b)/m,'$1$2')});return pr};
 const save=()=>{const t0=performance.now();devSync();try{localStorage.setItem('progsim',JSON.stringify(P))}catch(e){}const dt=performance.now()-t0;if(dt>150&&typeof bleLog==='function'&&typeof BLE!=='undefined'&&BLE.dev)bleLog('er','enregistrement du projet : '+Math.round(dt)+' ms')};
@@ -1499,9 +1499,9 @@ const toast=m=>{if(window.toastHook&&window.toastHook(m))return;const t=$('toast
 function askName(title,def){return new Promise(res=>{let d=document.getElementById('askDlg');if(!d){d=document.createElement('dialog');d.id='askDlg';d.className='phd';d.innerHTML='<div class="phh"><b id="askT"></b></div><div style="padding:12px"><input id="askI" type="text" style="width:100%;box-sizing:border-box;padding:8px;font-size:15px;border:1px solid #bbb;border-radius:6px"><div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="askC" type="button">Annuler</button><button class="btn p" id="askO" type="button">OK</button></div></div>';document.body.appendChild(d);}const T=document.getElementById('askT'),I=document.getElementById('askI'),O=document.getElementById('askO'),C=document.getElementById('askC');T.textContent=title;I.value=def||'';const done=v=>{d.close();O.onclick=C.onclick=I.onkeydown=null;res(v)};O.onclick=()=>done(I.value);C.onclick=()=>done(null);I.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();done(I.value)}else if(e.key==='Escape'){e.preventDefault();done(null)}};d.showModal();setTimeout(()=>{I.focus();I.select()},30)})}
 const IC={menu:{lab:'Menu',h:'<span class="mi"><svg viewBox="0 0 20 18"><g fill="#1b2cb0"><rect x="0" y="1" width="4" height="4"/><rect x="6.5" y="1" width="13.5" height="4"/><rect x="0" y="7" width="4" height="4"/><rect x="6.5" y="7" width="13.5" height="4"/><rect x="0" y="13" width="4" height="4"/><rect x="6.5" y="13" width="13.5" height="4"/></g></svg></span>'},defaut:{lab:'Défaut',h:'<span class="fi"><svg viewBox="0 0 24 24"><defs><radialGradient id="fig" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#ff6a3d"/><stop offset="1" stop-color="#e3280f"/></radialGradient></defs><g stroke="#ea8a90" stroke-width="1.2" stroke-linecap="round"><line x1="20.40" y1="12.00" x2="23.00" y2="12.00"/><line x1="17.94" y1="17.94" x2="19.78" y2="19.78"/><line x1="12.00" y1="20.40" x2="12.00" y2="23.00"/><line x1="6.06" y1="17.94" x2="4.22" y2="19.78"/><line x1="3.60" y1="12.00" x2="1.00" y2="12.00"/><line x1="6.06" y1="6.06" x2="4.22" y2="4.22"/><line x1="12.00" y1="3.60" x2="12.00" y2="1.00"/><line x1="17.94" y1="6.06" x2="19.78" y2="4.22"/></g><circle cx="12" cy="12" r="6.4" fill="url(#fig)"/></svg></span>'},crayon:{lab:'Crayon',h:'<span class="pe pe-c"><svg viewBox="0 0 20 20"><path d="M3 17l1.2-4.4L14 2.8l3.2 3.2-9.8 9.8z" fill="#f2b51d" stroke="#8a5a00" stroke-width=".8"/><path d="M14 2.8l3.2 3.2 1-1-3.2-3.2z" fill="#e8584a"/><path d="M3 17l1.2-4.4 3.2 3.2z" fill="#f5d9a8"/><path d="M3 17l.5-1.8 1.3 1.3z" fill="#333"/></svg></span>'},livre:{lab:'Livre (lecture seule)',h:'<span class="pe pe-l"><svg viewBox="0 0 20 18"><defs><linearGradient id="bkpg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6da"/><stop offset=".55" stop-color="#f9dfa4"/><stop offset="1" stop-color="#efb768"/></linearGradient></defs><path d="M.8 3.6V15.6L9 16.1h2l8.2-.5V3.6z" fill="#141414"/><path d="M2.1 2.5c2.6-.6 5.2-.2 7.4 1v11.6c-2.2-1.1-4.8-1.4-7.4-.9z" fill="url(#bkpg)" stroke="#141414" stroke-width=".8" stroke-linejoin="round"/><path d="M17.9 2.5c-2.6-.6-5.2-.2-7.4 1v11.6c2.2-1.1 4.8-1.4 7.4-.9z" fill="url(#bkpg)" stroke="#141414" stroke-width=".8" stroke-linejoin="round"/><path d="M10 3.6v12.2" stroke="#141414" stroke-width=".9"/><path d="M3.2 4v9.6M16.8 4v9.6" stroke="#fffbe9" stroke-width=".7" opacity=".8"/></svg></span>'},lien:{lab:'Lien / dispositif',h:'<span class="li"><svg viewBox="0 0 22 10"><circle cx="5" cy="5" r="3.6" fill="none" stroke="#2233d8" stroke-width="1.8"/><path d="M8.6 5h7" stroke="#2233d8" stroke-width="1.8"/><circle cx="18" cy="5" r="2.3" fill="none" stroke="#2233d8" stroke-width="1.6"/></svg></span>'},aucun:{lab:'Aucun',h:'<span class="pi"></span>'}};
 // title : dans un menu « Monitor » (ou un sous-dossier), une ligne avec valeur prend l'icône livre (valeur en lecture seule)
-// ===== Applications de la console hors Programmeur : Favoris, Paramètres de HHP, Plot & Log, Gestionnaire de fichiers, CAN Surveiller, Flash =====
+// ===== Applications de la console hors Programmeur : Favoris, Paramètres de HHP, Graphe & Journal, Gestionnaire de fichiers, CAN Surveiller, Flash =====
 // Libellés : textes officiels français du firmware 1313 (1313AppTexts.fra / 1313SKTexts.fra).
-const VH={roots:['Plot & Log','CAN Surveiller','Flash','Gestionnaire de fichiers','Favoris','Paramètres de HHP'],
+const VH={roots:['Graphe & Journal','CAN Surveiller','Flash','Gestionnaire de fichiers','Favoris','Paramètres de HHP'],
  smp:{on:{plot:false,log:false},t:null,plot:[],log:null},can:{on:true,ids:new Map()},legend:true,ver:null};
 const VH_SET=[ // [libellé firmware, choix | bornes numériques, défaut]
  ['Rétro-éclairage',{min:10,max:100,unit:' %'},'80 %'],
@@ -1511,13 +1511,13 @@ const VH_SET=[ // [libellé firmware, choix | bornes numériques, défaut]
  ['Format de date',['MM/JJ/AAAA 12 h','JJ/MM/AAAA 24 h','AAAA-MM-JJ 24 h'],'MM/JJ/AAAA 12 h'],
  ['Voir la date/heure en tête',['Oui','Non'],'Oui'],
  ['Quitter le menu avec la flèche gauche',['Oui','Non'],'Oui'],
- ['Log & Plot temps de cycle',{min:0,max:10000,unit:' ms'},'0 ms'],   // 0 = au plus vite (autant que le bus le permet)
+ ['Graphe & Journal : temps de cycle',{min:0,max:10000,unit:' ms'},'0 ms'],   // 0 = au plus vite (autant que le bus le permet)
  ['Séparateur décimal',[',','.'],',']];
 const vhRoot=k=>VH.roots.includes(String(k||'').split('/')[0]);
 function vhAll(){try{return JSON.parse(localStorage.getItem('gcHHP')||'{}')||{}}catch(e){return{}}}
 function vhGet(n){const o=vhAll(),d=VH_SET.find(x=>x[0]===n);return o[n]!=null?o[n]:d?d[2]:null}
-try{const o=JSON.parse(localStorage.getItem('gcHHP')||'{}');if(o['Log & Plot temps de cycle']==='500 ms'&&!localStorage.getItem('gcCyc0')){delete o['Log & Plot temps de cycle'];localStorage.setItem('gcHHP',JSON.stringify(o))}localStorage.setItem('gcCyc0','1')}catch(e){}   // ancien défaut 500 ms → nouveau défaut « au plus vite » (une fois)
-function vhPut(n,v){const o=vhAll();o[n]=v;try{localStorage.setItem('gcHHP',JSON.stringify(o))}catch(e){}if(n==='Log & Plot temps de cycle')vhSmpRun();navDraw()}
+try{const o=JSON.parse(localStorage.getItem('gcHHP')||'{}');if(o['Log & Plot temps de cycle']!=null){o['Graphe & Journal : temps de cycle']=o['Log & Plot temps de cycle'];delete o['Log & Plot temps de cycle'];localStorage.setItem('gcHHP',JSON.stringify(o))}if(o['Graphe & Journal : temps de cycle']==='500 ms'&&!localStorage.getItem('gcCyc0')){delete o['Graphe & Journal : temps de cycle'];localStorage.setItem('gcHHP',JSON.stringify(o))}localStorage.setItem('gcCyc0','1')}catch(e){}   // ancien défaut 500 ms → nouveau défaut « au plus vite » (une fois)
+function vhPut(n,v){const o=vhAll();o[n]=v;try{localStorage.setItem('gcHHP',JSON.stringify(o))}catch(e){}if(n==='Graphe & Journal : temps de cycle')vhSmpRun();navDraw()}
 function vhApply(){const l=document.getElementById('lcd'),s=l&&l.closest('.scr');if(!s)return;const b=parseInt(vhGet('Rétro-éclairage'))||80,on=vhNavOn()&&b<100;
  const f=on?`brightness(${(0.4+0.6*b/100).toFixed(3)})`:'';if(s.style.filter!==f)s.style.filter=f}   // rétro-éclairage : luminosité de la dalle
 const vhNavOn=()=>{try{return isNav()}catch(e){return false}};
@@ -1555,19 +1555,19 @@ function vhLook(key){if(!vhRoot(key))return null;const seg=key.split('/'),r=seg[
   if(seg.length===1)return S([...VH_SET.map(x=>x[0]+' = '+vhGet(x[0])),'#Information du système & HHP','[aucun] Supprimer les favoris'],[B,'',SEL]);
   if(seg[1]==='Information du système & HHP'&&seg.length===2)return S(['Modèle = 1313 (virtuelle)','HHP Version de ressources = 0091','Nom du périphérique = '+(d?d.name:'—'),'Numéro de série = '+(d&&d.serial!=null?d.serial:'—'),'Licences de logiciels = Guide Curtis'],[B,'','']);
   return null}
- if(r==='Plot & Log'){const o=vhPL();
-  if(seg.length===1)return S(['#Plot','#Log','#Liste des variables Plot','#Liste des variables Log'],[B,'',SEL]);
-  if(seg[1]==='Plot'&&seg.length===2)return S([],[VH.smp.on.plot?(VH.paused?'Reprendre':'Pause'):B,VH.smp.on.plot?'Arrêter':'Commencer','Légende'],'vplot');   // pendant l'acquisition : touche gauche = Pause / Reprendre (vue figée, l'enregistrement continue)
-  if(seg[1]==='Log'&&seg.length===2){const L=VH.smp.log;return S(['Échantillons = '+(L?L.rows.length:0),...(L?L.cols:o.log).map((k,j)=>vhVarLbl(k)+' = '+(L&&L.rows.length?L.rows[L.rows.length-1][j+1]||'—':'—'))],[B,VH.smp.on.log?'Arrêter':'Commencer','Enregistrer'])}
-  const w=seg[1]==='Liste des variables Plot'?'plot':seg[1]==='Liste des variables Log'?'log':null;
+ if(r==='Graphe & Journal'){const o=vhPL();
+  if(seg.length===1)return S(['#Graphe','#Journal','#Variables du graphe','#Variables du journal'],[B,'',SEL]);
+  if(seg[1]==='Graphe'&&seg.length===2)return S([],[VH.smp.on.plot?(VH.paused?'Reprendre':'Pause'):B,VH.smp.on.plot?'Arrêter':'Commencer','Légende'],'vplot');   // pendant l'acquisition : touche gauche = Pause / Reprendre (vue figée, l'enregistrement continue)
+  if(seg[1]==='Journal'&&seg.length===2){const L=VH.smp.log;return S(['Échantillons = '+(L?L.rows.length:0),...(L?L.cols:o.log).map((k,j)=>vhVarLbl(k)+' = '+(L&&L.rows.length?L.rows[L.rows.length-1][j+1]||'—':'—'))],[B,VH.smp.on.log?'Arrêter':'Commencer','Enregistrer'])}
+  const w=seg[1]==='Variables du graphe'?'plot':seg[1]==='Variables du journal'?'log':null;
   if(w&&seg.length===2)return S(o[w].length?o[w].map(k=>'[livre] '+vhVarLbl(k)):['[aucun] Aucune variable — touche « Ajouter »'],[B,o[w].length?'Supprimer':'','Ajouter']);
   return null}
  if(r==='Gestionnaire de fichiers'){
-  if(seg.length===1)return S(['#Interfaces','#CPF','#Log'],[B,'',SEL]);
+  if(seg.length===1)return S(['#Interfaces','#CPF','#Journal'],[B,'',SEL]);
   if(seg[1]==='Interfaces')return knLook(key,seg,S,B,SEL);
-  const ty=seg[1]==='CPF'?'cpf':seg[1]==='Log'?'log':null;if(!ty)return null;const fs=vhFiles(ty);
+  const ty=seg[1]==='CPF'?'cpf':seg[1]==='Journal'?'log':null;if(!ty)return null;const fs=vhFiles(ty);
   if(ty==='cpf')return cpfLook(key,seg,fs,S,B,SEL);
-  if(seg.length===2){const L=fs.map(f=>'[lien] '+f.name+' = '+vhShort(f.date));return ty==='cpf'?S(['[aucun] Enregistrer le fichier .cpf',...L],[B,'Supprimer',SEL]):S(L.length?L:['[aucun] Aucun fichier — Plot & Log › Log › Enregistrer'],[B,L.length?'Supprimer':'',SEL])}
+  if(seg.length===2){const L=fs.map(f=>'[lien] '+f.name+' = '+vhShort(f.date));return ty==='cpf'?S(['[aucun] Enregistrer le fichier .cpf',...L],[B,'Supprimer',SEL]):S(L.length?L:['[aucun] Aucun fichier — Graphe & Journal › Journal › Enregistrer'],[B,L.length?'Supprimer':'',SEL])}
   const f=fs.find(x=>x.name===seg[2]);if(!f)return null;
   if(ty==='cpf'&&seg.length===3)return S(['#Différences avec le variateur','Variateur = '+(f.dev||'—'),...f.vals.map(v=>v[1]+' = '+v[2])],[B,'Supprimer',SEL]);
   if(ty==='cpf'&&seg.length===4&&seg[3]==='Différences avec le variateur'){const cur=vhCurVals(),diff=f.vals.filter(v=>{const c=cur.get(v[0]+'\n'+v[1]);return c!=null&&c!=='—'&&c!==v[2]});
@@ -1599,8 +1599,8 @@ function vhViewHTML(s){return vhHead(s)+(s.view==='vplot'?`<div class="vplot">${
 const VH_PW=[1000,2000,5000,10000,20000,30000,60000];
 // Redessin du Plot calé sur l'affichage du téléphone (requestAnimationFrame), au plus ~30 images/s, seulement s'il y a du nouveau
 let vhPD=false,vhPT=0;function vhPlotDirty(){if(vhPD)return;vhPD=true;requestAnimationFrame(function f(ts){if(ts-vhPT<30){requestAnimationFrame(f);return}vhPD=false;vhPT=ts;
- if(LP!=='Plot & Log/Plot'||VH.pa||document.getElementById('vpk'))return;const b=document.querySelector('#lcd .vplot');if(b)b.innerHTML=vhPlotBody()})}
-function vhPlotKey(k){if(LP!=='Plot & Log/Plot')return false;const P_=VH.smp.plot||[],last=Math.max(0,...P_.map(p=>p.v.length?p.v[p.v.length-1][0]:0)),first=Math.min(...P_.filter(p=>p.v.length).map(p=>p.v[0][0]));
+ if(LP!=='Graphe & Journal/Graphe'||VH.pa||document.getElementById('vpk'))return;const b=document.querySelector('#lcd .vplot');if(b)b.innerHTML=vhPlotBody()})}
+function vhPlotKey(k){if(LP!=='Graphe & Journal/Graphe')return false;const P_=VH.smp.plot||[],last=Math.max(0,...P_.map(p=>p.v.length?p.v[p.v.length-1][0]:0)),first=Math.min(...P_.filter(p=>p.v.length).map(p=>p.v[0][0]));
  const pw=VH.pw||10000,i=VH_PW.indexOf(pw);
  if(k==='+'||k==='Add')VH.pw=VH_PW[Math.max(0,(i<0?3:i)-1)];
  else if(k==='-'||k==='Subtract')VH.pw=VH_PW[Math.min(VH_PW.length-1,(i<0?3:i)+1)];
@@ -1612,7 +1612,7 @@ function vhPlotPaint(){const b=document.querySelector('#lcd .vplot');if(b)b.inne
 // Glisser le doigt (ou la souris) sur le graphe = se promener dans le temps : vers la droite → passé, vers la gauche → retour vers le direct.
 // Marche à l'arrêt comme pendant l'acquisition (la vue se fige, l'enregistrement continue). Double appui = retour au direct.
 (()=>{let x0=null,a0=0,w=1,lastTap=0,raf=0;
- document.addEventListener('pointerdown',e=>{const pl=e.target.closest&&e.target.closest('#lcd .vplot');if(!pl||LP!=='Plot & Log/Plot')return;
+ document.addEventListener('pointerdown',e=>{const pl=e.target.closest&&e.target.closest('#lcd .vplot');if(!pl||LP!=='Graphe & Journal/Graphe')return;
   const P_=VH.smp.plot||[];const last=Math.max(0,...P_.map(p=>p.v.length?p.v[p.v.length-1][0]:0));if(!last)return;
   const now=Date.now();if(now-lastTap<300){VH.pa=null;lastTap=0;vhPlotPaint();return}lastTap=now;
   x0=e.clientX;a0=VH.pa||last;w=pl.getBoundingClientRect().width||1;try{pl.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()},true);
@@ -1626,7 +1626,7 @@ function vhFullRange(d,k){const r=vhRange(d,k);if(r)return r;const m=d&&d.cdfMap
  let a=+m[4],b=+m[5];if(m[8]!==7){const f=Math.pow(10,m[6]||0);a/=f;b/=f}if(!isFinite(a)||!isFinite(b)||a===b||Math.max(Math.abs(a),Math.abs(b))>=1e5)return null;return{min:Math.min(a,b),max:Math.max(a,b)}}
 function vhRange(d,k){const pk=d&&d.pick&&d.pick[k];if(pk&&pk.min!=null&&pk.max!=null&&pk.max>pk.min)return{min:pk.min,max:pk.max};return null}   // min/max du réglage seulement (les bornes brutes des objets sont souvent ±2^31)
 function vhPlotBody(){const P_=VH.smp.plot||[],fm=v=>Math.abs(v)>=100?v.toFixed(0):+v.toFixed(2),fmS=(v,st)=>{const d=Math.max(0,-Math.floor(Math.log10(st||1)+1e-9));return (+v.toFixed(d)).toLocaleString('fr-FR',{maximumFractionDigits:d})};
- if(!P_.length||!P_.some(p=>p.v.some(x=>x[1]!=null)))return `<div class="vmsg">${VH.smp.on.plot?'Acquisition…':MODE==='console'?'Touche « Commencer »':'Plot : mode Console (branché au variateur)'}</div>`;
+ if(!P_.length||!P_.some(p=>p.v.some(x=>x[1]!=null)))return `<div class="vmsg">${VH.smp.on.plot?'Acquisition…':MODE==='console'?'Touche « Commencer »':'Graphe : mode Console (branché au variateur)'}</div>`;
  const W=300,H=130,last=Math.max(...P_.map(p=>p.v.length?p.v[p.v.length-1][0]:0)),span=VH.pw||10000,tm=VH.pa&&VH.pa<last?VH.pa:(VH.pa=null,last),t0=tm-span;
  // chaque courbe a sa propre échelle verticale (sinon une valeur de 12 000 écrase une valeur de 500 en ligne plate)
  const seg=P_.map(p=>p.v.filter(x=>x[0]>=t0&&x[0]<=tm)),vis=seg.map(v=>v.filter(x=>x[1]!=null)),dv=nxDev(),R=vis.map((v,j)=>{const a=v.map(x=>x[1]);let lo=a.length?Math.min(...a):0,hi=a.length?Math.max(...a):1;
@@ -1660,10 +1660,10 @@ setInterval(async()=>{if(LP!=='CAN Surveiller'||!vhNavOn()||!VH.can.on||!window.
  let fr=[];try{fr=await window.pcan.read()}catch(e){}if(!fr||!fr.length)return;
  for(const f of fr){const id=f[1];let e=VH.can.ids.get(id);if(!e){e={id,n:0,per:0,lt:null,d:[]};VH.can.ids.set(id,e)}e.n++;if(e.lt!=null)e.per=f[0]-e.lt;e.lt=f[0];e.d=f[2]}
  if(LP==='CAN Surveiller'&&!document.getElementById('vpk'))navDraw()},300);
-// --- acquisition Plot & Log (nœud de session, comme les lectures de la console) ---
+// --- acquisition Graphe & Journal (nœud de session, comme les lectures de la console) ---
 function vhSmpToggle(w){const S=VH.smp;
- if(!S.on[w]){if(MODE!=='console'||!window.pcan||!window.pcan.uploadMany)return toast('Plot & Log : passe en mode Console (branché au variateur)');
-  const o=vhPL();if(!o[w].length)return toast('Ajoute d\'abord des variables (Liste des variables '+(w==='plot'?'Plot':'Log')+')');
+ if(!S.on[w]){if(MODE!=='console'||!window.pcan||!window.pcan.uploadMany)return toast('Graphe & Journal : passe en mode Console (branché au variateur)');
+  const o=vhPL();if(!o[w].length)return toast('Ajoute d\'abord des variables (Variables du '+(w==='plot'?'graphe':'journal')+')');
   if(w==='plot')S.plot=o.plot.map(k=>({k,v:[]}));else S.log={cols:o.log.slice(),rows:[]};S.on[w]=true;if(w==='plot'){VH.paused=false;VH.poff=0;VH.marks=[]}vhSmpRun();if(w==='plot')vhPdoStart()}
  else{S.on[w]=false;vhSmpRun();if(w==='plot')vhPdoStop()}navDraw()}
 // --- Plot rapide par les PDO : le variateur diffuse déjà certaines valeurs en continu (trames 0x180/0x280/0x380/0x480 + nœud, ~40 ms).
@@ -1714,7 +1714,7 @@ function vhPdoLive(pk){const S=VH.smp;if(!S.pdo)return false;for(const qs of S.p
 function vhPdoStop(){VH.smp.pdo=null}
 // Cadence fixe (le temps de lecture est compté dans la période, au lieu de s'y ajouter) ; 0 = au plus vite : un relevé enchaîne le suivant.
 // Si le bus est occupé par une autre lecture (écran, défauts), nouvel essai 15 ms plus tard au lieu de sauter toute une période.
-function vhSmpRun(wait){const S=VH.smp;clearTimeout(S.t);S.t=null;if(!S.on.plot&&!S.on.log)return;const v=parseInt(vhGet('Log & Plot temps de cycle')),per=isNaN(v)?0:Math.max(0,v);
+function vhSmpRun(wait){const S=VH.smp;clearTimeout(S.t);S.t=null;if(!S.on.plot&&!S.on.log)return;const v=parseInt(vhGet('Graphe & Journal : temps de cycle')),per=isNaN(v)?0:Math.max(0,v);
  S.t=setTimeout(async()=>{const t0=Date.now();let done=false;try{done=await vhSmpOnce()}catch(e){}vhSmpRun(done==='idle'?Math.max(200,per):done==='pdo'?Math.max(40,per):done?Math.max(0,per-(Date.now()-t0)):15)},wait==null?0:wait)}
 async function vhSmpOnce(){const S=VH.smp,d=nxDev();if(!d||!d.cdfMap||MODE!=='console'||CAN.busy||navLiveBusy||document.getElementById('vpk'))return false;
  const pk=S.pdo?S.pdo.keys:new Set();const plotSdo=S.on.plot&&!VH.paused?S.plot.map(x=>x.k).filter(k=>!vhPdoLive(k)):[],logSdo=S.on.log?S.log.cols.filter(k=>!pdoGet(d.cdfMap[k])):[];
@@ -1728,7 +1728,7 @@ async function vhSmpOnce(){const S=VH.smp,d=nxDev();if(!d||!d.cdfMap||MODE!=='co
  if(S.on.plot&&!VH.paused)for(const p of S.plot){if(!(p.k in val))continue;const v=val[p.k],tt=vhPlotT(t);if(p.v.length&&p.v[p.v.length-1][0]>tt)continue;p.v.push([tt,v?v.num:null]);if(p.v.length>3000)p.v.shift()}
  if(S.on.log){S.log.rows.push([t,...S.log.cols.map(k=>val[k]?val[k].disp:'')]);if(S.log.rows.length>5000)S.log.rows.shift()}
  if(document.getElementById('vpk'))return keys.length?true:'pdo';
- if(LP==='Plot & Log/Plot')vhPlotDirty();else if(LP==='Plot & Log/Log')navDraw();return keys.length?true:'pdo'}
+ if(LP==='Graphe & Journal/Graphe')vhPlotDirty();else if(LP==='Graphe & Journal/Journal')navDraw();return keys.length?true:'pdo'}
 // --- actions ---
 function vhChoose(title,list,cb){const ov=document.createElement('div');ov.id='vpk';const box=document.createElement('div');box.className='box';ov.appendChild(box);
  const close=()=>{ov.remove();document.removeEventListener('keydown',onEsc)},onEsc=e=>{if(e.key==='Escape'){e.preventDefault();close()}};
@@ -1739,18 +1739,18 @@ function vhChoose(title,list,cb){const ov=document.createElement('div');ov.id='v
  dd.appendChild(menu);box.appendChild(dd);const vx=document.createElement('div');vx.className='vx';const c=document.createElement('button');c.type='button';c.textContent='Annuler';c.onclick=close;vx.appendChild(c);box.appendChild(vx);document.body.appendChild(ov)}
 function vhVarAdd(w){const o=vhPL(),max=w==='plot'?6:16;if(o[w].length>=max)return toast('Maximum '+max+' variables');
  const L=vhVars().filter(v=>!o[w].includes(v.key));if(!L.length)return toast(nxDev()?'Aucune variable de surveillance disponible':'Aucun dispositif connecté');
- vhChoose('Ajouter à la liste '+(w==='plot'?'Plot':'Log'),L.map(v=>({l:vhVarLbl(v.key),k:v.key})),x=>{const o2=vhPL();if(!o2[w].includes(x.k))o2[w].push(x.k);vhPLsave(o2);navDraw()})}
+ vhChoose('Ajouter à la liste du '+(w==='plot'?'graphe':'journal'),L.map(v=>({l:vhVarLbl(v.key),k:v.key})),x=>{const o2=vhPL();if(!o2[w].includes(x.k))o2[w].push(x.k);vhPLsave(o2);navDraw()})}
 function vhAddTo(path,nm){const d=nxDev(),key=path+'\n'+nm,mon=d&&d.cdfMap&&d.cdfMap[key]&&/monitor|surveill/i.test(path);
- const L=[{l:'Favoris',w:'fav'}].concat(mon?[{l:'Plot',w:'plot'},{l:'Log',w:'log'}]:[]);
+ const L=[{l:'Favoris',w:'fav'}].concat(mon?[{l:'Graphe',w:'plot'},{l:'Journal',w:'log'}]:[]);
  vhChoose('Ajouter « '+nm+' » à',L,x=>{if(x.w==='fav'){if(!nxFavs().some(f=>f.p===path&&f.n===nm))nxFavToggle(path,nm);else toast('Déjà dans les favoris');return}
   const o=vhPL(),max=x.w==='plot'?6:16;if(o[x.w].includes(key))return toast('Déjà dans la liste '+x.l);if(o[x.w].length>=max)return toast('Maximum '+max+' variables');o[x.w].push(key);vhPLsave(o);toast('Ajouté à la liste '+x.l)})}
 // Appui long sur OK (téléphone) : menu de la ligne — favori (ajouter / retirer), Plot, Log (variables Monitor), copier la valeur
 function vhRowMenu(){const row=document.querySelector('#lcd .row.sel');if(!row)return false;const nm=((row.querySelector('.n')||{}).textContent||'').trim(),path=LP;if(!nm||vhRoot(path)||path==='Dispositifs')return false;
  const v=row.querySelector('.v'),val=v?(v.dataset.v||v.textContent).trim():'',d=nxDev(),key=path+'\n'+nm,mon=d&&d.cdfMap&&d.cdfMap[key]&&/monitor|surveill/i.test(path),fav=nxFavs().some(f=>f.p===path&&f.n===nm);
- const L=[{l:fav?'Retirer des favoris':'Ajouter aux favoris',w:'fav'}].concat(mon?[{l:'Ajouter au Plot',w:'plot'},{l:'Ajouter au Log',w:'log'}]:[]).concat(val?[{l:'Copier la valeur ('+val+')',w:'copy'}]:[]);
+ const L=[{l:fav?'Retirer des favoris':'Ajouter aux favoris',w:'fav'}].concat(mon?[{l:'Ajouter au graphe',w:'plot'},{l:'Ajouter au journal',w:'log'}]:[]).concat(val?[{l:'Copier la valeur ('+val+')',w:'copy'}]:[]);
  vhChoose(nm,L,x=>{if(x.w==='fav'){nxFavToggle(path,nm);return toast(fav?'Retiré des favoris':'Ajouté aux favoris')}
   if(x.w==='copy'){(navigator.clipboard?navigator.clipboard.writeText(nm+' = '+val):Promise.reject()).then(()=>toast('Copié : '+nm+' = '+val),()=>toast('Copie impossible'));return}
-  const o=vhPL(),max=x.w==='plot'?6:16,lb=x.w==='plot'?'Plot':'Log';if(o[x.w].includes(key))return toast('Déjà dans la liste '+lb);if(o[x.w].length>=max)return toast('Maximum '+max+' variables');o[x.w].push(key);vhPLsave(o);toast('Ajouté à la liste '+lb)});return true}
+  const o=vhPL(),max=x.w==='plot'?6:16,lb=x.w==='plot'?'du graphe':'du journal';if(o[x.w].includes(key))return toast('Déjà dans la liste '+lb);if(o[x.w].length>=max)return toast('Maximum '+max+' variables');o[x.w].push(key);vhPLsave(o);toast('Ajouté à la liste '+lb)});return true}
 // ===== Sauvegardes (Gestionnaire de fichiers › CPF) : enregistrer un chariot, différences, comparer, restaurer (avec copie de sécurité
 // et retour arrière), démo hors chariot, partager / importer. Fichier : {ty:'cpf',name,date,dev,serial,dirSig,vals:[[chemin,nom,affichage,octets hex]]}.
 const cpfD=ms=>{const d=new Date(ms);return vhZ(d.getDate())+'/'+vhZ(d.getMonth()+1)+'/'+String(d.getFullYear()).slice(2)+' '+vhZ(d.getHours())+':'+vhZ(d.getMinutes())};
@@ -1822,7 +1822,7 @@ async function vhCpfSave(){const d=nxDev();if(!d||!d.menus||!d.cdfMap)return toa
   catch(e){return toast('Lecture interrompue : fichier non créé')}finally{navLiveBusy=false}}
  const name=cpfName(d),a=vhFiles();a.push({ty:'cpf',name,date:Date.now(),dev:d.name,serial:d.serial,dirSig:d.dirSig,vals});if(vhFilesSave(a)){toast('Enregistré : '+name);if(LP==='Gestionnaire de fichiers/CPF')navDraw()}}
 function vhLogSave(){const L=VH.smp.log,d=nxDev();if(!L||!L.rows.length)return toast('Rien à enregistrer : touche « Commencer »');
- const name=vhFname(),a=vhFiles();a.push({ty:'log',name,date:Date.now(),dev:d?d.name:'',cols:L.cols.map(vhVarLbl),rows:L.rows.slice()});if(vhFilesSave(a))toast('Enregistré dans Gestionnaire de fichiers › Log : '+name)}
+ const name=vhFname(),a=vhFiles();a.push({ty:'log',name,date:Date.now(),dev:d?d.name:'',cols:L.cols.map(vhVarLbl),rows:L.rows.slice()});if(vhFilesSave(a))toast('Enregistré dans Gestionnaire de fichiers › Journal : '+name)}
 function vhLogExport(name){const f=vhFiles('log').find(x=>x.name===name);if(!f)return;const dc=vhGet('Séparateur décimal'),fx=v=>dc===','?String(v).replace(/\./g,','):String(v),t0=f.rows.length?f.rows[0][0]:0;
  const csv=['Temps (s);'+f.cols.join(';'),...f.rows.map(r=>fx(((r[0]-t0)/1000).toFixed(3))+';'+r.slice(1).map(fx).join(';'))].join('\r\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download=name+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Export : '+name+'.csv')}
@@ -1841,10 +1841,10 @@ function vhOpen(i){const k=LP||'',seg=k.split('/');if(VD.load)return true;
  if(k==='Favoris'){const x=nxFavs()[ix];if(x)nxGo(x.p,x.n);return true}
  if(k==='Paramètres de HHP'){if(nm==='Supprimer les favoris'){if(!nxFavs().length)return toast('Aucun favori'),true;if(confirm('Supprimer tous les favoris de '+nxScope()+' ?')){nxFavSave([]);toast('Favoris supprimés')}return true}
   if(nm.startsWith('Information'))return go(k+'/'+nm);return true}
- if(k==='Plot & Log')return go(k+'/'+nm);
- if(k==='Plot & Log/Plot'){VH.legend=!VH.legend;navDraw();return true}
- if(k==='Plot & Log/Log'){vhLogSave();return true}
- if(/^Plot & Log\/Liste des variables (Plot|Log)$/.test(k)){vhVarAdd(k.endsWith('Plot')?'plot':'log');return true}
+ if(k==='Graphe & Journal')return go(k+'/'+nm);
+ if(k==='Graphe & Journal/Graphe'){VH.legend=!VH.legend;navDraw();return true}
+ if(k==='Graphe & Journal/Journal'){vhLogSave();return true}
+ if(/^Graphe & Journal\/Variables du (graphe|journal)$/.test(k)){vhVarAdd(k.endsWith('graphe')?'plot':'log');return true}
  if(k==='Gestionnaire de fichiers'){if(nm==='Interfaces')knRefresh();return go(k+'/'+nm)}
  if(k==='Gestionnaire de fichiers/Interfaces'){const n=knList().length;if(ix<n)return go(k+'/'+nm);if(nm==='Exporter tout')knExport();else if(nm==='Importer')knImport();return true}
  if(seg[1]==='Interfaces'&&seg.length===3){if(nm==='Ouvrir')knOpen(seg[2]);else if(nm==='Marque')knEdit(seg[2],'brand','Marque (ex. Hangcha, Linde, Still…)');else if(nm==='N° de parc')knEdit(seg[2],'parc','N° de parc');return true}
@@ -1853,8 +1853,8 @@ function vhOpen(i){const k=LP||'',seg=k.split('/');if(VD.load)return true;
  if(seg[1]==='CPF'&&seg.length===4&&seg[3]==='Comparer'){if(vhFiles('cpf').length>1)return go(k+'/'+nm);return true}
  if(seg[1]==='CPF'&&seg.length===4&&seg[3]==='Restaurer'){if(/^Lancer/.test(nm))cpfRestore(seg[2]);return true}
  if(seg[1]==='CPF'&&seg.length===4&&seg[3]==='Différences'){if((sc.sk||[])[2]==='Restaurer')return go(seg.slice(0,3).join('/')+'/Restaurer');return true}
- if(k==='Gestionnaire de fichiers/Log'){if(vhFiles('log').length)return go(k+'/'+nm);return true}
- if(seg[1]==='Log'&&seg.length===3){vhLogExport(seg[2]);return true}
+ if(k==='Gestionnaire de fichiers/Journal'){if(vhFiles('log').length)return go(k+'/'+nm);return true}
+ if(seg[1]==='Journal'&&seg.length===3){vhLogExport(seg[2]);return true}
  if(k==='CAN Surveiller'){VH.can.on=!VH.can.on;navDraw();return true}
  if(k==='Flash'){if(ix===2){toast('Mise à jour de modules : non prise en charge par Guide Curtis (protection du variateur)');return true}if(ix===0)vhVerRead();return go(k+'/'+nm)}
  return true}
@@ -1862,9 +1862,9 @@ function vhSk(){const sc=navScr(),k=LP||'',seg=k.split('/'),ix=NAV[LP]||0,nm=ite
  if(k==='Dispositifs'&&vdLive()){if(window.pcan.web&&!BLE.attached){if(window.bleConnectUI)window.bleConnectUI();return}if(!VD.load){VD.t=0;vdScan()}return}
  if(!vhRoot(k)){if(sc.view!=='home'&&(sc.sk||[])[1]==='Ajouter à')vhAddTo(k,nm);return}
  if(k==='Favoris'){const a=nxFavs();if(a[ix]){a.splice(ix,1);nxFavSave(a);navDraw()}return}
- if(k==='Plot & Log/Plot')return vhSmpToggle('plot');
- if(k==='Plot & Log/Log')return vhSmpToggle('log');
- if(/^Plot & Log\/Liste des variables (Plot|Log)$/.test(k)){const w=k.endsWith('Plot')?'plot':'log',o=vhPL();if(o[w][ix]!=null){o[w].splice(ix,1);vhPLsave(o);navDraw()}return}
+ if(k==='Graphe & Journal/Graphe')return vhSmpToggle('plot');
+ if(k==='Graphe & Journal/Journal')return vhSmpToggle('log');
+ if(/^Graphe & Journal\/Variables du (graphe|journal)$/.test(k)){const w=k.endsWith('graphe')?'plot':'log',o=vhPL();if(o[w][ix]!=null){o[w].splice(ix,1);vhPLsave(o);navDraw()}return}
  if(seg[0]==='Gestionnaire de fichiers'&&seg[1]==='Interfaces'){const t=seg.length===3?seg[2]:(ix<knList().length?nm:null);if(t)knDel(t);return}
  if(seg[0]==='Gestionnaire de fichiers'&&seg.length>=2&&seg.length<=3){const ty=seg[1]==='CPF'?'cpf':'log',fs=vhFiles(ty);
   const name=seg.length===3?seg[2]:(ty==='cpf'?(ix>0&&ix<=fs.length?nm:null):(fs.length?nm:null));if(!name)return;
@@ -2045,7 +2045,7 @@ function vhHome0(){if(MODE==='console'){RO=!RO;try{localStorage.setItem('gcRO',R
 function vhPause(on){VH.paused=!!on;if(!on){VH.resync=true;VH.pa=null}}
 // heure d'un nouveau point sur l'axe du Plot : au premier point après une reprise, le décalage est recalé pour qu'il suive le dernier point (pas de trou)
 function vhPlotT(t){if(VH.resync){VH.resync=false;const last=Math.max(0,...(VH.smp.plot||[]).map(p=>p.v.length?p.v[p.v.length-1][0]:0));if(last){VH.poff=t-last-40;(VH.marks=VH.marks||[]).push(last+20)}}return t-(VH.poff||0)}
-const vhK1=()=>{if(LP==='Plot & Log/Plot'&&VH.smp.on.plot){vhPause(!VH.paused);vhBeep();return navDraw()}return navScr().view==='home'?vhHome0():navBack()};
+const vhK1=()=>{if(LP==='Graphe & Journal/Graphe'&&VH.smp.on.plot){vhPause(!VH.paused);vhBeep();return navDraw()}return navScr().view==='home'?vhHome0():navBack()};
 // « Arr » : libellé de la console pour Arrêt (écran rétro) ; la valeur réelle reste dans data-v
 const vDisp=t=>t==='Arrêt'&&document.body.classList.contains('retro')?'Arr':t;
 const parse=(txt,title='')=>{const vIc=/monitor/i.test(title)?'livre':'crayon',faultScr=/fault|d[ée]faut|erreur/i.test(title);const L=txt.split('\n').filter(l=>l.trim()!=='');let sel=0;const it=L.map((l,i)=>{l=l.trim();if(l.startsWith('*')){sel=i;l=l.slice(1).trim()}
@@ -2090,7 +2090,7 @@ function drawSheet(){$('shT').textContent=P.name;$('shI').textContent=P.intro||'
 $('bSheet').onclick=()=>{drawSheet();document.body.classList.add('sheet');scrollTo(0,0)};
 $('shClose').onclick=()=>document.body.classList.remove('sheet');
 $('shPrint').onclick=()=>{try{window.print()}catch(e){}setTimeout(()=>toast('Si rien ne s\'ouvre : menu du navigateur › Imprimer › Enregistrer en PDF'),400)};
-const GL={dev:'Dispositifs',list:'Programmeur',plot:'Plot & Log',can:'CAN',flash:'Flash',folder:'Fichiers',star:'Favoris',hhp:'HHP'};
+const GL={dev:'Dispositifs',list:'Programmeur',plot:'Graphe & Journal',can:'CAN',flash:'Flash',folder:'Fichiers',star:'Favoris',hhp:'HHP'};
 let PALO=false; // sélecteur d'icônes de l'accueil déplié ?
 function drawPal(){{const b=$('lLvl'),k=MODE==='build'&&LP?LP.lastIndexOf('/'):-1;b.hidden=k<=0;if(k>0)b.textContent='⤒ Supprimer le niveau « '+LP.slice(k+1)+' »'}const h=S().view==='home';
  // Accueil : les tuiles ont des icônes fixes → sélecteur replié derrière un lien discret
@@ -2111,7 +2111,7 @@ const onEdit=()=>{P.intro=$('pIntro').value;if(!typing){snap();typing=setTimeout
 ['fView','pName','pIntro','fTitle','fItems','s1','s2','s3','fNote'].forEach(id=>$(id).addEventListener(id==='fView'?'change':'input',onEdit));
 $('steps').addEventListener('click',e=>{if(sNoClick)return;const b=e.target.closest('button');if(b){cur=+b.dataset.i;all()}});
 const blank=()=>({title:"Nouvel écran",items:"* # Élément 1\n# Élément 2",sk:SK.slice(),note:""});
-const HOME_ITEMS="* Dispositifs\nProgrammeur\nPlot & Log\nCAN Surveiller\nFlash\nGestionnaire de fichiers\nFavoris\nParamètres de HHP",HOME_SK=["Mode hors connexion","","Sélectionner"];
+const HOME_ITEMS="* Dispositifs\nProgrammeur\nGraphe & Journal\nCAN Surveiller\nFlash\nGestionnaire de fichiers\nFavoris\nParamètres de HHP",HOME_SK=["Mode hors connexion","","Sélectionner"];
 const homeDef=()=>({view:"home",title:"Accueil",items:HOME_ITEMS,sk:HOME_SK.slice(),note:""});
 $('sAdd').onclick=()=>{snap();P.steps.splice(cur+1,0,blank());cur++;all()};
 $('sDup').onclick=()=>{snap();P.steps.splice(cur+1,0,structuredClone(P.steps[cur]));cur++;all()};
@@ -3592,7 +3592,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  const sync=()=>{const c=ctxKey(),b=K.querySelector('.msk .mk[data-k=Ctx]');if(b){b.textContent=c.t||'—';b.style.opacity=c.t?1:.45}
   // les touches montrent ce qu'elles feront maintenant : OK = ❚❚ / ▶ (Plot), › (ouvrir un dossier, un défaut), ✎ (régler), OK grisé (rien à faire) ;
   // la bascule + / − s'éteint quand il n'y a rien à régler (sauf Plot : zoom)
-  const o=K.querySelector('.mk.ok'),row=document.querySelector('#lcd .row.sel'),plot=LP==='Plot & Log/Plot';
+  const o=K.querySelector('.mk.ok'),row=document.querySelector('#lcd .row.sel'),plot=LP==='Graphe & Journal/Graphe';
   const dev=LP==='Dispositifs'&&row&&/Nud:/.test(row.textContent);
   const m=plot&&VH.smp.on.plot?(VH.paused?'play':'pause'):plot?'ok':dev?(/connecté/.test(row.textContent)?'open':'plug'):row?(row.querySelector('.pe-c')?'edit':row.querySelector('.mi,.fi,.li')?'open':row.querySelector('.pe-l')?'none':'ok'):'ok';
   if(o&&o.dataset.ic!==m){o.dataset.ic=m;o.innerHTML=OKI[m];o.classList.toggle('dim',m==='none')}
@@ -3684,7 +3684,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  let backT=0,okT=0;const hold=k=>{tick();clearTimeout(rep);clearInterval(rep);rep=null;
   if(k==='Back'){if(document.getElementById('vpk')){press('Escape');return}backT=setTimeout(()=>{backT=0;tick();if(isNav()){setMode(MODE);LP='Accueil';navDraw()}},600);return}   // appui long = accueil (au relâchement sinon : retour)
   if(k==='Ctx'){const c=ctxKey();if(c.t)press(c.k);return}
-  if(k==='Enter'&&LP==='Plot & Log/Plot'&&!document.getElementById('vpk')){if(VH.smp.on.plot){vhPause(!VH.paused);navDraw()}return}   // Plot : OK = Pause / Reprendre
+  if(k==='Enter'&&LP==='Graphe & Journal/Graphe'&&!document.getElementById('vpk')){if(VH.smp.on.plot){vhPause(!VH.paused);navDraw()}return}   // Plot : OK = Pause / Reprendre
   if(k==='Enter'&&!document.getElementById('vpk')&&document.querySelector('#lcd .row.sel')&&!vhRoot(LP)&&LP!=='Dispositifs'){okT=setTimeout(()=>{okT=0;tick();vhRowMenu()},550);return}   // OK sur une ligne : appui long = menu de la ligne, appui court (au relâchement) = action habituelle
   press(k);if(k==='+'||k==='-')K.querySelector('.mrock').dataset.dir=k;if(k==='ArrowUp'||k==='ArrowDown'||k==='+'||k==='-')rep=setTimeout(()=>{rep=setInterval(()=>press(k),k==='+'||k==='-'?250:110)},420)};   // +/− écrivent sur le variateur en direct : répétition plus lente   // maintien = défilement
  K.addEventListener('pointerdown',e=>{const b=e.target.closest('.mk');if(!b)return;e.preventDefault();b.classList.add('on');hold(b.dataset.k)});
@@ -3755,7 +3755,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  addEventListener('resize',fit);setTimeout(fit,0);new MutationObserver(()=>setTimeout(fit,0)).observe(B,{attributes:true,attributeFilter:['class']});
  // hors ligne : service worker
  { // mise à jour garantie, indépendante du service worker : version en ligne relue à l'ouverture et à chaque retour sur l'app
-  const cur='b55db9e94d';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
+  const cur='6b9cf0c044';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
   chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});setInterval(()=>{if(!document.hidden)chk()},60000)}
  if('serviceWorker' in navigator){   // nouvelle version : vérifiée à chaque ouverture / retour sur l'app, page rechargée une fois dès qu'elle est installée
   const had=!!navigator.serviceWorker.controller;let rl=false;
