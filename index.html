@@ -1545,7 +1545,7 @@ function vhLook(key){if(!vhRoot(key))return null;const seg=key.split('/'),r=seg[
   return null}
  if(r==='Plot & Log'){const o=vhPL();
   if(seg.length===1)return S(['#Plot','#Log','#Liste des variables Plot','#Liste des variables Log'],[B,'',SEL]);
-  if(seg[1]==='Plot'&&seg.length===2)return S([],[VH.smp.on.plot?(VH.pa?'Reprendre':'Pause'):B,VH.smp.on.plot?'Arrêter':'Commencer','Légende'],'vplot');   // pendant l'acquisition : touche gauche = Pause / Reprendre (vue figée, l'enregistrement continue)
+  if(seg[1]==='Plot'&&seg.length===2)return S([],[VH.smp.on.plot?(VH.paused?'Reprendre':'Pause'):B,VH.smp.on.plot?'Arrêter':'Commencer','Légende'],'vplot');   // pendant l'acquisition : touche gauche = Pause / Reprendre (vue figée, l'enregistrement continue)
   if(seg[1]==='Log'&&seg.length===2){const L=VH.smp.log;return S(['Échantillons = '+(L?L.rows.length:0),...(L?L.cols:o.log).map((k,j)=>vhVarLbl(k)+' = '+(L&&L.rows.length?L.rows[L.rows.length-1][j+1]||'—':'—'))],[B,VH.smp.on.log?'Arrêter':'Commencer','Enregistrer'])}
   const w=seg[1]==='Liste des variables Plot'?'plot':seg[1]==='Liste des variables Log'?'log':null;
   if(w&&seg.length===2)return S(o[w].length?o[w].map(k=>'[livre] '+vhVarLbl(k)):['[aucun] Aucune variable — touche « Ajouter »'],[B,o[w].length?'Supprimer':'','Ajouter']);
@@ -1592,7 +1592,7 @@ function vhPlotKey(k){if(LP!=='Plot & Log/Plot')return false;const P_=VH.smp.plo
  else if(k==='ArrowRight'){if(VH.pa){VH.pa+=pw/2;if(VH.pa>=last)VH.pa=null}}
  else return false;vhBeep();vhPlotPaint();return true}
 // Redessin du graphe ; l'écran entier seulement si l'état figé/direct change (libellé Pause / Reprendre)
-let vhPaSt=false;function vhPlotPaint(){const st=!!VH.pa;if(st!==vhPaSt){vhPaSt=st;if(VH.smp.on.plot)return navDraw()}const b=document.querySelector('#lcd .vplot');if(b)b.innerHTML=vhPlotBody()}
+function vhPlotPaint(){const b=document.querySelector('#lcd .vplot');if(b)b.innerHTML=vhPlotBody()}
 // Glisser le doigt (ou la souris) sur le graphe = se promener dans le temps : vers la droite → passé, vers la gauche → retour vers le direct.
 // Marche à l'arrêt comme pendant l'acquisition (la vue se fige, l'enregistrement continue). Double appui = retour au direct.
 (()=>{let x0=null,a0=0,w=1,lastTap=0,raf=0;
@@ -1608,12 +1608,13 @@ function vhPlotBody(){const P_=VH.smp.plot||[],fm=v=>Math.abs(v)>=100?v.toFixed(
  if(!P_.length||!P_.some(p=>p.v.some(x=>x[1]!=null)))return `<div class="vmsg">${VH.smp.on.plot?'Acquisition…':MODE==='console'?'Touche « Commencer »':'Plot : mode Console (branché au variateur)'}</div>`;
  const W=300,H=130,last=Math.max(...P_.map(p=>p.v.length?p.v[p.v.length-1][0]:0)),span=VH.pw||10000,tm=VH.pa&&VH.pa<last?VH.pa:(VH.pa=null,last),t0=tm-span;
  // chaque courbe a sa propre échelle verticale (sinon une valeur de 12 000 écrase une valeur de 500 en ligne plate)
- const vis=P_.map(p=>p.v.filter(x=>x[1]!=null&&x[0]>=t0&&x[0]<=tm)),R=vis.map(v=>{const a=v.map(x=>x[1]);let lo=a.length?Math.min(...a):0,hi=a.length?Math.max(...a):1;if(lo===hi){lo-=1;hi+=1}else{const m=(hi-lo)*.06;lo-=m;hi+=m}return{lo,hi}});
+ const seg=P_.map(p=>p.v.filter(x=>x[0]>=t0&&x[0]<=tm)),vis=seg.map(v=>v.filter(x=>x[1]!=null)),R=vis.map(v=>{const a=v.map(x=>x[1]);let lo=a.length?Math.min(...a):0,hi=a.length?Math.max(...a):1;if(lo===hi){lo-=1;hi+=1}else{const m=(hi-lo)*.06;lo-=m;hi+=m}return{lo,hi}});
  const X=t=>((t-t0)/span*W).toFixed(1),Yj=(j,v)=>(H-4-(v-R[j].lo)/(R[j].hi-R[j].lo)*(H-8)).toFixed(1);
  const grid=[1,2,3].map(j=>`<line x1="0" x2="${W}" y1="${H*j/4}" y2="${H*j/4}" stroke="#d6dbef" stroke-width="1"/>`).join('')+[1,2,3,4,5].map(j=>`<line y1="0" y2="${H}" x1="${W*j/6}" x2="${W*j/6}" stroke="#e4e8f5" stroke-width="1"/>`).join('');
  const thin=v=>{if(v.length<=W*2)return v;const o=[],c=new Map();for(const x of v){const k=Math.floor((x[0]-t0)/span*W);let b=c.get(k);if(!b){b={mn:x,mx:x};c.set(k,b)}else{if(x[1]<b.mn[1])b.mn=x;if(x[1]>b.mx[1])b.mx=x}}
   for(const b of c.values()){if(b.mn===b.mx)o.push(b.mn);else if(b.mn[0]<b.mx[0])o.push(b.mn,b.mx);else o.push(b.mx,b.mn)}return o};
- const lines=vis.map((v,j)=>{const pts=thin(v).map(x=>X(x[0])+','+Yj(j,x[1])).join(' ');return pts?`<polyline points="${pts}" fill="none" stroke="${VH_COL[j%6]}" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`:''}).join('');
+ const lines=seg.map((v,j)=>{const parts=[[]];for(const x of v){if(x[1]==null){if(parts[parts.length-1].length)parts.push([])}else parts[parts.length-1].push(x)}
+  return parts.map(pv=>{const pts=thin(pv).map(x=>X(x[0])+','+Yj(j,x[1])).join(' ');return pts?`<polyline points="${pts}" fill="none" stroke="${VH_COL[j%6]}" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`:''}).join('')}).join('');
  const leg=VH.legend?`<div class="vleg">${P_.map((p,j)=>{const l=p.v.length?p.v[p.v.length-1][1]:null;return `<span><i style="background:${VH_COL[j%6]}"></i>${esc(vhVarLbl(p.k))} : ${l==null?'—':l}</span>`}).join('')}</div>`:'';
  const sp=span>=1000?Math.round(span/1000)+' s':span+' ms',back=VH.pa?' · ⏸ −'+Math.round((last-tm)/1000)+' s':'';
  return `<div class="vpa"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${grid}${lines}</svg><div class="vax"><span>${R.map((r,j)=>`<b style="color:${VH_COL[j%6]}">${fm(r.hi)}</b>`).join(' ')}</span><span>${R.map((r,j)=>`<b style="color:${VH_COL[j%6]}">${fm(r.lo)}</b>`).join(' ')}</span></div><div class="vt">${sp}${back}</div></div>${leg}`}
@@ -1631,7 +1632,7 @@ setInterval(async()=>{if(LP!=='CAN Surveiller'||!vhNavOn()||!VH.can.on||!window.
 function vhSmpToggle(w){const S=VH.smp;
  if(!S.on[w]){if(MODE!=='console'||!window.pcan||!window.pcan.uploadMany)return toast('Plot & Log : passe en mode Console (branché au variateur)');
   const o=vhPL();if(!o[w].length)return toast('Ajoute d\'abord des variables (Liste des variables '+(w==='plot'?'Plot':'Log')+')');
-  if(w==='plot')S.plot=o.plot.map(k=>({k,v:[]}));else S.log={cols:o.log.slice(),rows:[]};S.on[w]=true;vhSmpRun();if(w==='plot')vhPdoStart()}
+  if(w==='plot')S.plot=o.plot.map(k=>({k,v:[]}));else S.log={cols:o.log.slice(),rows:[]};S.on[w]=true;if(w==='plot')VH.paused=false;vhSmpRun();if(w==='plot')vhPdoStart()}
  else{S.on[w]=false;vhSmpRun();if(w==='plot')vhPdoStop()}navDraw()}
 // --- Plot rapide par les PDO : le variateur diffuse déjà certaines valeurs en continu (trames 0x180/0x280/0x380/0x480 + nœud, ~40 ms).
 // On lit une fois sa table de diffusion (CANopen standard : 0x1800+i:1 = COB-ID, 0x1A00+i = objets transportés), puis chaque variable
@@ -1656,7 +1657,7 @@ async function pdoEnsure(){if(MODE!=='console'||!P.dev||!window.pcan||!window.pc
   let fr=[];try{fr=await window.pcan.read()}catch(e){}const now=Date.now(),S=VH.smp,pl=S.on&&S.on.plot&&S.pdo;
   for(const f of fr){const g=PDOS.M&&PDOS.M.get(f[1]);if(!g)continue;if(PDOS.t0==null)PDOS.t0=now-f[0];const t=PDOS.t0+f[0];
    for(const x of g){const b=f[2].slice(x.o,x.o+x.n);if(b.length<x.n)continue;PDOS.V[x.k]={b,t:now};
-    if(pl)for(const q of S.pdo.byObj.get(x.k)||[]){const raw=lvRaw(b,{meta:q.m});if(raw==null)continue;q.p.v.push([t,vhNum(trcFmt(q.m,raw))]);if(q.p.v.length>3000)q.p.v.shift()}}}
+    if(pl&&!VH.paused)for(const q of S.pdo.byObj.get(x.k)||[]){const raw=lvRaw(b,{meta:q.m});if(raw==null)continue;q.p.v.push([t,vhNum(trcFmt(q.m,raw))]);if(q.p.v.length>3000)q.p.v.shift()}}}
   if(pl&&now-last>100&&LP==='Plot & Log/Plot'&&!VH.pa&&!document.getElementById('vpk')){last=now;const b=document.querySelector('#lcd .vplot');if(b)b.innerHTML=vhPlotBody()}},40)}   // affichage ≤ 10 images/s
 function pdoOff(){if(PDOS.T){clearInterval(PDOS.T);PDOS.T=null}if(PDOS.node!=null&&PDOS.M&&PDOS.M.size&&window.blePdoFilter)window.blePdoFilter(PDOS.node,false);PDOS.node=null;PDOS.M=null;PDOS.V={};PDOS.t0=null}
 const pdoGet=m=>{const v=m&&PDOS.V[m[0]+'.'+m[1]];return v&&Date.now()-v.t<600?v.b:null};   // valeur diffusée récente (< 0,6 s) ou null
@@ -1670,7 +1671,7 @@ function vhPdoStop(){VH.smp.pdo=null}
 function vhSmpRun(wait){const S=VH.smp;clearTimeout(S.t);S.t=null;if(!S.on.plot&&!S.on.log)return;const v=parseInt(vhGet('Log & Plot temps de cycle')),per=isNaN(v)?0:Math.max(0,v);
  S.t=setTimeout(async()=>{const t0=Date.now();let done=false;try{done=await vhSmpOnce()}catch(e){}vhSmpRun(done==='idle'?Math.max(200,per):done==='pdo'?Math.max(40,per):done?Math.max(0,per-(Date.now()-t0)):15)},wait==null?0:wait)}
 async function vhSmpOnce(){const S=VH.smp,d=nxDev();if(!d||!d.cdfMap||MODE!=='console'||CAN.busy||navLiveBusy||document.getElementById('vpk'))return false;
- const pk=S.pdo?S.pdo.keys:new Set();const plotSdo=S.on.plot?S.plot.map(x=>x.k).filter(k=>!pk.has(k)):[],logSdo=S.on.log?S.log.cols.filter(k=>!pdoGet(d.cdfMap[k])):[];
+ const pk=S.pdo?S.pdo.keys:new Set();const plotSdo=S.on.plot&&!VH.paused?S.plot.map(x=>x.k).filter(k=>!pk.has(k)):[],logSdo=S.on.log?S.log.cols.filter(k=>!pdoGet(d.cdfMap[k])):[];
  const keys=[...new Set([...plotSdo,...logSdo])].filter(k=>d.cdfMap[k]);   // seulement ce qui n'est pas diffusé
  const pv={};if(S.on.log)for(const k of S.log.cols){const b=d.cdfMap[k]&&pdoGet(d.cdfMap[k]);if(b){const m=d.cdfMap[k],raw=lvRaw(b,{meta:m});if(raw!=null){const disp=trcFmt(m,raw);pv[k]={disp,num:vhNum(disp)}}}}   // colonnes du Log diffusées (PDO)
  if(!keys.length&&!Object.keys(pv).length)return 'idle';   // tout arrive par PDO : rien à demander
@@ -1678,7 +1679,7 @@ async function vhSmpOnce(){const S=VH.smp,d=nxDev();if(!d||!d.cdfMap||MODE!=='co
  finally{navLiveBusy=false;if(navLivePend){navLivePend=false;setTimeout(navRefreshLive,0)}}
  if(keys.length&&(!res||!res.ok))return true;const t=Date.now(),val=Object.assign({},pv);
  if(res&&res.res)res.res.forEach((x,i)=>{if(!x.ok)return;const m=d.cdfMap[keys[i]],raw=lvRaw(x.d,{meta:m});if(raw==null)return;const disp=trcFmt(m,raw);val[keys[i]]={disp,num:vhNum(disp)}});
- if(S.on.plot)for(const p of S.plot){if(pk.has(p.k))continue;const v=val[p.k];p.v.push([t,v?v.num:null]);if(p.v.length>3000)p.v.shift()}
+ if(S.on.plot&&!VH.paused)for(const p of S.plot){if(pk.has(p.k))continue;const v=val[p.k];p.v.push([t,v?v.num:null]);if(p.v.length>3000)p.v.shift()}
  if(S.on.log){S.log.rows.push([t,...S.log.cols.map(k=>val[k]?val[k].disp:'')]);if(S.log.rows.length>5000)S.log.rows.shift()}
  if(document.getElementById('vpk'))return keys.length?true:'pdo';
  if(LP==='Plot & Log/Plot'){if(!VH.pa){const b=document.querySelector('#lcd .vplot');if(b)b.innerHTML=vhPlotBody()}}else if(LP==='Plot & Log/Log')navDraw();return keys.length?true:'pdo'}
@@ -1938,7 +1939,10 @@ function vhHome0(){if(MODE==='console'){RO=!RO;try{localStorage.setItem('gcRO',R
  const n=P.dev?parseInt(P.dev):null;if(n!=null&&CAN.dev[n]&&CAN.dev[n].params&&CAN.dev[n].params.length&&!CAN.dev[n].blocked){setMode('console');navDraw();return toast('Connecté à '+(P.devs[P.dev]&&P.devs[P.dev].name||P.dev))}
  if(vdLive()){LP='Dispositifs';navDraw();navAnim('slide');return}
  toast('Connexion : logiciel Windows branché au bus (PCAN-USB)')}
-const vhK1=()=>{if(LP==='Plot & Log/Plot'&&VH.smp.on.plot){const P_=VH.smp.plot||[];VH.pa=VH.pa?null:(Math.max(0,...P_.map(p=>p.v.length?p.v[p.v.length-1][0]:0))||null);vhBeep();return navDraw()}return navScr().view==='home'?vhHome0():navBack()};
+// Pause = la lecture du Plot ne prend plus les nouvelles valeurs ; Reprendre = les points repartent à la suite (coupure marquée par un point vide :
+// pas de trait tiré à travers la pause). L'acquisition et le Log ne sont pas touchés.
+function vhPause(on){const S=VH.smp;VH.paused=!!on;if(!on){const t=Date.now();for(const p of S.plot||[])p.v.push([t-1,null]);VH.pa=null}}
+const vhK1=()=>{if(LP==='Plot & Log/Plot'&&VH.smp.on.plot){vhPause(!VH.paused);vhBeep();return navDraw()}return navScr().view==='home'?vhHome0():navBack()};
 // « Arr » : libellé de la console pour Arrêt (écran rétro) ; la valeur réelle reste dans data-v
 const vDisp=t=>t==='Arrêt'&&document.body.classList.contains('retro')?'Arr':t;
 const parse=(txt,title='')=>{const vIc=/monitor/i.test(title)?'livre':'crayon',faultScr=/fault|d[ée]faut|erreur/i.test(title);const L=txt.split('\n').filter(l=>l.trim()!=='');let sel=0;const it=L.map((l,i)=>{l=l.trim();if(l.startsWith('*')){sel=i;l=l.slice(1).trim()}
@@ -3621,7 +3625,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  addEventListener('resize',fit);setTimeout(fit,0);new MutationObserver(()=>setTimeout(fit,0)).observe(B,{attributes:true,attributeFilter:['class']});
  // hors ligne : service worker
  { // mise à jour garantie, indépendante du service worker : version en ligne relue à l'ouverture et à chaque retour sur l'app
-  const cur='c6777a0a30';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
+  const cur='0ddbbc0242';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
   chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});setInterval(()=>{if(!document.hidden)chk()},60000)}
  if('serviceWorker' in navigator){   // nouvelle version : vérifiée à chaque ouverture / retour sur l'app, page rechargée une fois dès qu'elle est installée
   const had=!!navigator.serviceWorker.controller;let rl=false;
