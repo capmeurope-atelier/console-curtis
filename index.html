@@ -1592,6 +1592,9 @@ function vhViewHTML(s){return vhHead(s)+(s.view==='vplot'?`<div class="vplot">${
 // + / − : zoom en temps (1 à 60 s) ; ◀ : remonter dans l'historique (vue figée, l'acquisition continue) ; ▶ : avancer, jusqu'au direct.
 // Échelle verticale calculée sur la partie visible ; plus de points que de pixels → min et max gardés par colonne (un pic court reste visible).
 const VH_PW=[1000,2000,5000,10000,20000,30000,60000];
+// Redessin du Plot calé sur l'affichage du téléphone (requestAnimationFrame), au plus ~30 images/s, seulement s'il y a du nouveau
+let vhPD=false,vhPT=0;function vhPlotDirty(){if(vhPD)return;vhPD=true;requestAnimationFrame(function f(ts){if(ts-vhPT<30){requestAnimationFrame(f);return}vhPD=false;vhPT=ts;
+ if(LP!=='Plot & Log/Plot'||VH.pa||document.getElementById('vpk'))return;const b=document.querySelector('#lcd .vplot');if(b)b.innerHTML=vhPlotBody()})}
 function vhPlotKey(k){if(LP!=='Plot & Log/Plot')return false;const P_=VH.smp.plot||[],last=Math.max(0,...P_.map(p=>p.v.length?p.v[p.v.length-1][0]:0)),first=Math.min(...P_.filter(p=>p.v.length).map(p=>p.v[0][0]));
  const pw=VH.pw||10000,i=VH_PW.indexOf(pw);
  if(k==='+'||k==='Add')VH.pw=VH_PW[Math.max(0,(i<0?3:i)-1)];
@@ -1684,7 +1687,7 @@ async function pdoEnsure(){if(MODE!=='console'||!P.dev||!window.pcan||!window.pc
     if(pl&&!VH.paused)for(const q of S.pdo.byObj.get(x.k)||[]){const raw=lvRaw(b,{meta:q.m});if(raw==null)continue;const num=vhNum(trcFmt(q.m,raw));
      q.lp={num,t:now};if(q.chk)continue;   // en cours de contrôle (comparaison avec une lecture SDO)
      const tt=vhPlotT(t),pv=q.p.v;if(pv.length&&pv[pv.length-1][0]>tt)continue;pv.push([tt,num]);if(pv.length>3000)pv.shift()}}}   // jamais de point plus ancien que le précédent (sinon le tracé fait des allers-retours)
-  if(pl&&now-last>100&&LP==='Plot & Log/Plot'&&!VH.pa&&!document.getElementById('vpk')){last=now;const b=document.querySelector('#lcd .vplot');if(b)b.innerHTML=vhPlotBody()}},40)}   // affichage ≤ 10 images/s
+  if(pl)vhPlotDirty()},20)}   // affichage ≤ 10 images/s
 function pdoOff(){if(PDOS.T){clearInterval(PDOS.T);PDOS.T=null}if(PDOS.node!=null&&PDOS.M&&PDOS.M.size&&window.blePdoFilter)window.blePdoFilter(PDOS.node,false);PDOS.node=null;PDOS.M=null;PDOS.V={};PDOS.t0=null}
 const pdoGet=m=>{if(m&&PDOS.bad&&PDOS.bad.has(m[0]+'.'+m[1]))return null;const v=m&&PDOS.V[m[0]+'.'+m[1]];return v&&Date.now()-v.t<600?v.b:null};   // valeur diffusée récente (< 0,6 s) ou null
 async function vhPdoStart(){const S=VH.smp,d=nxDev();vhPdoStop();if(!d||!d.cdfMap||MODE!=='console')return;await pdoEnsure();if(!S.on.plot||!PDOS.M)return;
@@ -1720,7 +1723,7 @@ async function vhSmpOnce(){const S=VH.smp,d=nxDev();if(!d||!d.cdfMap||MODE!=='co
  if(S.on.plot&&!VH.paused)for(const p of S.plot){if(!(p.k in val))continue;const v=val[p.k],tt=vhPlotT(t);if(p.v.length&&p.v[p.v.length-1][0]>tt)continue;p.v.push([tt,v?v.num:null]);if(p.v.length>3000)p.v.shift()}
  if(S.on.log){S.log.rows.push([t,...S.log.cols.map(k=>val[k]?val[k].disp:'')]);if(S.log.rows.length>5000)S.log.rows.shift()}
  if(document.getElementById('vpk'))return keys.length?true:'pdo';
- if(LP==='Plot & Log/Plot'){if(!VH.pa){const b=document.querySelector('#lcd .vplot');if(b)b.innerHTML=vhPlotBody()}}else if(LP==='Plot & Log/Log')navDraw();return keys.length?true:'pdo'}
+ if(LP==='Plot & Log/Plot')vhPlotDirty();else if(LP==='Plot & Log/Log')navDraw();return keys.length?true:'pdo'}
 // --- actions ---
 function vhChoose(title,list,cb){const ov=document.createElement('div');ov.id='vpk';const box=document.createElement('div');box.className='box';ov.appendChild(box);
  const close=()=>{ov.remove();document.removeEventListener('keydown',onEsc)},onEsc=e=>{if(e.key==='Escape'){e.preventDefault();close()}};
@@ -3737,7 +3740,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  addEventListener('resize',fit);setTimeout(fit,0);new MutationObserver(()=>setTimeout(fit,0)).observe(B,{attributes:true,attributeFilter:['class']});
  // hors ligne : service worker
  { // mise à jour garantie, indépendante du service worker : version en ligne relue à l'ouverture et à chaque retour sur l'app
-  const cur='7f21e44afd';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
+  const cur='06d1ec87d9';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
   chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});setInterval(()=>{if(!document.hidden)chk()},60000)}
  if('serviceWorker' in navigator){   // nouvelle version : vérifiée à chaque ouverture / retour sur l'app, page rechargée une fois dès qu'elle est installée
   const had=!!navigator.serviceWorker.controller;let rl=false;
