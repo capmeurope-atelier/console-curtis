@@ -427,6 +427,26 @@ body.mobile #bleDlg #bleScan,body.mobile #bleDlg .ble-send,body.mobile #bleDlg .
 body.mobile #bleDlg #bleBody{display:flex!important;flex-direction:column;flex:1;min-height:0;margin-top:12px}
 body.mobile #bleDlg .ble-log{flex:1;min-height:0;margin:0;overflow:auto;font-size:12px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
 body.mobile #bleDlg .btn:focus:not(:focus-visible){outline:none;box-shadow:none}
+/* Fenêtres sur téléphone (Modèles…) : plein écran, compactes ; pas d'anneau de focus au toucher */
+body.mobile dialog.phd:not(#bleDlg){width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;margin:0;border:0;border-radius:0;box-sizing:border-box;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 12px)}
+body.mobile dialog.phd .btn:focus:not(:focus-visible){outline:none;box-shadow:none}
+body.mobile #mdlDlg .phh{align-items:center}
+body.mobile #mdlDlg .phh>b{font-size:19px}
+body.mobile #mdlDlg>.help{font-size:13px;line-height:1.4;margin:6px 0 10px}
+body.mobile #mdlDlg>div:not(.phh){display:grid!important;grid-template-columns:1.4fr 1fr 1fr;gap:8px!important;margin:0 0 12px!important}
+body.mobile #mdlDlg>div:not(.phh)>span{display:none}
+body.mobile #mdlDlg>div:not(.phh) .btn{padding:10px 6px;font-size:14px;white-space:nowrap}
+body.mobile #mdlList{max-height:none!important;padding:0;margin:0}
+body.mobile #mdlList .mdl-it{display:block!important;padding:12px 0;border-bottom:1px solid var(--line)}
+body.mobile #mdlList .mdl-it>span:first-child{display:block;margin-bottom:8px;line-height:1.35}
+body.mobile #mdlList .mdl-it>span:first-child b{font-size:16px}
+body.mobile #mdlList .mdl-it>span:first-child small{font-size:13px}
+body.mobile #mdlList .mdl-it>span:last-child{display:grid!important;grid-template-columns:1.4fr 1fr 1fr;gap:8px!important}
+body.mobile #mdlList .mdl-it .btn{padding:10px 6px;font-size:14px}
+body.mobile dialog.phd .phh{display:flex!important;justify-content:space-between;align-items:center;gap:10px}
+body.mobile dialog.phd .phh>b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+body.mobile dialog.phd .btn:focus{outline:none!important;box-shadow:none!important}
+body.mobile dialog.phd:not(#bleDlg) .phh>.btn{flex:none!important;width:auto!important;min-width:0!important;padding:8px 14px}body.mobile dialog.phd .phh>b{flex:1}
 </style><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImMiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNkY2RmZTMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNhN2FiYjAiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0icyIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2YwZjJmYyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2MzYzhlYyIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgo8cGF0aCBkPSJNNzIgMTBIMTg0UTIyOCAxMCAyMjggNTRWMTUwUTIyOCAxNzIgMjEyIDE5MFYyMjZRMjEyIDI0OCAxOTAgMjQ4SDY2UTQ0IDI0OCA0NCAyMjZWMTkwUTI4IDE3MiAyOCAxNTBWNTRRMjggMTAgNzIgMTBaIiBmaWxsPSJ1cmwoI2MpIiBzdHJva2U9IiMyZjUyYzQiIHN0cm9rZS13aWR0aD0iMTAiLz4KPHJlY3QgeD0iNTIiIHk9IjM0IiB3aWR0aD0iMTUyIiBoZWlnaHQ9IjExOCIgcng9IjgiIGZpbGw9IiMxNjE3MWEiLz48cmVjdCB4PSI2MCIgeT0iNDIiIHdpZHRoPSIxMzYiIGhlaWdodD0iMTAyIiByeD0iMyIgZmlsbD0idXJsKCNzKSIvPgo8ZyBmaWxsPSIjMjIzM2M4Ij48cmVjdCB4PSI3MiIgeT0iNTYiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgcng9IjIiLz48cmVjdCB4PSI3MiIgeT0iODYiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgcng9IjIiLz48cmVjdCB4PSI3MiIgeT0iMTE2IiB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHJ4PSIyIi8+PC9nPgo8ZyBmaWxsPSIjMmEyZjQ4Ij48cmVjdCB4PSI5OCIgeT0iNTYiIHdpZHRoPSI4NCIgaGVpZ2h0PSIxNiIgcng9IjMiLz48cmVjdCB4PSI5OCIgeT0iODYiIHdpZHRoPSI2NCIgaGVpZ2h0PSIxNiIgcng9IjMiLz48cmVjdCB4PSI5OCIgeT0iMTE2IiB3aWR0aD0iNzYiIGhlaWdodD0iMTYiIHJ4PSIzIi8+PC9nPgo8ZyBmaWxsPSIjMjYyODJjIj48cmVjdCB4PSI1NiIgeT0iMTc2IiB3aWR0aD0iNDAiIGhlaWdodD0iMjYiIHJ4PSI3Ii8+PHJlY3QgeD0iMTA4IiB5PSIxNzYiIHdpZHRoPSI0MCIgaGVpZ2h0PSIyNiIgcng9IjciLz48cmVjdCB4PSIxNjAiIHk9IjE3NiIgd2lkdGg9IjQwIiBoZWlnaHQ9IjI2IiByeD0iNyIvPjwvZz4KPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjM2Y4ZWU2IiBzdHJva2Utd2lkdGg9IjQiPjxyZWN0IHg9IjYyIiB5PSIxODIiIHdpZHRoPSIyOCIgaGVpZ2h0PSIxNCIgcng9IjMiLz48cmVjdCB4PSIxMTQiIHk9IjE4MiIgd2lkdGg9IjI4IiBoZWlnaHQ9IjE0IiByeD0iMyIvPjxyZWN0IHg9IjE2NiIgeT0iMTgyIiB3aWR0aD0iMjgiIGhlaWdodD0iMTQiIHJ4PSIzIi8+PC9nPjwvc3ZnPgo="><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 
 <style>
@@ -3819,6 +3839,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
   mr.stop()}
  window.recStart=recStart;window.recStop=recStop;
  {const t=document.querySelector('#bleDlg .phh>b');if(t)t.textContent='Journal Bluetooth';const sv=document.getElementById('bleSave');if(sv)sv.textContent='Enregistrer'}   // téléphone : la fenêtre d'exploration sert de journal
+ {const L={mdlAdd:'+ Enregistrer',mdlExp:'Exporter',mdlImp:'Importer'};for(const k in L){const e=document.getElementById(k);if(e)e.textContent=L[k]}}   // fenêtre Modèles : libellés courts, sans émoji
  const M=document.createElement('div');M.className='mmenu';
  M.innerHTML='<div class="mp">'+(navigator.bluetooth?'<button data-a="ble">Boîtier Bluetooth <small id="mBle"></small></button>':'')+'<button data-a="rec">Enregistrer l\'écran <small>vidéo</small></button><div class="sep"></div><button data-a="mdl">Modèles <small>ouvrir / gérer</small></button><button data-a="open">Ouvrir une interface <small>.json</small></button><div class="sep"></div>'+(navigator.bluetooth?'<button data-a="blelog">Journal Bluetooth <small>diagnostic</small></button>':'')+'<button data-a="about">À propos</button></div>';   // menu = options hors écran ; « Exemple » et « Accueil » (appui long sur Retour) retirés
  document.body.appendChild(M);const mr=()=>{const mb=M.querySelector('#mBle');if(mb)mb.textContent=BLE.attached?'connecté':'non connecté'};
@@ -3846,7 +3867,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  addEventListener('resize',fit);setTimeout(fit,0);new MutationObserver(()=>setTimeout(fit,0)).observe(B,{attributes:true,attributeFilter:['class']});
  // hors ligne : service worker
  { // mise à jour garantie, indépendante du service worker : version en ligne relue à l'ouverture et à chaque retour sur l'app
-  const cur='1adad7e8f8';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
+  const cur='cb7ee72de3';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
   chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});setInterval(()=>{if(!document.hidden)chk()},60000)}
  if('serviceWorker' in navigator){   // nouvelle version : vérifiée à chaque ouverture / retour sur l'app, page rechargée une fois dès qu'elle est installée
   const had=!!navigator.serviceWorker.controller;let rl=false;
