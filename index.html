@@ -1731,6 +1731,13 @@ function vhAddTo(path,nm){const d=nxDev(),key=path+'\n'+nm,mon=d&&d.cdfMap&&d.cd
  const L=[{l:'Favoris',w:'fav'}].concat(mon?[{l:'Plot',w:'plot'},{l:'Log',w:'log'}]:[]);
  vhChoose('Ajouter « '+nm+' » à',L,x=>{if(x.w==='fav'){if(!nxFavs().some(f=>f.p===path&&f.n===nm))nxFavToggle(path,nm);else toast('Déjà dans les favoris');return}
   const o=vhPL(),max=x.w==='plot'?6:16;if(o[x.w].includes(key))return toast('Déjà dans la liste '+x.l);if(o[x.w].length>=max)return toast('Maximum '+max+' variables');o[x.w].push(key);vhPLsave(o);toast('Ajouté à la liste '+x.l)})}
+// Appui long sur OK (téléphone) : menu de la ligne — favori (ajouter / retirer), Plot, Log (variables Monitor), copier la valeur
+function vhRowMenu(){const row=document.querySelector('#lcd .row.sel');if(!row)return false;const nm=((row.querySelector('.n')||{}).textContent||'').trim(),path=LP;if(!nm||vhRoot(path)||path==='Dispositifs')return false;
+ const v=row.querySelector('.v'),val=v?(v.dataset.v||v.textContent).trim():'',d=nxDev(),key=path+'\n'+nm,mon=d&&d.cdfMap&&d.cdfMap[key]&&/monitor|surveill/i.test(path),fav=nxFavs().some(f=>f.p===path&&f.n===nm);
+ const L=[{l:fav?'Retirer des favoris':'Ajouter aux favoris',w:'fav'}].concat(mon?[{l:'Ajouter au Plot',w:'plot'},{l:'Ajouter au Log',w:'log'}]:[]).concat(val?[{l:'Copier la valeur ('+val+')',w:'copy'}]:[]);
+ vhChoose(nm,L,x=>{if(x.w==='fav'){nxFavToggle(path,nm);return toast(fav?'Retiré des favoris':'Ajouté aux favoris')}
+  if(x.w==='copy'){(navigator.clipboard?navigator.clipboard.writeText(nm+' = '+val):Promise.reject()).then(()=>toast('Copié : '+nm+' = '+val),()=>toast('Copie impossible'));return}
+  const o=vhPL(),max=x.w==='plot'?6:16,lb=x.w==='plot'?'Plot':'Log';if(o[x.w].includes(key))return toast('Déjà dans la liste '+lb);if(o[x.w].length>=max)return toast('Maximum '+max+' variables');o[x.w].push(key);vhPLsave(o);toast('Ajouté à la liste '+lb)});return true}
 // ===== Sauvegardes (Gestionnaire de fichiers › CPF) : enregistrer un chariot, différences, comparer, restaurer (avec copie de sécurité
 // et retour arrière), démo hors chariot, partager / importer. Fichier : {ty:'cpf',name,date,dev,serial,dirSig,vals:[[chemin,nom,affichage,octets hex]]}.
 const cpfD=ms=>{const d=new Date(ms);return vhZ(d.getDate())+'/'+vhZ(d.getMonth()+1)+'/'+String(d.getFullYear()).slice(2)+' '+vhZ(d.getHours())+':'+vhZ(d.getMinutes())};
@@ -3637,17 +3644,18 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  const press=k=>{if(document.getElementById('vpk')){if(k==='Enter'){const o=document.querySelector('#vpk .ok,#vpk button.p');if(o)o.click()}else document.body.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true}));return}
   document.body.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}))};
  let rep=null;const D=K.querySelector('.mdisc');
- const stop=()=>{if(backT){clearTimeout(backT);backT=0;if(isNav())navBack()}clearTimeout(rep);clearInterval(rep);rep=null;K.querySelectorAll('.on').forEach(b=>b.classList.remove('on'));D.dataset.dir='';K.querySelector('.mrock').dataset.dir=''};
+ const stop=()=>{if(backT){clearTimeout(backT);backT=0;if(isNav())navBack()}if(okT){clearTimeout(okT);okT=0;press('Enter')}clearTimeout(rep);clearInterval(rep);rep=null;K.querySelectorAll('.on').forEach(b=>b.classList.remove('on'));D.dataset.dir='';K.querySelector('.mrock').dataset.dir=''};
  // retour haptique à chaque appui : Android = vibration courte ; iPhone (Safari / Bluefy, iOS 18+) = l'interrupteur natif <input switch>
  // produit un « tic » quand on le bascule par son libellé ; sans effet ailleurs.
  const tick=(()=>{if(navigator.vibrate)return()=>{try{navigator.vibrate(8)}catch(e){}};
   const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');l.append(i);l.style.cssText='position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';l.setAttribute('aria-hidden','true');document.body.append(l);
   return()=>{try{l.click()}catch(e){}}})();
  VH.legend=true;   // téléphone : légende du Plot toujours affichée (OK y sert à Pause / Reprendre)
- let backT=0;const hold=k=>{tick();clearTimeout(rep);clearInterval(rep);rep=null;
+ let backT=0,okT=0;const hold=k=>{tick();clearTimeout(rep);clearInterval(rep);rep=null;
   if(k==='Back'){if(document.getElementById('vpk')){press('Escape');return}backT=setTimeout(()=>{backT=0;tick();if(isNav()){setMode(MODE);LP='Accueil';navDraw()}},600);return}   // appui long = accueil (au relâchement sinon : retour)
   if(k==='Ctx'){const c=ctxKey();if(c.t)press(c.k);return}
   if(k==='Enter'&&LP==='Plot & Log/Plot'&&!document.getElementById('vpk')){if(VH.smp.on.plot){vhPause(!VH.paused);navDraw()}return}   // Plot : OK = Pause / Reprendre
+  if(k==='Enter'&&!document.getElementById('vpk')&&document.querySelector('#lcd .row.sel')&&!vhRoot(LP)&&LP!=='Dispositifs'){okT=setTimeout(()=>{okT=0;tick();vhRowMenu()},550);return}   // OK sur une ligne : appui long = menu de la ligne, appui court (au relâchement) = action habituelle
   press(k);if(k==='+'||k==='-')K.querySelector('.mrock').dataset.dir=k;if(k==='ArrowUp'||k==='ArrowDown'||k==='+'||k==='-')rep=setTimeout(()=>{rep=setInterval(()=>press(k),k==='+'||k==='-'?250:110)},420)};   // +/− écrivent sur le variateur en direct : répétition plus lente   // maintien = défilement
  K.addEventListener('pointerdown',e=>{const b=e.target.closest('.mk');if(!b)return;e.preventDefault();b.classList.add('on');hold(b.dataset.k)});
  ['pointerup','pointercancel','pointerleave'].forEach(t=>K.addEventListener(t,e=>{if(!D.dataset.dir)stop()}));
@@ -3717,7 +3725,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  addEventListener('resize',fit);setTimeout(fit,0);new MutationObserver(()=>setTimeout(fit,0)).observe(B,{attributes:true,attributeFilter:['class']});
  // hors ligne : service worker
  { // mise à jour garantie, indépendante du service worker : version en ligne relue à l'ouverture et à chaque retour sur l'app
-  const cur='991a6b42b0';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
+  const cur='25e55cb97b';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
   chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});setInterval(()=>{if(!document.hidden)chk()},60000)}
  if('serviceWorker' in navigator){   // nouvelle version : vérifiée à chaque ouverture / retour sur l'app, page rechargée une fois dès qu'elle est installée
   const had=!!navigator.serviceWorker.controller;let rl=false;
