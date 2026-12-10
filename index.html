@@ -1499,11 +1499,12 @@ const VH_SET=[ // [libellé firmware, choix | bornes numériques, défaut]
  ['Format de date',['MM/JJ/AAAA 12 h','JJ/MM/AAAA 24 h','AAAA-MM-JJ 24 h'],'MM/JJ/AAAA 12 h'],
  ['Voir la date/heure en tête',['Oui','Non'],'Oui'],
  ['Quitter le menu avec la flèche gauche',['Oui','Non'],'Oui'],
- ['Log & Plot temps de cycle',{min:100,max:10000,unit:' ms'},'500 ms'],
+ ['Log & Plot temps de cycle',{min:0,max:10000,unit:' ms'},'0 ms'],   // 0 = au plus vite (autant que le bus le permet)
  ['Séparateur décimal',[',','.'],',']];
 const vhRoot=k=>VH.roots.includes(String(k||'').split('/')[0]);
 function vhAll(){try{return JSON.parse(localStorage.getItem('gcHHP')||'{}')||{}}catch(e){return{}}}
 function vhGet(n){const o=vhAll(),d=VH_SET.find(x=>x[0]===n);return o[n]!=null?o[n]:d?d[2]:null}
+try{const o=JSON.parse(localStorage.getItem('gcHHP')||'{}');if(o['Log & Plot temps de cycle']==='500 ms'&&!localStorage.getItem('gcCyc0')){delete o['Log & Plot temps de cycle'];localStorage.setItem('gcHHP',JSON.stringify(o))}localStorage.setItem('gcCyc0','1')}catch(e){}   // ancien défaut 500 ms → nouveau défaut « au plus vite » (une fois)
 function vhPut(n,v){const o=vhAll();o[n]=v;try{localStorage.setItem('gcHHP',JSON.stringify(o))}catch(e){}if(n==='Log & Plot temps de cycle')vhSmpRun();navDraw()}
 function vhApply(){const l=document.getElementById('lcd'),s=l&&l.closest('.scr');if(!s)return;const b=parseInt(vhGet('Rétro-éclairage'))||80,on=vhNavOn()&&b<100;
  const f=on?`brightness(${(0.4+0.6*b/100).toFixed(3)})`:'';if(s.style.filter!==f)s.style.filter=f}   // rétro-éclairage : luminosité de la dalle
@@ -1613,28 +1614,45 @@ async function vhPdoMap(d,node){if(d.pdoMap&&d.pdoMap.sig===d.dirSig)return d.pd
   for(let j=1;j<=n&&j<=8;j++){const e=await window.pcan.upload(node,0x1A00+i,j,300);if(!e||!e.ok)break;const v=canU(e.data)>>>0,len=v&0xFF;ent.push({idx:v>>>16,sub:(v>>>8)&0xFF,off:bit,len});bit+=len}
   L.push({cob:cob&0x7FF,ent})}catch(e){}}
  d.pdoMap={sig:d.dirSig,L};save();return L}
-async function vhPdoStart(){const S=VH.smp,d=nxDev();vhPdoStop();if(!d||!d.cdfMap||!window.pcan||!window.pcan.read||!window.pcan.upload||MODE!=='console')return;
- const node=parseInt(P.dev);let L=[];try{L=await vhPdoMap(d,node)}catch(e){}if(!S.on.plot)return;
- const M=new Map();for(const p of S.plot){const m=d.cdfMap[p.k];if(!m)continue;for(const pd of L)for(const e of pd.ent)if(e.idx===m[0]&&e.sub===m[1]&&e.len%8===0&&!(e.off%8)){if(!M.has(pd.cob))M.set(pd.cob,[]);M.get(pd.cob).push({k:p.k,m,o:e.off/8,n:e.len/8})}}
- S.pdo={M,keys:new Set([...M.values()].flat().map(x=>x.k)),t0:null};if(!M.size)return;
- if(window.blePdoFilter)window.blePdoFilter(node,true);
- let last=0;S.pdoT=setInterval(async()=>{if(!S.on.plot||!S.pdo)return;let fr=[];try{fr=await window.pcan.read()}catch(e){}const now=Date.now();
-  for(const f of fr){const g=S.pdo.M.get(f[1]);if(!g)continue;if(S.pdo.t0==null)S.pdo.t0=now-f[0];const t=S.pdo.t0+f[0];   // horodatage de la trame (ms), recalé sur l'horloge
-   for(const x of g){const b=f[2].slice(x.o,x.o+x.n);if(b.length<x.n)continue;const raw=lvRaw(b,{meta:x.m});if(raw==null)continue;const p=S.plot.find(q=>q.k===x.k);if(!p)continue;p.v.push([t,vhNum(trcFmt(x.m,raw))]);if(p.v.length>3000)p.v.shift()}}
-  if(now-last>100&&LP==='Plot & Log/Plot'&&!document.getElementById('vpk')){last=now;const b=document.querySelector('#lcd .vplot');if(b)b.innerHTML=vhPlotBody()}},40)}   // affichage ≤ 10 images/s
-function vhPdoStop(){const S=VH.smp;clearInterval(S.pdoT);S.pdoT=null;if(S.pdo&&S.pdo.M.size&&window.blePdoFilter)window.blePdoFilter(parseInt(P.dev),false);S.pdo=null}
-function vhSmpRun(){const S=VH.smp;clearTimeout(S.t);S.t=null;if(!S.on.plot&&!S.on.log)return;const per=Math.max(100,parseInt(vhGet('Log & Plot temps de cycle'))||500);
- S.t=setTimeout(async()=>{try{await vhSmpOnce()}catch(e){}vhSmpRun()},per)}
-async function vhSmpOnce(){const S=VH.smp,d=nxDev();if(!d||!d.cdfMap||MODE!=='console'||CAN.busy||navLiveBusy||document.getElementById('vpk'))return;
- const pk=S.pdo?S.pdo.keys:new Set();const keys=[...new Set([...(S.on.plot?S.plot.map(x=>x.k).filter(k=>!pk.has(k)):[]),...(S.on.log?S.log.cols:[])])].filter(k=>d.cdfMap[k]);if(!keys.length)return;
- navLiveBusy=true;let res=null;try{const sn=await faultPick(d),node=sn!=null?sn:parseInt(P.dev);res=await window.pcan.uploadMany(keys.map(k=>[node,d.cdfMap[k][0],d.cdfMap[k][1]]),500)}catch(e){}
+// Service PDO global (en direct) : la table de diffusion est lue une fois, le filtre du boîtier laissé ouvert pour ce nœud, et une seule
+// boucle (40 ms) décode chaque trame → PDOS.V["idx.sub"] = dernière valeur + heure. Profitent : l'écran en direct (les valeurs diffusées ne
+// sont plus demandées), le Log, et le Plot (un point à chaque trame). Un seul lecteur de pcan.read() (sinon les trames se partagent).
+const PDOS={node:null,M:null,V:{},T:null,busy:false};
+async function pdoEnsure(){if(MODE!=='console'||!P.dev||!window.pcan||!window.pcan.read||!window.pcan.upload)return pdoOff();const node=parseInt(P.dev);
+ if(PDOS.node===node||PDOS.busy)return;pdoOff();const d=P.devs&&P.devs[P.dev];if(!d)return;PDOS.busy=true;let L=[];try{L=await vhPdoMap(d,node)}catch(e){}finally{PDOS.busy=false}
+ if(MODE!=='console'||parseInt(P.dev)!==node)return;PDOS.node=node;const M=new Map();
+ for(const pd of L)for(const e of pd.ent)if(e.len%8===0&&!(e.off%8)){if(!M.has(pd.cob))M.set(pd.cob,[]);M.get(pd.cob).push({k:e.idx+'.'+e.sub,o:e.off/8,n:e.len/8})}
+ PDOS.M=M;PDOS.V={};if(!M.size)return;if(window.blePdoFilter)window.blePdoFilter(node,true);
+ let last=0;PDOS.T=setInterval(async()=>{if(MODE!=='console'||parseInt(P.dev)!==PDOS.node)return pdoOff();if(LP==='CAN Surveiller')return;   // CAN Surveiller lit lui-même le bus
+  let fr=[];try{fr=await window.pcan.read()}catch(e){}const now=Date.now(),S=VH.smp,pl=S.on&&S.on.plot&&S.pdo;
+  for(const f of fr){const g=PDOS.M&&PDOS.M.get(f[1]);if(!g)continue;if(PDOS.t0==null)PDOS.t0=now-f[0];const t=PDOS.t0+f[0];
+   for(const x of g){const b=f[2].slice(x.o,x.o+x.n);if(b.length<x.n)continue;PDOS.V[x.k]={b,t:now};
+    if(pl)for(const q of S.pdo.byObj.get(x.k)||[]){const raw=lvRaw(b,{meta:q.m});if(raw==null)continue;q.p.v.push([t,vhNum(trcFmt(q.m,raw))]);if(q.p.v.length>3000)q.p.v.shift()}}}
+  if(pl&&now-last>100&&LP==='Plot & Log/Plot'&&!document.getElementById('vpk')){last=now;const b=document.querySelector('#lcd .vplot');if(b)b.innerHTML=vhPlotBody()}},40)}   // affichage ≤ 10 images/s
+function pdoOff(){if(PDOS.T){clearInterval(PDOS.T);PDOS.T=null}if(PDOS.node!=null&&PDOS.M&&PDOS.M.size&&window.blePdoFilter)window.blePdoFilter(PDOS.node,false);PDOS.node=null;PDOS.M=null;PDOS.V={};PDOS.t0=null}
+const pdoGet=m=>{const v=m&&PDOS.V[m[0]+'.'+m[1]];return v&&Date.now()-v.t<600?v.b:null};   // valeur diffusée récente (< 0,6 s) ou null
+async function vhPdoStart(){const S=VH.smp,d=nxDev();vhPdoStop();if(!d||!d.cdfMap||MODE!=='console')return;await pdoEnsure();if(!S.on.plot||!PDOS.M)return;
+ const objs=new Set([...PDOS.M.values()].flat().map(x=>x.k)),byObj=new Map(),keys=new Set();
+ for(const p of S.plot){const m=d.cdfMap[p.k];if(!m)continue;const k=m[0]+'.'+m[1];if(!objs.has(k))continue;if(!byObj.has(k))byObj.set(k,[]);byObj.get(k).push({p,m});keys.add(p.k)}
+ S.pdo={byObj,keys}}
+function vhPdoStop(){VH.smp.pdo=null}
+// Cadence fixe (le temps de lecture est compté dans la période, au lieu de s'y ajouter) ; 0 = au plus vite : un relevé enchaîne le suivant.
+// Si le bus est occupé par une autre lecture (écran, défauts), nouvel essai 15 ms plus tard au lieu de sauter toute une période.
+function vhSmpRun(wait){const S=VH.smp;clearTimeout(S.t);S.t=null;if(!S.on.plot&&!S.on.log)return;const v=parseInt(vhGet('Log & Plot temps de cycle')),per=isNaN(v)?0:Math.max(0,v);
+ S.t=setTimeout(async()=>{const t0=Date.now();let done=false;try{done=await vhSmpOnce()}catch(e){}vhSmpRun(done==='idle'?Math.max(200,per):done==='pdo'?Math.max(40,per):done?Math.max(0,per-(Date.now()-t0)):15)},wait==null?0:wait)}
+async function vhSmpOnce(){const S=VH.smp,d=nxDev();if(!d||!d.cdfMap||MODE!=='console'||CAN.busy||navLiveBusy||document.getElementById('vpk'))return false;
+ const pk=S.pdo?S.pdo.keys:new Set();const plotSdo=S.on.plot?S.plot.map(x=>x.k).filter(k=>!pk.has(k)):[],logSdo=S.on.log?S.log.cols.filter(k=>!pdoGet(d.cdfMap[k])):[];
+ const keys=[...new Set([...plotSdo,...logSdo])].filter(k=>d.cdfMap[k]);   // seulement ce qui n'est pas diffusé
+ const pv={};if(S.on.log)for(const k of S.log.cols){const b=d.cdfMap[k]&&pdoGet(d.cdfMap[k]);if(b){const m=d.cdfMap[k],raw=lvRaw(b,{meta:m});if(raw!=null){const disp=trcFmt(m,raw);pv[k]={disp,num:vhNum(disp)}}}}   // colonnes du Log diffusées (PDO)
+ if(!keys.length&&!Object.keys(pv).length)return 'idle';   // tout arrive par PDO : rien à demander
+ navLiveBusy=true;let res=null;try{const sn=await faultPick(d),node=sn!=null?sn:parseInt(P.dev);if(keys.length)res=await window.pcan.uploadMany(keys.map(k=>[node,d.cdfMap[k][0],d.cdfMap[k][1]]),300)}catch(e){}
  finally{navLiveBusy=false;if(navLivePend){navLivePend=false;setTimeout(navRefreshLive,0)}}
- if(!res||!res.ok)return;const t=Date.now(),val={};
- res.res.forEach((x,i)=>{if(!x.ok)return;const m=d.cdfMap[keys[i]],raw=lvRaw(x.d,{meta:m});if(raw==null)return;const disp=trcFmt(m,raw);val[keys[i]]={disp,num:vhNum(disp)}});
+ if(keys.length&&(!res||!res.ok))return true;const t=Date.now(),val=Object.assign({},pv);
+ if(res&&res.res)res.res.forEach((x,i)=>{if(!x.ok)return;const m=d.cdfMap[keys[i]],raw=lvRaw(x.d,{meta:m});if(raw==null)return;const disp=trcFmt(m,raw);val[keys[i]]={disp,num:vhNum(disp)}});
  if(S.on.plot)for(const p of S.plot){if(pk.has(p.k))continue;const v=val[p.k];p.v.push([t,v?v.num:null]);if(p.v.length>3000)p.v.shift()}
  if(S.on.log){S.log.rows.push([t,...S.log.cols.map(k=>val[k]?val[k].disp:'')]);if(S.log.rows.length>5000)S.log.rows.shift()}
- if(document.getElementById('vpk'))return;
- if(LP==='Plot & Log/Plot'){const b=document.querySelector('#lcd .vplot');if(b)b.innerHTML=vhPlotBody()}else if(LP==='Plot & Log/Log')navDraw()}
+ if(document.getElementById('vpk'))return keys.length?true:'pdo';
+ if(LP==='Plot & Log/Plot'){const b=document.querySelector('#lcd .vplot');if(b)b.innerHTML=vhPlotBody()}else if(LP==='Plot & Log/Log')navDraw();return keys.length?true:'pdo'}
 // --- actions ---
 function vhChoose(title,list,cb){const ov=document.createElement('div');ov.id='vpk';const box=document.createElement('div');box.className='box';ov.appendChild(box);
  const close=()=>{ov.remove();document.removeEventListener('keydown',onEsc)},onEsc=e=>{if(e.key==='Escape'){e.preventDefault();close()}};
@@ -1847,7 +1865,7 @@ async function vdLoad(n){const cd=CAN.dev[n];if(!cd)return;for(const k of CAN.no
 // du boîtier ; à son retour, on attend que le variateur réponde (démarrage), on vérifie que c'est le même chariot (série + logiciel, vdVerify)
 // puis on revient en direct sur le même écran. Autre chariot / logiciel changé → parcours normal (chargement).
 const RS={hx:null,lp:null,nav:null};
-function resumeArm(){if(MODE==='console'&&P.dev&&!RS.hx){RS.hx=P.dev;RS.lp=LP;RS.nav=JSON.parse(JSON.stringify(NAV))}}
+function resumeArm(){pdoOff();if(MODE==='console'&&P.dev&&!RS.hx){RS.hx=P.dev;RS.lp=LP;RS.nav=JSON.parse(JSON.stringify(NAV))}}
 async function resumeGo(){const hx=RS.hx,lp=RS.lp,nav=RS.nav,n=parseInt(hx);RS.hx=null;if(!hx)return;
  if(MODE==='console')setMode('nav');toast('Boîtier revenu — attente du variateur…');
  for(let k=0;k<30&&BLE.attached;k++){CAN.busy=false;await vdScan();if((CAN.nodes||[]).includes(n))break;await new Promise(r=>setTimeout(r,2000))}
@@ -3298,10 +3316,13 @@ async function navRefreshLive(){if(BUMP.k)return;   // appuis + / − en cours :
   const jobs=[];
   for(const r of rows){const nm=((r.querySelector('.n')||{}).textContent||'').trim();const m=d.cdfMap[key+'\n'+nm];if(m)jobs.push({r,m})}  // lit aussi les valeurs analogiques (flottantes)
   if(!jobs.length)return;
-  const res=await window.pcan.uploadMany(jobs.map(x=>[sn!=null?sn:node,x.m[0],x.m[1]]),500);
+  const paint=(j,bytes)=>{const v=j.r.querySelector('.v');if(!v)return;const raw=lvRaw(bytes,{meta:j.m});if(raw==null)return;
+   const disp=trcFmt(j.m,raw);if((v.dataset.v||v.textContent)!==disp){v.textContent=vDisp(disp);if(disp==='Arrêt')v.dataset.v=disp;else delete v.dataset.v;mFlash(v);liveStore(key,((j.r.querySelector('.n')||{}).textContent||'').trim(),disp)}};
+  pdoEnsure();const ask=[];for(const j of jobs){const b=pdoGet(j.m);if(b)paint(j,b);else ask.push(j)}   // valeurs diffusées (PDO) : affichées sans requête
+  if(!ask.length)return;
+  const res=await window.pcan.uploadMany(ask.map(x=>[sn!=null?sn:node,x.m[0],x.m[1]]),500);
   if(!res||!res.ok||LP!==key||MODE!=='console')return;           // écran changé pendant la lecture
-  res.res.forEach((x,i)=>{const v=jobs[i].r.querySelector('.v');if(!v||!x.ok)return;const raw=lvRaw(x.d,{meta:jobs[i].m});if(raw==null)return;
-   const disp=trcFmt(jobs[i].m,raw);if((v.dataset.v||v.textContent)!==disp){v.textContent=vDisp(disp);if(disp==='Arrêt')v.dataset.v=disp;else delete v.dataset.v;mFlash(v);liveStore(key,((jobs[i].r.querySelector('.n')||{}).textContent||'').trim(),disp)}});
+  res.res.forEach((x,i)=>{if(x.ok)paint(ask[i],x.d)});
  }catch(e){}finally{navLiveBusy=false;if(navLivePend){navLivePend=false;setTimeout(navRefreshLive,0)}}}
 // Valeur relue en direct → aussi écrite dans les menus (en mémoire), pour qu'un retour sur l'écran montre la dernière valeur ;
 // enregistrement du projet regroupé (au plus toutes les 5 s) pour ne pas écrire sur le disque à chaque cycle.
@@ -3571,7 +3592,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  addEventListener('resize',fit);setTimeout(fit,0);new MutationObserver(()=>setTimeout(fit,0)).observe(B,{attributes:true,attributeFilter:['class']});
  // hors ligne : service worker
  { // mise à jour garantie, indépendante du service worker : version en ligne relue à l'ouverture et à chaque retour sur l'app
-  const cur='851948774c';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
+  const cur='e536284cc2';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
   chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});setInterval(()=>{if(!document.hidden)chk()},60000)}
  if('serviceWorker' in navigator){   // nouvelle version : vérifiée à chaque ouverture / retour sur l'app, page rechargée une fois dès qu'elle est installée
   const had=!!navigator.serviceWorker.controller;let rl=false;
