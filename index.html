@@ -1884,7 +1884,7 @@ async function vdVerify(n,hx){const d=P.devs[hx];if(d.retrievedSig==null||archSi
  catch(e){return false}finally{CAN.busy=false}}
 async function vdConnect(n){if(VD.load||VD.connecting)return;VD.connecting=true;try{return await vdConnect1(n)}finally{VD.connecting=false}}
 async function vdConnect1(n){const hx=vdHx(n),cd=CAN.dev[n]||{};
- if(P.dev===hx&&MODE==='console'){setMode('nav');LP='Dispositifs';navDraw();return toast('Hors connexion : '+(cd.name||hx))}
+ if(P.dev===hx&&MODE==='console'){LP='Programmeur';NAV[LP]=NAV[LP]||0;navDraw();navAnim('slide');return}   // déjà connecté : OK ouvre ses menus (plus de déconnexion par erreur)
  const d=P.devs&&P.devs[hx];
  if(d&&cd.params&&cd.params.length)return vdOnline(hx,false);   // déjà connecté dans cette séance : valeurs à jour
  if(d){VD.load={name:cd.name||d.name,verify:true,label:'',p:.3};navDraw();const ok=await vdVerify(n,hx);VD.load=null;if(ok)return vdOnline(hx,!d.valsAt)}   // même chariot (série + logiciel vérifiés) déjà lu : pas de relecture complète
@@ -3556,12 +3556,13 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  K.insertAdjacentHTML('afterbegin','<i class="mcut c1"></i><i class="mcut c2"></i><i class="mcut cr"></i>');   // découpes du plastique autour des touches (fixes : la touche s'enfonce dedans)
  // libellés des touches de fonction = ceux affichés à l'écran
  const ctxKey=()=>{const d=[...document.querySelectorAll('#lcd .sk>div')].map(x=>x.textContent.trim());return navScr().view==='home'?{t:d[0]||'',k:'F1'}:{t:d[1]||'',k:'F2'}};   // accueil : Connexion / Verrouiller (touche gauche de la console) ; ailleurs : touche centrale
- const OKI={ok:'OK',none:'OK',open:'<svg viewBox="0 0 12 18" width="14" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2l7 7-7 7"/></svg>',edit:'<svg viewBox="0 0 20 20" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3 17l1-4L14 3l3 3L7 16z"/><path d="M12 5l3 3"/></svg>',pause:'<svg viewBox="0 0 14 16" width="22" height="25" fill="currentColor"><rect x="1.5" y="1" width="3.6" height="14" rx="1"/><rect x="8.9" y="1" width="3.6" height="14" rx="1"/></svg>',play:'<svg viewBox="0 0 14 16" width="22" height="25" fill="currentColor"><path d="M2.5 1.6v12.8c0 .8.9 1.2 1.5.8l9.2-6.4c.6-.4.6-1.2 0-1.6L4 .8c-.6-.4-1.5 0-1.5.8z"/></svg>'};
+ const OKI={ok:'OK',none:'OK',plug:'<svg viewBox="0 0 20 20" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2v4M13 2v4"/><path d="M5 6h10v3a5 5 0 0 1-10 0z"/><path d="M10 14v4"/></svg>',open:'<svg viewBox="0 0 12 18" width="14" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2l7 7-7 7"/></svg>',edit:'<svg viewBox="0 0 20 20" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3 17l1-4L14 3l3 3L7 16z"/><path d="M12 5l3 3"/></svg>',pause:'<svg viewBox="0 0 14 16" width="22" height="25" fill="currentColor"><rect x="1.5" y="1" width="3.6" height="14" rx="1"/><rect x="8.9" y="1" width="3.6" height="14" rx="1"/></svg>',play:'<svg viewBox="0 0 14 16" width="22" height="25" fill="currentColor"><path d="M2.5 1.6v12.8c0 .8.9 1.2 1.5.8l9.2-6.4c.6-.4.6-1.2 0-1.6L4 .8c-.6-.4-1.5 0-1.5.8z"/></svg>'};
  const sync=()=>{const c=ctxKey(),b=K.querySelector('.msk .mk[data-k=Ctx]');if(b){b.textContent=c.t||'—';b.style.opacity=c.t?1:.45}
   // les touches montrent ce qu'elles feront maintenant : OK = ❚❚ / ▶ (Plot), › (ouvrir un dossier, un défaut), ✎ (régler), OK grisé (rien à faire) ;
   // la bascule + / − s'éteint quand il n'y a rien à régler (sauf Plot : zoom)
   const o=K.querySelector('.mk.ok'),row=document.querySelector('#lcd .row.sel'),plot=LP==='Plot & Log/Plot';
-  const m=plot&&VH.smp.on.plot?(VH.paused?'play':'pause'):plot?'ok':row?(row.querySelector('.pe-c')?'edit':row.querySelector('.mi,.fi,.li')?'open':row.querySelector('.pe-l')?'none':'ok'):'ok';
+  const dev=LP==='Dispositifs'&&row&&/Nud:/.test(row.textContent);
+  const m=plot&&VH.smp.on.plot?(VH.paused?'play':'pause'):plot?'ok':dev?(/connecté/.test(row.textContent)?'open':'plug'):row?(row.querySelector('.pe-c')?'edit':row.querySelector('.mi,.fi,.li')?'open':row.querySelector('.pe-l')?'none':'ok'):'ok';
   if(o&&o.dataset.ic!==m){o.dataset.ic=m;o.innerHTML=OKI[m];o.classList.toggle('dim',m==='none')}
   const rk=K.querySelector('.mrock');if(rk)rk.classList.toggle('dim',!(plot||m==='edit'));const bk=K.querySelector('.mk.bk');if(bk)bk.classList.toggle('dim',navScr().view==='home')};   // Retour éteint à l'accueil
  new MutationObserver(sync).observe(document.getElementById('lcd'),{childList:true,subtree:true,characterData:true});sync();
@@ -3716,7 +3717,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  addEventListener('resize',fit);setTimeout(fit,0);new MutationObserver(()=>setTimeout(fit,0)).observe(B,{attributes:true,attributeFilter:['class']});
  // hors ligne : service worker
  { // mise à jour garantie, indépendante du service worker : version en ligne relue à l'ouverture et à chaque retour sur l'app
-  const cur='6627985687';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
+  const cur='991a6b42b0';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
   chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});setInterval(()=>{if(!document.hidden)chk()},60000)}
  if('serviceWorker' in navigator){   // nouvelle version : vérifiée à chaque ouverture / retour sur l'app, page rechargée une fois dès qu'elle est installée
   const had=!!navigator.serviceWorker.controller;let rl=false;
