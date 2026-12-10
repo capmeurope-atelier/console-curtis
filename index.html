@@ -1770,6 +1770,10 @@ function vhSk(){const sc=navScr(),k=LP||'',seg=k.split('/'),ix=NAV[LP]||0,nm=ite
 const VD={scanning:false,t:0,lab:'',load:null};
 const vdLive=()=>!!(window.pcan&&window.pcan.scan)&&vhNavOn();
 const vdHx=n=>'0x'+n.toString(16).toUpperCase().padStart(2,'0');
+// rôle d'un dispositif d'après l'objet 0x20A2 lu à l'identification (« Traction(0X26) », « Pump(0X28) », « Default »…), sinon d'après le modèle ; '' si inconnu
+function devRole(role,name){const r=String(role||''),m=String(name||'');
+ if(/trac/i.test(r))return 'Traction';if(/pump|lift|hydr/i.test(r))return 'Pompe';if(/steer|eps|direct/i.test(r))return 'Direction';if(/vsm|vcm|vcl|bcu/i.test(r))return 'BCU';
+ if(/\b1351|\beps\b/i.test(m))return 'Direction';if(/vsm|vcm|bcu/i.test(m))return 'BCU';return ''}
 function vdLook(){const B='Revenir',ns=(CAN.nodes||[]).filter(n=>n!==0x7e&&n!==0x7f);
  if(VD.load)return{view:'vload',title:'Dispositifs',items:'',sk:['','','']};
  if(window.pcan&&window.pcan.web&&!(typeof BLE!=='undefined'&&BLE.attached))return{view:'dev',title:'Dispositifs',items:'[aucun] Boîtier Bluetooth non connecté | Touche « Boîtier » pour le connecter',sk:[B,'Boîtier','']};   // téléphone : pas de PCAN, seul le boîtier
@@ -1777,7 +1781,7 @@ function vdLook(){const B='Revenir',ns=(CAN.nodes||[]).filter(n=>n!==0x7e&&n!==0
  if(!ns.length&&!CAN.busy&&Date.now()-VD.t>4000)setTimeout(vdScan,0);   // à l'ouverture : écoute du bus, comme la console
  if(!ns.length)return{view:'dev',title:'Dispositifs',items:'[aucun] Aucun dispositif | Clé sur marche ? Touche « Répéter »',sk:[B,'Répéter','']};
  return{view:'dev',title:'Dispositifs',items:ns.map(n=>{const d=CAN.dev[n]||{},hx=vdHx(n),st=P.dev===hx&&MODE==='console'?'connecté':d.params&&d.params.length?'prêt':P.devs&&P.devs[hx]?'interface en mémoire':'à charger';
-  return(d.name||'Dispositif')+' | Nud: '+hx+' · '+st}).join('\n'),sk:[B,'Répéter','Connecter']}}
+  const ro=devRole(d.role||(P.devs&&P.devs[hx]&&P.devs[hx].role),d.name);return(ro?ro+' — ':'')+(d.name||'Dispositif')+' | Nud: '+hx+' · '+st}).join('\n'),sk:[B,'Répéter','Connecter']}}
 async function vdScan(){if(VD.scanning||CAN.busy||!window.pcan||(window.pcan.web&&!BLE.attached))return;VD.scanning=true;VD.lab='';CAN.busy=true;if(LP==='Dispositifs')navDraw();
  try{if(!CAN.curBaud){VD.lab='Détection du débit…';if(LP==='Dispositifs')navDraw();const d=await window.pcan.detect();CAN.curBaud=(d&&d.ok&&d.baud)||125;if(!(d&&d.ok&&d.baud)){const r=await window.pcan.start(125,false,false);if(r&&!r.ok)throw new Error(r.err)}}
   VD.lab='Écoute du bus…';if(LP==='Dispositifs')navDraw();
@@ -3439,10 +3443,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
   const R=A.length?`<span class="st-r flt" data-k="${A.join(',')}|${fi}"><em>⚠ ${esc(faultName(A[fi]))}${A.length>1?` (${fi+1}/${A.length})`:''}</em></span>`:ST.hrs?`<span class="st-m">${esc(ST.hrs)}</span>`:'';
   return L+R};   // tension batterie retirée (10/12 : source incertaine, inutile)
  // rôle du variateur, plus parlant que le modèle : objet 0x20A2 (« Traction(0X26) », « Pump(0X28) », « Default »…) ; repli sur le modèle
- const devKind=d=>{const n=parseInt(P.dev),r=String(d.role||(CAN.dev&&CAN.dev[n]&&CAN.dev[n].role)||''),m=String(d.name||'');
-  if(/trac/i.test(r))return 'Traction';if(/pump|lift|hydr/i.test(r))return 'Pompe';if(/steer|eps|direct/i.test(r))return 'Direction';if(/vsm|vcm|vcl|bcu/i.test(r))return 'BCU';
-  if(/\b1351|eps/i.test(m))return 'Direction';if(/vsm|vcm|bcu/i.test(m))return 'BCU';
-  return m.replace(/\s+\d[\w.-]*$/,'')};   // « AC F6-A 80-375-101 » → « AC F6-A »
+ const devKind=d=>{const n=parseInt(P.dev);return devRole(d.role||(CAN.dev&&CAN.dev[n]&&CAN.dev[n].role),d.name)||String(d.name||'').replace(/\s+\d[\w.-]*$/,'')};   // rôle, sinon modèle court
  const stPaint=()=>{if(!document.body.classList.contains('mobile')||document.body.classList.contains('retro'))return;const lcd=document.getElementById('lcd');if(!lcd)return;
   let e=lcd.querySelector(':scope>.mst');if(!e){e=document.createElement('div');e.className='mst';lcd.appendChild(e)}const h=stHTML();if(e.innerHTML!==h)e.innerHTML=h;fltRun()};
  // défaut affiché : s'il dépasse, il défile (pause 1,2 s au début et à la fin, ~28 px/s) ; puis défaut suivant s'il y en a plusieurs (3 s chacun s'il tient)
@@ -3557,7 +3558,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  addEventListener('resize',fit);setTimeout(fit,0);new MutationObserver(()=>setTimeout(fit,0)).observe(B,{attributes:true,attributeFilter:['class']});
  // hors ligne : service worker
  { // mise à jour garantie, indépendante du service worker : version en ligne relue à l'ouverture et à chaque retour sur l'app
-  const cur='66600b8097';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
+  const cur='0d9b6f520c';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
   chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});setInterval(()=>{if(!document.hidden)chk()},60000)}
  if('serviceWorker' in navigator){   // nouvelle version : vérifiée à chaque ouverture / retour sur l'app, page rechargée une fois dès qu'elle est installée
   const had=!!navigator.serviceWorker.controller;let rl=false;
