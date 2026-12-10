@@ -415,6 +415,18 @@ body.mobile .mmnw.rec .mmn{width:auto!important;left:2px!important;right:2px!imp
 body.mobile .mmnw.rec .mmn::before{display:none!important}
 body.mobile .mmnw.rec .mmn[data-t]::after{content:'● ' attr(data-t);display:block;position:static;font:600 12px/1 system-ui,-apple-system,sans-serif;color:#fff;letter-spacing:.02em;white-space:nowrap;font-variant-numeric:tabular-nums;animation:recb 1s steps(2) infinite}
 @keyframes recb{50%{opacity:.6}}
+/* Journal Bluetooth sur téléphone : plein écran, titre puis boutons en ligne ; outils d'exploration (envoi brut, services) masqués */
+body.mobile #bleDlg{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 14px);box-sizing:border-box;display:none;flex-direction:column}
+body.mobile #bleDlg[open]{display:flex}
+body.mobile #bleDlg .phh{display:block}
+body.mobile #bleDlg .phh>b{display:block;font-size:20px;margin-bottom:10px}
+body.mobile #bleDlg .phh>b::after{content:none}
+body.mobile #bleDlg .phh>span{display:flex;gap:8px;flex-wrap:nowrap}
+body.mobile #bleDlg .phh .btn{flex:1;padding:10px 8px;font-size:14px;white-space:nowrap}
+body.mobile #bleDlg #bleScan,body.mobile #bleDlg .ble-send,body.mobile #bleDlg .ble-quick,body.mobile #bleDlg .ble-chars,body.mobile #bleDlg #bleSub{display:none!important}
+body.mobile #bleDlg #bleBody{display:flex!important;flex-direction:column;flex:1;min-height:0;margin-top:12px}
+body.mobile #bleDlg .ble-log{flex:1;min-height:0;margin:0;overflow:auto;font-size:12px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+body.mobile #bleDlg .btn:focus:not(:focus-visible){outline:none;box-shadow:none}
 </style><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImMiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNkY2RmZTMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNhN2FiYjAiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0icyIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2YwZjJmYyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2MzYzhlYyIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgo8cGF0aCBkPSJNNzIgMTBIMTg0UTIyOCAxMCAyMjggNTRWMTUwUTIyOCAxNzIgMjEyIDE5MFYyMjZRMjEyIDI0OCAxOTAgMjQ4SDY2UTQ0IDI0OCA0NCAyMjZWMTkwUTI4IDE3MiAyOCAxNTBWNTRRMjggMTAgNzIgMTBaIiBmaWxsPSJ1cmwoI2MpIiBzdHJva2U9IiMyZjUyYzQiIHN0cm9rZS13aWR0aD0iMTAiLz4KPHJlY3QgeD0iNTIiIHk9IjM0IiB3aWR0aD0iMTUyIiBoZWlnaHQ9IjExOCIgcng9IjgiIGZpbGw9IiMxNjE3MWEiLz48cmVjdCB4PSI2MCIgeT0iNDIiIHdpZHRoPSIxMzYiIGhlaWdodD0iMTAyIiByeD0iMyIgZmlsbD0idXJsKCNzKSIvPgo8ZyBmaWxsPSIjMjIzM2M4Ij48cmVjdCB4PSI3MiIgeT0iNTYiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgcng9IjIiLz48cmVjdCB4PSI3MiIgeT0iODYiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgcng9IjIiLz48cmVjdCB4PSI3MiIgeT0iMTE2IiB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHJ4PSIyIi8+PC9nPgo8ZyBmaWxsPSIjMmEyZjQ4Ij48cmVjdCB4PSI5OCIgeT0iNTYiIHdpZHRoPSI4NCIgaGVpZ2h0PSIxNiIgcng9IjMiLz48cmVjdCB4PSI5OCIgeT0iODYiIHdpZHRoPSI2NCIgaGVpZ2h0PSIxNiIgcng9IjMiLz48cmVjdCB4PSI5OCIgeT0iMTE2IiB3aWR0aD0iNzYiIGhlaWdodD0iMTYiIHJ4PSIzIi8+PC9nPgo8ZyBmaWxsPSIjMjYyODJjIj48cmVjdCB4PSI1NiIgeT0iMTc2IiB3aWR0aD0iNDAiIGhlaWdodD0iMjYiIHJ4PSI3Ii8+PHJlY3QgeD0iMTA4IiB5PSIxNzYiIHdpZHRoPSI0MCIgaGVpZ2h0PSIyNiIgcng9IjciLz48cmVjdCB4PSIxNjAiIHk9IjE3NiIgd2lkdGg9IjQwIiBoZWlnaHQ9IjI2IiByeD0iNyIvPjwvZz4KPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjM2Y4ZWU2IiBzdHJva2Utd2lkdGg9IjQiPjxyZWN0IHg9IjYyIiB5PSIxODIiIHdpZHRoPSIyOCIgaGVpZ2h0PSIxNCIgcng9IjMiLz48cmVjdCB4PSIxMTQiIHk9IjE4MiIgd2lkdGg9IjI4IiBoZWlnaHQ9IjE0IiByeD0iMyIvPjxyZWN0IHg9IjE2NiIgeT0iMTgyIiB3aWR0aD0iMjgiIGhlaWdodD0iMTQiIHJ4PSIzIi8+PC9nPjwvc3ZnPgo="><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 
 <style>
@@ -3806,6 +3818,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('✓ Vidéo enregistrée : '+name)};
   mr.stop()}
  window.recStart=recStart;window.recStop=recStop;
+ {const t=document.querySelector('#bleDlg .phh>b');if(t)t.textContent='Journal Bluetooth';const sv=document.getElementById('bleSave');if(sv)sv.textContent='Enregistrer'}   // téléphone : la fenêtre d'exploration sert de journal
  const M=document.createElement('div');M.className='mmenu';
  M.innerHTML='<div class="mp">'+(navigator.bluetooth?'<button data-a="ble">Boîtier Bluetooth <small id="mBle"></small></button>':'')+'<button data-a="rec">Enregistrer l\'écran <small>vidéo</small></button><div class="sep"></div><button data-a="mdl">Modèles <small>ouvrir / gérer</small></button><button data-a="open">Ouvrir une interface <small>.json</small></button><div class="sep"></div>'+(navigator.bluetooth?'<button data-a="blelog">Journal Bluetooth <small>diagnostic</small></button>':'')+'<button data-a="about">À propos</button></div>';   // menu = options hors écran ; « Exemple » et « Accueil » (appui long sur Retour) retirés
  document.body.appendChild(M);const mr=()=>{const mb=M.querySelector('#mBle');if(mb)mb.textContent=BLE.attached?'connecté':'non connecté'};
@@ -3833,7 +3846,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  addEventListener('resize',fit);setTimeout(fit,0);new MutationObserver(()=>setTimeout(fit,0)).observe(B,{attributes:true,attributeFilter:['class']});
  // hors ligne : service worker
  { // mise à jour garantie, indépendante du service worker : version en ligne relue à l'ouverture et à chaque retour sur l'app
-  const cur='3a94dd4592';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
+  const cur='24545559c8';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
   chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});setInterval(()=>{if(!document.hidden)chk()},60000)}
  if('serviceWorker' in navigator){   // nouvelle version : vérifiée à chaque ouverture / retour sur l'app, page rechargée une fois dès qu'elle est installée
   const had=!!navigator.serviceWorker.controller;let rl=false;
@@ -3871,7 +3884,7 @@ async function bleConnect(dev){BLE.dev=dev;BLE.user=false;BLE.t0=performance.now
  if(!dev._gcHooked){dev._gcHooked=true;dev.addEventListener('gattserverdisconnected',()=>{if(BLE.dev!==dev||BLE.user)return;bleLog('er','— boîtier déconnecté');bleDown();resumeArm();
    // machine éteinte = boîtier sans courant : on ne renonce jamais (5 essais rapprochés, puis toutes les 4 s) ; à son retour, reprise du variateur (resumeGo)
    const again=()=>{if(BLE.dev!==dev||BLE.user||dev.gatt.connected||BLE.linking)return;BLE.fails++;bleLog('','reconnexion (essai '+BLE.fails+')…');
-    bleLink(dev).catch(e=>bleLog('er','reconnexion : '+(e&&e.message||e))).then(()=>{if(BLE.dev===dev&&!BLE.user&&!dev.gatt.connected)setTimeout(again,BLE.fails<5?800:4000)})};   // une erreur ne doit jamais arrêter les essais
+    bleLink(dev).catch(e=>bleLog('er','reconnexion : '+(e&&(e.message||e.name)||String(e)))).then(()=>{if(BLE.dev===dev&&!BLE.user&&!dev.gatt.connected)setTimeout(again,BLE.fails<5?800:4000)})};   // une erreur ne doit jamais arrêter les essais
    setTimeout(again,800)})}
  await bleLink(dev)}
 // Veille : toutes les 5 s, si le boîtier choisi n'est plus relié (sans que l'événement de déconnexion soit arrivé, ou après une erreur
@@ -3883,7 +3896,7 @@ setInterval(()=>{const d=BLE.dev;if(!d||BLE.user||BLE.linking||document.hidden)r
 function bleDown(){BLE.attached=false;if(window.appBt&&window.appBt.down)window.appBt.down()}
 async function bleLink(dev){BLE.linking=true;try{return await bleLink1(dev)}finally{BLE.linking=false}}
 async function bleLink1(dev){BLE.tx={};BLE.rx=null;bleLog('','connexion à « '+(dev.name||dev.id)+' »…');let g;
- for(let k=1;;k++){try{g=await dev.gatt.connect();break}catch(e){if(k>=3){bleLog('er','échec de connexion : '+e.message);return}await new Promise(r=>setTimeout(r,600))}}
+ for(let k=1;;k++){try{g=await dev.gatt.connect();break}catch(e){if(k>=3){bleLog('er','échec de connexion : '+(e&&(e.message||e.name)||String(e)));return}await new Promise(r=>setTimeout(r,600))}}
  const C=$('bleChars'),T=$('bleTx'),keep=T.value;C.innerHTML='';T.innerHTML='';let svcs=[];try{svcs=await g.getPrimaryServices()}catch(e){bleLog('er','aucun service connu : '+e.message)}
  const reads=[];
  for(const sv of svcs){let chs=[];try{chs=await sv.getCharacteristics()}catch(e){}
