@@ -910,7 +910,7 @@ body.retro .lcd .tile span{font-family:VS13;font-size:4.0625cqw;color:#55586a}
 /* icônes d'état en haut à droite (anneau de liaison + personnage/calculatrice), comme la console */
 body.retro .lcd::after{display:none}
 .vplot{flex:1;min-height:0;margin:0 1.6cqw;background:#fff;border:.3cqw solid #a9b5df;position:relative;display:flex;flex-direction:column}
-.vplot svg{flex:1;width:100%;min-height:0;display:block}
+.vplot svg{flex:1;width:100%;min-height:0;display:block}.vplot .vpa{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}   /* zone du tracé : échelles et durée dedans, légende dessous */
 .vplot .vax{position:absolute;left:1cqw;top:0;height:calc(100% - var(--lg,0px));display:flex;flex-direction:column;justify-content:space-between;font-size:3.4cqw;color:#55586a;pointer-events:none;padding:.4cqw 0}
 .vplot .vt{position:absolute;right:1.2cqw;top:.4cqw;font-size:3.4cqw;color:#55586a}
 .vplot .vleg{display:flex;flex-wrap:wrap;gap:.3cqw 3cqw;padding:.6cqw 1.5cqw;font-size:3.6cqw;color:#34384c;border-top:.3cqw solid #d0d6ee;flex:none}
@@ -1580,14 +1580,30 @@ const hdShort=t=>{const sg=t.split('/');return sg.length>2&&t.length>26?'…/'+s
 const vhHead=s=>{const k=guess(s.title.split('/')[0]),t=hdShort(s.title);return `<div class="lh" data-k="${k}">${gsvg(k)}<div class="lt${s.title.includes('/')?' path':''}">${esc(t)}</div></div>`};   // chemin trop long : on garde la fin (la partie utile)
 const vhSkHTML=sk=>`<div class="sk">${vhSk3(sk).map(k=>`<div>${esc(k)}</div>`).join('')}</div>`;
 function vhViewHTML(s){return vhHead(s)+(s.view==='vplot'?`<div class="vplot">${vhPlotBody()}</div>`:`<div class="vcan">${vhCanBody()}</div>`)+vhSkHTML(s.sk)}
+// Plot : fenêtre de temps fixe qui défile (oscilloscope) au lieu d'une fenêtre qui s'allonge jusqu'à 60 s et tasse tout.
+// + / − : zoom en temps (1 à 60 s) ; ◀ : remonter dans l'historique (vue figée, l'acquisition continue) ; ▶ : avancer, jusqu'au direct.
+// Échelle verticale calculée sur la partie visible ; plus de points que de pixels → min et max gardés par colonne (un pic court reste visible).
+const VH_PW=[1000,2000,5000,10000,20000,30000,60000];
+function vhPlotKey(k){if(LP!=='Plot & Log/Plot')return false;const P_=VH.smp.plot||[],last=Math.max(0,...P_.map(p=>p.v.length?p.v[p.v.length-1][0]:0)),first=Math.min(...P_.filter(p=>p.v.length).map(p=>p.v[0][0]));
+ const pw=VH.pw||10000,i=VH_PW.indexOf(pw);
+ if(k==='+'||k==='Add')VH.pw=VH_PW[Math.max(0,(i<0?3:i)-1)];
+ else if(k==='-'||k==='Subtract')VH.pw=VH_PW[Math.min(VH_PW.length-1,(i<0?3:i)+1)];
+ else if(k==='ArrowLeft'){if(!last)return true;const a=(VH.pa||last)-pw/2;VH.pa=Math.max(isFinite(first)?first+pw:a,a)}
+ else if(k==='ArrowRight'){if(VH.pa){VH.pa+=pw/2;if(VH.pa>=last)VH.pa=null}}
+ else return false;vhBeep();const b=document.querySelector('#lcd .vplot');if(b)b.innerHTML=vhPlotBody();return true}
 function vhPlotBody(){const P_=VH.smp.plot||[],fm=v=>Math.abs(v)>=100?v.toFixed(0):+v.toFixed(2);
  if(!P_.length||!P_.some(p=>p.v.some(x=>x[1]!=null)))return `<div class="vmsg">${VH.smp.on.plot?'Acquisition…':MODE==='console'?'Touche « Commencer »':'Plot : mode Console (branché au variateur)'}</div>`;
- const W=300,H=130,all=P_.flatMap(p=>p.v.map(x=>x[1])).filter(v=>v!=null);let lo=Math.min(...all),hi=Math.max(...all);if(lo===hi){lo-=1;hi+=1}
- const tm=Math.max(...P_.map(p=>p.v.length?p.v[p.v.length-1][0]:0)),t1=Math.min(...P_.filter(p=>p.v.length).map(p=>p.v[0][0])),span=Math.min(60000,Math.max(10000,tm-t1)),t0=tm-span,X=t=>((t-t0)/span*W).toFixed(1),Y=v=>(H-4-(v-lo)/(hi-lo)*(H-8)).toFixed(1);
+ const W=300,H=130,last=Math.max(...P_.map(p=>p.v.length?p.v[p.v.length-1][0]:0)),span=VH.pw||10000,tm=VH.pa&&VH.pa<last?VH.pa:(VH.pa=null,last),t0=tm-span;
+ // chaque courbe a sa propre échelle verticale (sinon une valeur de 12 000 écrase une valeur de 500 en ligne plate)
+ const vis=P_.map(p=>p.v.filter(x=>x[1]!=null&&x[0]>=t0&&x[0]<=tm)),R=vis.map(v=>{const a=v.map(x=>x[1]);let lo=a.length?Math.min(...a):0,hi=a.length?Math.max(...a):1;if(lo===hi){lo-=1;hi+=1}else{const m=(hi-lo)*.06;lo-=m;hi+=m}return{lo,hi}});
+ const X=t=>((t-t0)/span*W).toFixed(1),Yj=(j,v)=>(H-4-(v-R[j].lo)/(R[j].hi-R[j].lo)*(H-8)).toFixed(1);
  const grid=[1,2,3].map(j=>`<line x1="0" x2="${W}" y1="${H*j/4}" y2="${H*j/4}" stroke="#d6dbef" stroke-width="1"/>`).join('')+[1,2,3,4,5].map(j=>`<line y1="0" y2="${H}" x1="${W*j/6}" x2="${W*j/6}" stroke="#e4e8f5" stroke-width="1"/>`).join('');
- const lines=P_.map((p,j)=>{const pts=p.v.filter(x=>x[1]!=null&&x[0]>=t0).map(x=>X(x[0])+','+Y(x[1])).join(' ');return pts?`<polyline points="${pts}" fill="none" stroke="${VH_COL[j%6]}" stroke-width="1.6" stroke-linejoin="round"/>`:''}).join('');
+ const thin=v=>{if(v.length<=W*2)return v;const o=[],c=new Map();for(const x of v){const k=Math.floor((x[0]-t0)/span*W);let b=c.get(k);if(!b){b={mn:x,mx:x};c.set(k,b)}else{if(x[1]<b.mn[1])b.mn=x;if(x[1]>b.mx[1])b.mx=x}}
+  for(const b of c.values()){if(b.mn===b.mx)o.push(b.mn);else if(b.mn[0]<b.mx[0])o.push(b.mn,b.mx);else o.push(b.mx,b.mn)}return o};
+ const lines=vis.map((v,j)=>{const pts=thin(v).map(x=>X(x[0])+','+Yj(j,x[1])).join(' ');return pts?`<polyline points="${pts}" fill="none" stroke="${VH_COL[j%6]}" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`:''}).join('');
  const leg=VH.legend?`<div class="vleg">${P_.map((p,j)=>{const l=p.v.length?p.v[p.v.length-1][1]:null;return `<span><i style="background:${VH_COL[j%6]}"></i>${esc(vhVarLbl(p.k))} : ${l==null?'—':l}</span>`}).join('')}</div>`:'';
- return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${grid}${lines}</svg><div class="vax"><span>${fm(hi)}</span><span>${fm(lo)}</span></div><div class="vt">${Math.round(span/1000)} s</div>${leg}`}
+ const sp=span>=1000?Math.round(span/1000)+' s':span+' ms',back=VH.pa?' · ⏸ −'+Math.round((last-tm)/1000)+' s':'';
+ return `<div class="vpa"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${grid}${lines}</svg><div class="vax"><span>${R.map((r,j)=>`<b style="color:${VH_COL[j%6]}">${fm(r.hi)}</b>`).join(' ')}</span><span>${R.map((r,j)=>`<b style="color:${VH_COL[j%6]}">${fm(r.lo)}</b>`).join(' ')}</span></div><div class="vt">${sp}${back}</div></div>${leg}`}
 const vhCanBusy=()=>!!(CAN.cap&&CAN.cap.t)||!!busTimer;
 function vhCanBody(){if(!window.pcan||!window.pcan.read)return '<div class="vmsg">CAN Surveiller : logiciel Windows branché au bus (PCAN-USB)</div>';
  if(vhCanBusy())return '<div class="vmsg">Le bus est déjà lu par la capture ou la mesure de charge : arrête-la d\'abord</div>';
@@ -2114,7 +2130,7 @@ $('lcd').addEventListener('dblclick',e=>{if(!isNav())return;e.stopImmediatePropa
 $('lcd').addEventListener('pointerdown',e=>{if(isNav())e.stopImmediatePropagation()},true);
 $('lcd').addEventListener('wheel',e=>{if(!isNav())return;e.stopImmediatePropagation();e.preventDefault();if(Math.abs(e.deltaY)>=1)navMove(Math.sign(e.deltaY))},{capture:true,passive:false});
 document.querySelector('.ctl').addEventListener('click',e=>{if(!isNav())return;const b=e.target.closest('button');if(!b)return;e.stopImmediatePropagation();const h=navScr().view==='home'?3:1;({kUp:()=>navMove(-h),kDn:()=>navMove(h),k1:()=>vhLefty()?navOpen():vhK1(),k2:vhSk,k3:()=>vhLefty()?vhK1():navOpen()})[b.id]?.()},true);
-document.addEventListener('keydown',e=>{if(!isNav()||e.target.matches('input,textarea,select')||document.getElementById('vpk'))return;const h=navScr().view==='home';const f={ArrowUp:()=>navMove(h?-3:-1),ArrowDown:()=>navMove(h?3:1),ArrowLeft:()=>h?navMove(-1):vhGet('Quitter le menu avec la flèche gauche')==='Non'?0:navBack(),ArrowRight:()=>h?navMove(1):navOpen(),Enter:()=>navOpen(),'+':()=>navBump(1),'-':()=>navBump(-1),Add:()=>navBump(1),Subtract:()=>navBump(-1),F1:()=>vhLefty()?navOpen():vhK1(),F2:vhSk,F3:()=>vhLefty()?vhK1():navOpen(),Escape:navBack,Backspace:navBack,Delete:()=>0}[e.key];if(f){e.preventDefault();e.stopImmediatePropagation();f()}},true);
+document.addEventListener('keydown',e=>{if(!isNav()||e.target.matches('input,textarea,select')||document.getElementById('vpk'))return;if(vhPlotKey(e.key)){e.preventDefault();e.stopImmediatePropagation();return}const h=navScr().view==='home';const f={ArrowUp:()=>navMove(h?-3:-1),ArrowDown:()=>navMove(h?3:1),ArrowLeft:()=>h?navMove(-1):vhGet('Quitter le menu avec la flèche gauche')==='Non'?0:navBack(),ArrowRight:()=>h?navMove(1):navOpen(),Enter:()=>navOpen(),'+':()=>navBump(1),'-':()=>navBump(-1),Add:()=>navBump(1),Subtract:()=>navBump(-1),F1:()=>vhLefty()?navOpen():vhK1(),F2:vhSk,F3:()=>vhLefty()?vhK1():navOpen(),Escape:navBack,Backspace:navBack,Delete:()=>0}[e.key];if(f){e.preventDefault();e.stopImmediatePropagation();f()}},true);
 
 // ===== Navigation Console : fil d'Ariane, historique, favoris, tape-pour-aller, survol en direct, repères, parcours, plein écran =====
 const NX={prev:null,last:null,hb:[],hf:[],quiet:false,rec:null,ref:'',buf:'',bufT:0,hov:null,fs:false};
@@ -3592,7 +3608,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  addEventListener('resize',fit);setTimeout(fit,0);new MutationObserver(()=>setTimeout(fit,0)).observe(B,{attributes:true,attributeFilter:['class']});
  // hors ligne : service worker
  { // mise à jour garantie, indépendante du service worker : version en ligne relue à l'ouverture et à chaque retour sur l'app
-  const cur='e536284cc2';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
+  const cur='fb9b26332f';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
   chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});setInterval(()=>{if(!document.hidden)chk()},60000)}
  if('serviceWorker' in navigator){   // nouvelle version : vérifiée à chaque ouverture / retour sur l'app, page rechargée une fois dès qu'elle est installée
   const had=!!navigator.serviceWorker.controller;let rl=false;
