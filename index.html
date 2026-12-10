@@ -3503,6 +3503,9 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  const d=devicePixelRatio||1,bd=fr.offsetWidth-fr.clientWidth,ex=sc.offsetWidth-fr.offsetWidth,av=fr.clientWidth,n=Math.max(1,Math.floor(av*d/320)),W=320*n/d+bd;fr.style.width=W+'px';sc.style.width=(W+ex)+'px';document.getElementById('lcd').style.setProperty('--rk',(n/d).toFixed(6))};   // l'échelle de l'écran suit le cadre (sinon l'écran rétro débordait à droite)   // le cadre suit l'écran
  addEventListener('resize',fit);setTimeout(fit,0);new MutationObserver(()=>setTimeout(fit,0)).observe(B,{attributes:true,attributeFilter:['class']});
  // hors ligne : service worker
+ { // mise à jour garantie, indépendante du service worker : version en ligne relue à l'ouverture et à chaque retour sur l'app
+  const cur='c6e81f932f';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
+  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});setInterval(()=>{if(!document.hidden)chk()},60000)}
  if('serviceWorker' in navigator){   // nouvelle version : vérifiée à chaque ouverture / retour sur l'app, page rechargée une fois dès qu'elle est installée
   const had=!!navigator.serviceWorker.controller;let rl=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
