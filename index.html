@@ -3783,16 +3783,16 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  const REC={on:false};
  async function recStart(){if(REC.on)return;if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)return toast('Enregistrement vidéo non pris en charge par ce navigateur');
   try{if(typeof htmlToImage==='undefined')await loadJS('html-to-image.js')}catch(e){return toast('Enregistrement : module d\'image introuvable')}
-  const lcd=document.getElementById('lcd'),k=2,W=Math.round(lcd.offsetWidth*k)&~1,H=Math.round(lcd.offsetHeight*k)&~1;
+  const lcd=document.getElementById('lcd'),k=Math.min(4,Math.max(3,Math.ceil(devicePixelRatio||1)),Math.floor(1920/lcd.offsetWidth)),W=Math.round(lcd.offsetWidth*k)&~1,H=Math.round(lcd.offsetHeight*k)&~1;   // netteté : au moins 3 pixels vidéo par pixel d'écran (≈ 1100–1500 px de large), plafonné à 1920
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d');cx.fillStyle='#dcdcf0';cx.fillRect(0,0,W,H);
   const mt=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
-  let mr;try{mr=new MediaRecorder(cv.captureStream(15),mt?{mimeType:mt,videoBitsPerSecond:2.5e6}:{})}catch(e){return toast('Enregistrement impossible : '+e.message)}
+  let mr;try{mr=new MediaRecorder(cv.captureStream(30),mt?{mimeType:mt,videoBitsPerSecond:12e6}:{videoBitsPerSecond:12e6})}catch(e){return toast('Enregistrement impossible : '+e.message)}
   const ch=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
   let fcss=null,busy=false,again=false,last=0;
   const shot=async()=>{if(!REC.on)return;if(busy){again=true;return}busy=true;again=false;
    try{if(fcss===null){try{fcss=await htmlToImage.getFontEmbedCSS(lcd)}catch(e){fcss=''}}
     const c=await htmlToImage.toCanvas(lcd,{pixelRatio:k,fontEmbedCSS:fcss,cacheBust:false,filter:n=>!(n.classList&&n.classList.contains('mrec'))});
-    cx.drawImage(c,0,0,W,H)}catch(e){}
+    cx.imageSmoothingEnabled=false;cx.drawImage(c,0,0,W,H)}catch(e){}
    busy=false;last=performance.now();if(again)setTimeout(shot,125)};
   const mo=new MutationObserver(()=>{if(!busy&&performance.now()-last>125)shot();else again=true});mo.observe(lcd,{childList:true,subtree:true,characterData:true,attributes:true});
   const tick=setInterval(()=>{if(again&&!busy)shot();upd()},250);   // rattrape les changements groupés + chrono du bouton
@@ -3834,7 +3834,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  addEventListener('resize',fit);setTimeout(fit,0);new MutationObserver(()=>setTimeout(fit,0)).observe(B,{attributes:true,attributeFilter:['class']});
  // hors ligne : service worker
  { // mise à jour garantie, indépendante du service worker : version en ligne relue à l'ouverture et à chaque retour sur l'app
-  const cur='e09797bd14';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
+  const cur='b3f507a219';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
   chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});setInterval(()=>{if(!document.hidden)chk()},60000)}
  if('serviceWorker' in navigator){   // nouvelle version : vérifiée à chaque ouverture / retour sur l'app, page rechargée une fois dès qu'elle est installée
   const had=!!navigator.serviceWorker.controller;let rl=false;
