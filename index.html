@@ -2211,7 +2211,7 @@ const navScr=()=>{if(!LP)LP=keyOf(P.steps[cur]);const b=navLook(LP)||homeDef(),L
 function navDraw(){const sc=navScr();$('lcd').classList.remove('slide','slideb');LIVE=true;$('lcd').innerHTML=lcdHTML(sc,-1);LIVE=false;$('info').innerHTML=MODE==='console'?`<b style="color:#c0560f">⚡ Console (branché)</b> — écran « ${esc(LP)} ». Toute valeur validée est <b>envoyée au variateur</b>.`:`<b>Navigation</b> — écran « ${esc(LP)} ». Rien n'est modifié.`;navAfter();if(MODE==='console'){if(isFaultHist(LP))paintHist();else{navFaultRows=null;paintActive()}}}
 // la console redessine instantanément (aucun glissement dans le firmware) ; le glissement forçait aussi un recalcul de mise en page
 const navAnim=c=>{};
-const navMove=d=>{if(VD.load)return;vhBeep();const sc=navScr(),n=sc.items.split('\n').length,c=NAV[LP]||0;
+const navMove=d=>{if(VD.load)return;vhBeep();const sc=navScr(),fh=MODE==='console'&&navFaultRows&&isFaultHist(LP),n=fh?navFaultRows.length:sc.items.split('\n').length,c=Math.min(NAV[LP]||0,Math.max(0,n-1));   // historique des défauts en direct : on compte les lignes réellement affichées (Clear History + défauts lus), pas celles de l'interface
  let t;if(n<2)t=0;
  else if(sc.view==='home'&&Math.abs(d)===1){const r0=c-c%3,r1=Math.min(n-1,r0+2);t=c+d;if(t<r0)t=r1;else if(t>r1)t=r0}   // accueil ◀ ▶ : tour de roue dans la rangée
  else if(Math.abs(d)===1)t=(c+d+n)%n;   // listes : ▲ sur la 1re ligne → dernière, ▼ sur la dernière → 1re (tour de roue)
@@ -3673,7 +3673,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  // par crans d'une ligne entière (jamais de ligne coupée). La ligne sélectionnée ne bouge pas ; si elle sort de l'écran, elle reste
  // collée au bord (la console garde toujours une ligne sélectionnée visible). Fenêtre de défilement : VTOP (même que les flèches).
  // Capture du pointeur sur le cadre : l'écran est redessiné à chaque cran et l'élément touché au départ disparaît.
- const scrollBy=d=>{const sc=navScr();if(!sc||sc.view==='home')return false;const {it}=parse(devItems(sc),sc.title),V=it.some(r=>r.sub!=null)?4:8,k=sc.title||'',mx=Math.max(0,it.length-V);
+ const scrollBy=d=>{const sc=navScr();if(!sc||sc.view==='home')return false;const fh=MODE==='console'&&navFaultRows&&isFaultHist(LP),{it}=fh?{it:navFaultRows}:parse(devItems(sc),sc.title),V=!fh&&it.some(r=>r.sub!=null)?4:8,k=fh?LP:(sc.title||''),mx=Math.max(0,it.length-V);   // historique des défauts : lignes réellement affichées
   const t0=VTOP[k]??Math.max(0,Math.min((NAV[LP]||0)-V+1,mx)),t=Math.max(0,Math.min(t0+d,mx));if(t===t0)return false;
   VTOP[k]=t;NAV[LP]=Math.max(t,Math.min(t+V-1,NAV[LP]||0));navDraw();return true};
  {const F=document.querySelector('#stage .dlframe');let y0=null,x0=0,yS=0,done=0,moved=false,h=20,pid=null;F.style.touchAction='none';
@@ -3727,7 +3727,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  addEventListener('resize',fit);setTimeout(fit,0);new MutationObserver(()=>setTimeout(fit,0)).observe(B,{attributes:true,attributeFilter:['class']});
  // hors ligne : service worker
  { // mise à jour garantie, indépendante du service worker : version en ligne relue à l'ouverture et à chaque retour sur l'app
-  const cur='7c5e1495eb';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
+  const cur='6f51231109';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
   chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});setInterval(()=>{if(!document.hidden)chk()},60000)}
  if('serviceWorker' in navigator){   // nouvelle version : vérifiée à chaque ouverture / retour sur l'app, page rechargée une fois dès qu'elle est installée
   const had=!!navigator.serviceWorker.controller;let rl=false;
