@@ -408,13 +408,20 @@ body.mobile #mdlBar{display:none!important}
 /* valeur plafonnée (comme la console : la valeur se tronque « … », le nom garde la place) */
 body.mobile #lcd .row .v{max-width:45%;overflow:hidden;text-overflow:ellipsis;flex-shrink:0}
 
-/* enregistrement en cours : la découpe du bouton menu s'élargit et le bouton devient « ● 0:12 » rouge, à l'intérieur de sa découpe (appui = arrêter) */
-body.mobile .mmnw{transition:width .25s ease}
+/* enregistrement en cours : la découpe du bouton menu s'élargit et le bouton devient « ● 0:12 » rouge, à l'intérieur de sa découpe (appui = arrêter).
+   Transition sur la largeur seule (la capture ne démarre qu'après) ; le texte apparaît une fois la place faite ; seul le point pulse, en douceur
+   (animation d'opacité sur son propre calque : reste fluide même pendant les captures). */
+body.mobile .mmnw{transition:width .26s cubic-bezier(.2,.7,.2,1)}
 body.mobile .mmnw.rec{width:84px}
-body.mobile .mmnw.rec .mmn{width:auto!important;left:2px!important;right:2px!important;background:linear-gradient(180deg,#c4362f,#a3261f)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 0 1px rgba(0,0,0,.5)!important;display:flex;align-items:center;justify-content:center}
+body.mobile .mmnw .mmn{transition:background-color .2s}
+body.mobile .mmnw.rec .mmn{width:auto!important;left:2px!important;right:2px!important;background:linear-gradient(180deg,#c4362f,#a3261f)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 0 1px rgba(0,0,0,.5)!important;display:flex;align-items:center;justify-content:center;gap:5px}
 body.mobile .mmnw.rec .mmn::before{display:none!important}
-body.mobile .mmnw.rec .mmn[data-t]::after{content:'● ' attr(data-t);display:block;position:static;font:600 12px/1 system-ui,-apple-system,sans-serif;color:#fff;letter-spacing:.02em;white-space:nowrap;font-variant-numeric:tabular-nums;animation:recb 1s steps(2) infinite}
-@keyframes recb{50%{opacity:.6}}
+body.mobile .mmnw .mmn>span{opacity:0}
+body.mobile .mmnw.rec .mmn>span{opacity:1;transition:opacity .18s .2s}
+body.mobile .mmn .rdot{width:7px;height:7px;border-radius:50%;background:#fff;flex:none;will-change:opacity}
+body.mobile .mmnw.rec .mmn .rdot{animation:recp 1.6s ease-in-out .4s infinite}
+body.mobile .mmn .rt{font:600 12px/1 system-ui,-apple-system,sans-serif;color:#fff;letter-spacing:.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+@keyframes recp{0%,100%{opacity:1}50%{opacity:.25}}
 /* Journal Bluetooth sur téléphone : plein écran, titre puis boutons en ligne ; outils d'exploration (envoi brut, services) masqués */
 body.mobile #bleDlg{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 14px);box-sizing:border-box;display:none;flex-direction:column}
 body.mobile #bleDlg[open]{display:flex}
@@ -3819,18 +3826,20 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
   const mt=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
   let mr;try{mr=new MediaRecorder(cv.captureStream(30),mt?{mimeType:mt,videoBitsPerSecond:12e6}:{videoBitsPerSecond:12e6})}catch(e){return toast('Enregistrement impossible : '+e.message)}
   const ch=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
-  let fcss=null,busy=false,again=false,last=0;
+  let busy=false,again=false,last=0;
   const shot=async()=>{if(!REC.on)return;if(busy){again=true;return}busy=true;again=false;
-   try{if(fcss===null){try{fcss=await htmlToImage.getFontEmbedCSS(lcd)}catch(e){fcss=''}}
-    const c=await htmlToImage.toCanvas(lcd,{pixelRatio:k,fontEmbedCSS:fcss,cacheBust:false,filter:n=>!(n.classList&&n.classList.contains('mrec'))});
+   try{if(REC.fcss==null){try{REC.fcss=await htmlToImage.getFontEmbedCSS(lcd)}catch(e){REC.fcss=''}}
+    const c=await htmlToImage.toCanvas(lcd,{pixelRatio:k,fontEmbedCSS:REC.fcss,cacheBust:false,filter:n=>!(n.classList&&n.classList.contains('mrec'))});
     cx.imageSmoothingEnabled=false;cx.drawImage(c,0,0,W,H)}catch(e){}
    busy=false;last=performance.now();if(again)setTimeout(shot,125)};
   const mo=new MutationObserver(()=>{if(!busy&&performance.now()-last>125)shot();else again=true});mo.observe(lcd,{childList:true,subtree:true,characterData:true,attributes:true});
   const tick=setInterval(()=>{if(again&&!busy)shot();upd()},250);   // rattrape les changements groupés + chrono du bouton
-  Object.assign(REC,{on:true,mr,ch,mo,tick,t0:Date.now(),mt});mr.start(1000);await shot();
-  mn.parentElement.classList.add('rec');upd();toast('● Enregistrement en cours')}
- function upd(){if(!REC.on){mn.textContent='';mn.removeAttribute('data-t');return}const t=Math.floor((Date.now()-REC.t0)/1000);mn.dataset.t=Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
- function recStop(){if(!REC.on)return;const{mr,ch,mo,tick,mt}=REC;REC.on=false;mo.disconnect();clearInterval(tick);mn.parentElement.classList.remove('rec');upd();
+  // d'abord le bouton s'élargit (transition fluide, rien de lourd pendant ce temps), puis la capture démarre
+  mn.innerHTML='<span class="rdot"></span><span class="rt">0:00</span>';mn.parentElement.classList.add('rec');
+  Object.assign(REC,{on:true,mr,ch,mo,tick,t0:Date.now(),mt});upd();
+  await new Promise(r=>setTimeout(r,320));if(!REC.on)return;mr.start(1000);await shot();toast('● Enregistrement en cours')}
+ function upd(){if(!REC.on){mn.textContent='';return}const t=Math.floor((Date.now()-REC.t0)/1000),e=mn.querySelector('.rt'),v=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');if(e&&e.textContent!==v)e.textContent=v}
+ function recStop(){if(!REC.on)return;const{mr,ch,mo,tick,mt}=REC;REC.on=false;mo.disconnect();clearInterval(tick);mn.parentElement.classList.remove('rec');setTimeout(upd,260);
   mr.onstop=async()=>{const ty=(mt||'video/webm').split(';')[0],ext=ty==='video/mp4'?'mp4':'webm',blob=new Blob(ch,{type:ty});
    const d=new Date(),p=n=>String(n).padStart(2,'0'),name=`Console Curtis ${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}h${p(d.getMinutes())}.${ext}`;
    const f=new File([blob],name,{type:ty});
@@ -3867,7 +3876,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  addEventListener('resize',fit);setTimeout(fit,0);new MutationObserver(()=>setTimeout(fit,0)).observe(B,{attributes:true,attributeFilter:['class']});
  // hors ligne : service worker
  { // mise à jour garantie, indépendante du service worker : version en ligne relue à l'ouverture et à chaque retour sur l'app
-  const cur='cb7ee72de3';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
+  const cur='70ad01587a';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
   chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});setInterval(()=>{if(!document.hidden)chk()},60000)}
  if('serviceWorker' in navigator){   // nouvelle version : vérifiée à chaque ouverture / retour sur l'app, page rechargée une fois dès qu'elle est installée
   const had=!!navigator.serviceWorker.controller;let rl=false;
