@@ -435,7 +435,7 @@ body.mobile #bleDlg #bleBody{display:flex!important;flex-direction:column;flex:1
 body.mobile #bleDlg .ble-log{flex:1;min-height:0;margin:0;overflow:auto;font-size:12px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
 body.mobile #bleDlg .btn:focus:not(:focus-visible){outline:none;box-shadow:none}
 /* Fenêtres sur téléphone (Modèles…) : plein écran, compactes ; pas d'anneau de focus au toucher */
-body.mobile dialog.phd:not(#bleDlg){width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;margin:0;border:0;border-radius:0;box-sizing:border-box;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 12px)}
+body.mobile dialog.phd:not(#bleDlg):not(#askDlg){width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;margin:0;border:0;border-radius:0;box-sizing:border-box;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 12px)}
 body.mobile dialog.phd .btn:focus:not(:focus-visible){outline:none;box-shadow:none}
 body.mobile #mdlDlg .phh{align-items:center}
 body.mobile #mdlDlg .phh>b{font-size:19px}
@@ -1906,7 +1906,7 @@ async function vhVerRead(){const d=nxDev();if(!d||MODE!=='console'||!window.pcan
   VH.ver={rows:rows.length?rows:['[aucun] Aucun module annoncé']}}catch(e){VH.ver={err:1,rows:[]}}finally{navLiveBusy=false}
  if(LP==='Flash/Version du logiciel')navDraw()}
 function vhOpen(i){const k=LP||'',seg=k.split('/');if(VD.load)return true;
- if(k==='Dispositifs'&&vdLive()){if(i!=null)NAV[LP]=i;const nd=devNud(navScr(),NAV[LP]||0);if(nd)vdConnect(parseInt(nd));return true}   // connexion réelle, comme la console
+ if(k==='Dispositifs'&&vdLive()){if(i!=null)NAV[LP]=i;const sc=navScr(),nd=devNud(sc,NAV[LP]||0);if(nd)vdConnect(parseInt(nd));else if(/^\*?\s*#Lire toute la machine/.test(sc.items.split('\n')[NAV[LP]||0]||''))vdReadMachine();return true}   // connexion réelle, comme la console
  if(!vhRoot(k))return false;const sc=navScr();if(i!=null)NAV[LP]=i;const ix=Math.min(NAV[LP]||0,Math.max(0,sc.items.split('\n').length-1)),nm=itemName(sc,ix);
  const go=t=>{if(!navLook(t))return true;LP=t;navDraw();navAnim('slide');return true};
  const pk=vhPick(k,nm);if(pk&&pk.k){const v=document.querySelector(`#lcd .row[data-i="${ix}"] .v`);if(v)openPicker(v);return true}
@@ -1957,7 +1957,7 @@ function vdLook(){const B='Revenir',ns=(CAN.nodes||[]).filter(n=>n!==0x7e&&n!==0
  if(!ns.length&&!CAN.busy&&Date.now()-VD.t>4000)setTimeout(vdScan,0);   // à l'ouverture : écoute du bus, comme la console
  if(!ns.length)return{view:'dev',title:'Dispositifs',items:'[aucun] Aucun dispositif | Clé sur marche ? Touche « Répéter »',sk:[B,'Répéter','']};
  return{view:'dev',title:'Dispositifs',items:ns.map(n=>{const d=CAN.dev[n]||{},hx=vdHx(n),st=P.dev===hx&&MODE==='console'?'connecté':d.params&&d.params.length?'prêt':P.devs&&P.devs[hx]?'interface en mémoire':'à charger';
-  const ro=devRole(d.role||(P.devs&&P.devs[hx]&&P.devs[hx].role),d.name);return(ro?ro+' — ':'')+(d.name||'Dispositif')+' | Nœud : '+hx+' · '+st}).join('\n'),sk:[B,'Répéter','Connecter']}}
+  const ro=devRole(d.role||(P.devs&&P.devs[hx]&&P.devs[hx].role),d.name);return(ro?ro+' — ':'')+(d.name||'Dispositif')+' | Nœud : '+hx+' · '+st}).join('\n')+(ns.length>1?'\n#Lire toute la machine | '+ns.length+' variateurs · interfaces + modèle':''),sk:[B,'Répéter','Connecter']}}
 async function vdScan(){if(VD.scanning||CAN.busy||!window.pcan||(window.pcan.web&&!BLE.attached))return;VD.scanning=true;VD.lab='';CAN.busy=true;if(LP==='Dispositifs')navDraw();
  try{if(!CAN.curBaud){VD.lab='Détection du débit…';if(LP==='Dispositifs')navDraw();const d=await window.pcan.detect();CAN.curBaud=(d&&d.ok&&d.baud)||125;if(!(d&&d.ok&&d.baud)){const r=await window.pcan.start(125,false,false);if(r&&!r.ok)throw new Error(r.err)}}
   VD.lab='Écoute du bus…';if(LP==='Dispositifs')navDraw();
@@ -1974,6 +1974,22 @@ async function vdVerify(n,hx){const d=P.devs[hx];if(d.retrievedSig==null||archSi
   const s=await canUp(n,0x1018,4),sl=s.ok?canU(s.data):null;if(d.serial!=null&&sl!=null&&sl!==d.serial)return false;   // autre chariot
   CAN.dev[n]=Object.assign(CAN.dev[n]||{},{name:d.name,params:devParamsFromCdf(hx),st:'✓ prêt',sel:false,blocked:false});return true}
  catch(e){return false}finally{CAN.busy=false}}
+// Lire toute la machine (nouveau chariot) : interfaces de tous les variateurs du bus d'un coup — dispositif connu ou modèle au même
+// logiciel repris sans téléchargement, les autres téléchargés ensemble (une seule barre de progression), puis enregistrement de la
+// machine comme modèle (nom au choix : n° de parc, modèle…). Les valeurs sont lues à la connexion de chaque variateur, comme d'habitude.
+async function vdReadMachine(){if(VD.load||VD.connecting||CAN.busy)return;VD.connecting=true;
+ try{const ns=(CAN.nodes||[]).filter(n=>n!==0x7e&&n!==0x7f),hxs=ns.map(vdHx),todo=[];if(MODE==='console')navLiveStop();
+  for(const n of ns){const hx=vdHx(n);if(P.devs&&P.devs[hx]&&P.devs[hx].menus)continue;VD.load={name:(CAN.dev[n]||{}).name||hx,verify:true,label:'Recherche d\'un dispositif connu…',p:.3};navDraw();
+   try{await vdFromModel(n,hx)}catch(e){}VD.load=null;if(!(P.devs&&P.devs[hx]&&P.devs[hx].menus))todo.push(n)}
+  if(todo.length){for(const k of CAN.nodes)if(CAN.dev[k])CAN.dev[k].sel=todo.includes(k);
+   const cv=$('canVal'),ov=cv?cv.checked:false;if(cv)cv.checked=false;VD.load={name:todo.length>1?todo.length+' variateurs':(CAN.dev[todo[0]]||{}).name,label:'',p:0};navDraw();CAN.busy=true;
+   try{await canGet()}catch(e){toast('Lecture interrompue : '+e.message)}finally{CAN.busy=false;if(cv)cv.checked=ov;VD.load=null}}
+  const got=hxs.filter(h=>P.devs&&P.devs[h]&&P.devs[h].menus);for(const h of got)await knownPut(h).catch(()=>{});save();LP='Dispositifs';navDraw();
+  if(!got.length)return toast('Aucune interface lue');
+  toast(got.length+'/'+hxs.length+' variateurs lus');
+  const def=got.map(h=>devRole(P.devs[h].role,P.devs[h].name)||P.devs[h].name).join(' + ');
+  const nm=await askName('Nom de la machine',def);if(nm!=null)modelAddFromCurrent(nm.trim()||def,got)}
+ finally{VD.connecting=false}}
 async function vdConnect(n){if(VD.load||VD.connecting)return;VD.connecting=true;try{return await vdConnect1(n)}finally{VD.connecting=false}}
 async function vdConnect1(n){const hx=vdHx(n),cd=CAN.dev[n]||{};
  if(P.dev===hx&&MODE==='console'){LP='Programmeur';NAV[LP]=NAV[LP]||0;navDraw();navAnim('slide');return}   // déjà connecté : OK ouvre ses menus (plus de déconnexion par erreur)
@@ -2724,8 +2740,8 @@ function modelsLib(){try{if(window.appStore){const f=window.appStore.get('modele
 function modelsSave(a){const j=JSON.stringify(a);if(window.appStore)return!!window.appStore.set('modeles',j);try{localStorage.setItem('gcModels',j);return true}catch(e){return false}}
 function rebuildDispositifs(){P.menus=P.menus||{};const ds=ensureLib('Dispositifs');
  ds.items=Object.keys(P.devs||{}).map(hx=>P.devs[hx].name+' | Nœud : '+hx+' - Curtis CANopen V2').join('\n');ds.view='dev'}
-function modelAddFromCurrent(name){const n=Object.keys(P.devs||{}).length;if(!n)return toast('Rien à enregistrer : importe d\'abord un variateur');
- devSync();const a=modelsLib(),id='m'+Date.now();a.push({id,name:name||('Modèle '+(a.length+1)),ts:Date.now(),devs:MCLONE(P.devs)});
+function modelAddFromCurrent(name,hxs){const n=Object.keys(P.devs||{}).length;if(!n)return toast('Rien à enregistrer : importe d\'abord un variateur');
+ devSync();const a=modelsLib(),id='m'+Date.now(),dv=hxs?Object.fromEntries(hxs.filter(h=>P.devs[h]).map(h=>[h,P.devs[h]])):P.devs;a.push({id,name:name||('Modèle '+(a.length+1)),ts:Date.now(),devs:MCLONE(dv)});   // hxs : seulement les variateurs de cette machine
  if(!modelsSave(a))return toast('Espace insuffisant pour enregistrer ce modèle');toast('Modèle enregistré : '+name);mdlRender()}
 function modelOpen(id){const m=modelsLib().find(x=>x.id===id);if(!m)return;snap();
  P={name:'Procédure — '+m.name,intro:'',steps:[homeDef()],menus:{},devs:MCLONE(m.devs),dev:null,model:id};
@@ -3889,7 +3905,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  addEventListener('resize',fit);setTimeout(fit,0);new MutationObserver(()=>setTimeout(fit,0)).observe(B,{attributes:true,attributeFilter:['class']});
  // hors ligne : service worker
  { // mise à jour garantie, indépendante du service worker : version en ligne relue à l'ouverture et à chaque retour sur l'app
-  const cur='048687086b';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
+  const cur='bb6f811f9b';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
   chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});setInterval(()=>{if(!document.hidden)chk()},60000)}
  if('serviceWorker' in navigator){   // nouvelle version : vérifiée à chaque ouverture / retour sur l'app, page rechargée une fois dès qu'elle est installée
   const had=!!navigator.serviceWorker.controller;let rl=false;
