@@ -1248,11 +1248,14 @@ const u32le=a=>(a[0]|a[1]<<8|a[2]<<16|a[3]<<24)>>>0;
 const abTxt=x=>typeof x==='number'?'0x'+x.toString(16):String(x);
 function nodeSeen(n){const t=hbLast[n];return t&&Date.now()-t<1500}
 // Heartbeat console : émis tant qu'au moins une session est ouverte (canal en émission)
-function conHbBeat(){if(!on||listen||!Object.keys(sess).length){conHbStop();return}
+// Heartbeat console : le variateur ferme la session après 3 s sans lui (s8 = 3000). Si nos battements ont été interrompus
+// (téléphone en veille : minuteries gelées, onglet en arrière-plan), la session est morte côté variateur → on l'oublie, elle sera rouverte.
+let conHbLast=0;const CON_HB_DEAD=2500;
+function conHbBeat(){if(conHbLast&&Date.now()-conHbLast>CON_HB_DEAD){conHbLast=0;sessDrop();return}conHbLast=Date.now();if(!on||listen||!Object.keys(sess).length){conHbStop();return}
  if(drv==='ble'){try{bleOut('tx',[[0x700+conNode,[0x7F]]])}catch(e){}return}
  try{const r=api.write(USB1,{ID:0x700+conNode,MSGTYPE:0,LEN:1,DATA:[0x7F,0,0,0,0,0,0,0]});if(r!==0&&((r&0x10)||r>=0x400))close()}catch(e){}}
 function conHbStart(){if(conHbT)return;conHbT=setInterval(conHbBeat,CON_HB_MS);conHbBeat()}   // 1er « coucou » immédiat, comme la console
-function conHbStop(){if(conHbT){clearInterval(conHbT);conHbT=null}}
+function conHbStop(){if(conHbT){clearInterval(conHbT);conHbT=null}conHbLast=0}
 function sessDrop(){for(const k of Object.keys(sess))delete sess[k];conHbStop()}
 // Identité relue à CHAQUE ouverture (jamais mise en cache) : un autre chariot sur le même nœud aurait une autre réponse au défi.
 async function readIdent(node){const o={};
@@ -1261,7 +1264,7 @@ async function readIdent(node){const o={};
 // Ouvre (ou réutilise) la session de programmation du variateur ; renvoie {ok, sess:nœud de session}
 async function openSession(node){
  if(listen)return{abort:'écoute seule'};
- const cur=sess[node];if(cur&&!cur.opening&&conHbT&&Date.now()-cur.t<60*60e3)return{ok:true,sess:cur.n,s1:cur.s1,s2:cur.s2,reused:true};
+ const cur=sess[node];if(cur&&!cur.opening&&conHbT&&conHbLast&&Date.now()-conHbLast<CON_HB_DEAD&&Date.now()-cur.t<60*60e3)return{ok:true,sess:cur.n,s1:cur.s1,s2:cur.s2,reused:true};
  const id=await readIdent(node);if(id.abort)return id;
  if((id.rev>>>16)!==2)return{abort:'protocole de session non géré (révision 0x'+id.rev.toString(16)+')'};
  const OBJ=id.rev>=0x20002?0x1F5F:0x2004;
@@ -3876,7 +3879,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  addEventListener('resize',fit);setTimeout(fit,0);new MutationObserver(()=>setTimeout(fit,0)).observe(B,{attributes:true,attributeFilter:['class']});
  // hors ligne : service worker
  { // mise à jour garantie, indépendante du service worker : version en ligne relue à l'ouverture et à chaque retour sur l'app
-  const cur='70ad01587a';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
+  const cur='0769426fcc';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
   chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});setInterval(()=>{if(!document.hidden)chk()},60000)}
  if('serviceWorker' in navigator){   // nouvelle version : vérifiée à chaque ouverture / retour sur l'app, page rechargée une fois dès qu'elle est installée
   const had=!!navigator.serviceWorker.controller;let rl=false;
