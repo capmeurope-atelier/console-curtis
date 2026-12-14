@@ -2299,7 +2299,12 @@ function goBack(){const st=S();if(st.view==='home')return toast('Déjà sur l\'a
 
 // ===== Mode navigation : parcours libre de l'interface, lecture seule =====
 let NAV={};
-const navLook=key=>(key==='Dispositifs'&&vdLive()?vdLook():null)||P.menus&&P.menus[key]||(()=>{const st=P.steps.find(x=>keyOf(x)===key);return st?{view:st.view||'list',title:st.title,items:st.items,sk:st.sk}:key==='Accueil'?homeDef():vhLook(key)})();
+// Défauts actuels en tête du Programmeur, sélectionnables comme sur la 1313 — seulement ceux qui ont un détail exploitable
+// (dossier du défaut dans l'historique du variateur : nombre, heure de la dernière et de la première apparition, lus en direct).
+const faultDet=()=>{const d=P.devs&&P.devs[P.dev];if(MODE!=='console'||!d||!d.histKey||!activeCodes.length)return[];return activeCodes.map(c=>faultName(c)).filter((n,i,a)=>a.indexOf(n)===i&&P.menus&&P.menus[d.histKey+'/'+n])};
+let FBACK=null;   // détail ouvert depuis le Programmeur : Retour y revient (et non à Fault History)
+const navLook=key=>{const b=navLook0(key);if(key!=='Programmeur'||!b)return b;const F=faultDet();return F.length?Object.assign({},b,{items:F.map(n=>'#'+n).join('\n')+'\n'+b.items,nF:F.length}):b};
+const navLook0=key=>(key==='Dispositifs'&&vdLive()?vdLook():null)||P.menus&&P.menus[key]||(()=>{const st=P.steps.find(x=>keyOf(x)===key);return st?{view:st.view||'list',title:st.title,items:st.items,sk:st.sk}:key==='Accueil'?homeDef():vhLook(key)})();
 const navScr=()=>{if(!LP)LP=keyOf(P.steps[cur]);const b=navLook(LP)||homeDef(),L=b.items.split('\n').filter(l=>l.trim()!=='');if(NAV[LP]==null)NAV[LP]=Math.max(0,parse(b.items).sel);
  const i=Math.min(NAV[LP],Math.max(0,L.length-1));return{...b,items:L.map((l,j)=>{l=l.trim().replace(/^\*\s*/,'');return j===i?'* '+l:l}).join('\n')}};
 function navDraw(){const sc=navScr();$('lcd').classList.remove('slide','slideb');LIVE=true;$('lcd').innerHTML=lcdHTML(sc,-1);LIVE=false;$('info').innerHTML=MODE==='console'?`<b style="color:#c0560f">⚡ Console (branché)</b> — écran « ${esc(LP)} ». Toute valeur validée est <b>envoyée au variateur</b>.`:`<b>Navigation</b> — écran « ${esc(LP)} ». Rien n'est modifié.`;navAfter();if(MODE==='console'){if(isFaultHist(LP))paintHist();else{navFaultRows=null;paintActive()}}}
@@ -2312,12 +2317,12 @@ const navMove=d=>{if(VD.load)return;vhBeep();const sc=navScr(),fh=MODE==='consol
  else if(sc.view==='home'&&Math.abs(d)===3){const col=c%3,last=Math.floor((n-1-col)/3)*3+col;t=c+d;if(t<0)t=last;else if(t>=n)t=col}   // accueil ▲ ▼ : même colonne, de la rangée du haut à celle du bas
  else t=Math.max(0,Math.min(n-1,c+d));
  NAV[LP]=t;navDraw()};
-const navOpen=i=>{vhBeep();if(vhOpen(i))return;if(MODE==='console'&&navFaultRows&&isFaultHist(LP)){if(i!=null)NAV[LP]=i;const fr=navFaultRows[Math.min(NAV[LP]||0,navFaultRows.length-1)];if(fr&&fr.clear)return clearFaultHist();if(fr&&fr.code!=null){const sub=LP+'/'+faultName(fr.code);if(navLook(sub)){LP=sub;navDraw();navAnim('slide');navRefreshLive();return}return toast(faultName(fr.code)+' — '+faultHex(fr.code))}return}   // comme la console : ouvre le détail du défaut (Count, Time, First Time)
+const navOpen=i=>{vhBeep();if(vhOpen(i))return;if(LP==='Programmeur'){const sc0=navScr();if(sc0.nF){const ix=i!=null?i:(NAV[LP]||0);if(ix<sc0.nF){NAV[LP]=ix;const d=P.devs[P.dev],k=d.histKey+'/'+faultDet()[ix];if(navLook(k)){FBACK=k;LP=k;navDraw();navAnim('slide');navRefreshLive()}return}}}if(MODE==='console'&&navFaultRows&&isFaultHist(LP)){if(i!=null)NAV[LP]=i;const fr=navFaultRows[Math.min(NAV[LP]||0,navFaultRows.length-1)];if(fr&&fr.clear)return clearFaultHist();if(fr&&fr.code!=null){const sub=LP+'/'+faultName(fr.code);if(navLook(sub)){LP=sub;navDraw();navAnim('slide');navRefreshLive();return}return toast(faultName(fr.code)+' — '+faultHex(fr.code))}return}   // comme la console : ouvre le détail du défaut (Count, Time, First Time)
  const sc=navScr();if(i!=null)NAV[LP]=i;
  if(sc.view!=='home'){const r=document.querySelector('#lcd .row[data-i="'+NAV[LP]+'"]'),vEl=r&&r.querySelector('.v');if(vEl&&vEl.textContent.trim()&&!r.querySelector('.mi')){if(r.querySelector('.pe-l'))return toast('Lecture seule');openPicker(vEl);return}}   // paramètre : OK ouvre le choix de valeur / le pavé (comme le double appui)
  const it=parse(sc.items).it[NAV[LP]];if(!it)return;if(sc.view!=='home'&&it.sub!=null){const dn=itemName(sc,NAV[LP]),nd=devNud(sc,NAV[LP]);if(nd&&nd===P.dev){LP='Programmeur';NAV[LP]=NAV[LP]||0;navDraw();navAnim('slide');return}/* déjà ouvert : OK ouvre ses menus (comme en direct), plus de déconnexion par erreur */if(devUse(nd))save();LP='Accueil';navDraw();navAnim('slide');return toast('Connecté à '+dn)}if(sc.view!=='home'&&it.ic!=='menu')return toast('Ce n\'est pas un menu');
  const name=itemName(sc,NAV[LP]);if(sc.view==='home'&&progLocked(sc,name))return toast('Aucun dispositif connecté');const title=sc.view==='home'?name:sc.title+'/'+name;if(!navLook(title))return toast('Écran « '+name+' » pas encore construit');LP=title;navDraw();navAnim('slide');if(MODE==='console')navRefreshLive()};
-const navBack=()=>{if(VD.load)return;vhBeep();const sc=navScr();if(sc.view==='home')return toast('Déjà sur l\'accueil');const k=sc.title.lastIndexOf('/'),pt=k>0?sc.title.slice(0,k):'Accueil',child=k>0?sc.title.slice(k+1):sc.title;
+const navBack=()=>{if(VD.load)return;vhBeep();if(FBACK&&LP===FBACK){const n=LP.slice(LP.lastIndexOf('/')+1);FBACK=null;LP='Programmeur';const ix=faultDet().indexOf(n);if(ix>=0)NAV[LP]=ix;navDraw();navAnim('slideb');if(MODE==='console')navRefreshLive();return}FBACK=null;const sc=navScr();if(sc.view==='home')return toast('Déjà sur l\'accueil');const k=sc.title.lastIndexOf('/'),pt=k>0?sc.title.slice(0,k):'Accueil',child=k>0?sc.title.slice(k+1):sc.title;
  const key=navLook(pt)?pt:'Accueil';LP=key;const p=navScr(),ix=p.items.split('\n').findIndex((l,j)=>itemName(p,j)===child);if(ix>=0)NAV[LP]=ix;navDraw();navAnim('slideb');if(MODE==='console')navRefreshLive()};
 const isNav=()=>(MODE==='nav'||MODE==='console')&&!BR;
 $('lcd').addEventListener('click',e=>{if(!isNav())return;e.stopImmediatePropagation();const k=e.target.closest('.sk div');if(k){const i0=[...k.parentNode.children].indexOf(k),i=vhLefty()?2-i0:i0;i===0?vhK1():i===2?navOpen():vhSk();return}const r=e.target.closest('.row,.tile');if(r&&NAV[LP]!==+r.dataset.i){NAV[LP]=+r.dataset.i;navDraw()}},true);
@@ -2339,7 +2344,7 @@ function nxGo(path,name,noHist){if(!navLook(path)&&path!=='Accueil')return toast
  if(name!=null){const sc=navScr(),ix=sc.items.split('\n').findIndex((l,j)=>itemName(sc,j)===name);if(ix>=0)NAV[LP]=ix}
  navDraw();navAnim(deeper?'slide':'slideb')}
 // --- après chaque rendu de l'écran en navigation ---
-function navAfter(){const sc=navScr();
+function navAfter(){const sc=navScr();if(LP==='Programmeur'&&typeof paintActive==='function')paintActive();
  if(NX.prev!==LP){if(NX.prev!=null&&!NX.quiet){NX.hb.push(NX.prev);if(NX.hb.length>60)NX.hb.shift();NX.hf=[]}
   if(NX.rec&&NX.last&&NX.prev!=null&&!NX.quiet&&(LP.startsWith(NX.prev+'/')||(NX.prev==='Accueil'&&!LP.includes('/')))){const child=LP.slice(LP.lastIndexOf('/')+1);nxRecStep(NX.last,'Sélectionner « '+child+' »')}
   NX.prev=LP}
@@ -3587,12 +3592,15 @@ async function faultPollActive(d){
  if(nd==null)return;
  const codes=await faultList(nd,FAULT_CUR);
  if(codes==null||MODE!=='console')return;
- activeCodes=codes;paintActive()}
+ const nf0=faultDet().length;activeCodes=codes;const nf1=faultDet().length;
+ if(LP==='Programmeur'&&nf0!==nf1){NAV[LP]=Math.max(0,(NAV[LP]||0)+nf1-nf0);navDraw()}else paintActive()}
 function paintActive(){
  const list=document.querySelector('#lcd .list');if(!list)return;
- list.querySelectorAll('.fault-active').forEach(e=>e.remove());
+ list.querySelectorAll('.fault-active:not(.fsel)').forEach(e=>e.remove());
  if(!activeCodes.length||LP!=='Programmeur')return;          // seulement sur le menu racine du Programmeur, comme la console (pas Dispositifs ni les autres applications)
- list.insertAdjacentHTML('afterbegin',activeCodes.map(c=>`<div class="row fault-active" style="pointer-events:none"><span class="icw">${IC.defaut.h}</span><span class="n">${esc(faultName(c))}</span><span class="v"></span></div>`).join(''))}
+ const F=faultDet(),rows=[...list.querySelectorAll('.row')];
+ F.forEach((n,i)=>{const r=rows[i];if(!r)return;r.classList.add('fault-active','fsel');const ic=r.querySelector('.icw');if(ic)ic.innerHTML=IC.defaut.h});
+ list.insertAdjacentHTML('afterbegin',activeCodes.filter(c=>!F.includes(faultName(c))).map(c=>`<div class="row fault-active" style="pointer-events:none"><span class="icw">${IC.defaut.h}</span><span class="n">${esc(faultName(c))}</span><span class="v"></span></div>`).join(''))}
 // écran Fault History : « Clear History » (bascule Arrêt/Marche) + HISTORIQUE (0x20FE, persistant). Plus jamais le catalogue statique.
 async function navRefreshHist(d,key){
  const nd=await faultPick(d);
@@ -3881,7 +3889,7 @@ setTimeout(()=>{// ===== Console Curtis — version téléphone =====
  addEventListener('resize',fit);setTimeout(fit,0);new MutationObserver(()=>setTimeout(fit,0)).observe(B,{attributes:true,attributeFilter:['class']});
  // hors ligne : service worker
  { // mise à jour garantie, indépendante du service worker : version en ligne relue à l'ouverture et à chaque retour sur l'app
-  const cur='62b8c35c79';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
+  const cur='048687086b';const chk=()=>fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===cur||cur.startsWith('__'))return;const k='gcUpd',n=+(sessionStorage.getItem(k+j.v)||0);if(n<3){sessionStorage.setItem(k+j.v,n+1);location.reload()}}).catch(()=>{});   // version de cette page (remplacée au build) ≠ version en ligne → rechargement (3 essais max par version)
   chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});setInterval(()=>{if(!document.hidden)chk()},60000)}
  if('serviceWorker' in navigator){   // nouvelle version : vérifiée à chaque ouverture / retour sur l'app, page rechargée une fois dès qu'elle est installée
   const had=!!navigator.serviceWorker.controller;let rl=false;
